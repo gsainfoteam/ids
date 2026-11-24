@@ -11,6 +11,7 @@ import 'src/targets/enums.dart';
 import 'src/targets/messages.dart';
 import 'src/targets/motion.dart';
 import 'src/targets/palette_model.dart';
+import 'src/targets/sizes.dart';
 import 'src/targets/target.dart';
 import 'src/targets/typography.dart';
 
@@ -18,6 +19,7 @@ const _libraries = <String, Iterable<Spec> Function(DartTarget)>{
   'enums': enumsLibrary,
   'colorRoles': colorRolesLibrary,
   'motion': motionLibrary,
+  'sizes': sizesLibrary,
   'componentTokens': componentTokensLibrary,
   'typography': typographyLibrary,
   'paletteModel': paletteModelLibrary,

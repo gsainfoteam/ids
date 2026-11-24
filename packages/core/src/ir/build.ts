@@ -173,7 +173,7 @@ function buildIrUnchecked(sources: Sources): Ir {
     placeholders: config.targets.placeholders,
     modes: modes.map((mode) => ({ name: name([mode]) })),
     enums: Object.entries(config.enums).map(([key, { values, extend }]) => ({
-      name: name([key]),
+      name: name(segmentsOf([key])),
       ts: [...values, ...(extend?.ts ?? [])].map((value) => name([value])),
       dart: [...values, ...(extend?.dart ?? [])].map((value) => name([value])),
     })),
