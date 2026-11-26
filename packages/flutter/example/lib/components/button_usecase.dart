@@ -7,6 +7,49 @@ import 'themed.dart';
 
 final buttonUseCases = [
   WidgetbookUseCase(
+    name: 'Playground',
+    builder: (context) => themed(
+      context,
+      Center(
+        child: IdsButton(
+          variant: context.knobs.object.dropdown(
+            label: 'variant',
+            options: IdsVariant.values,
+          ),
+          size: context.knobs.object.segmented(
+            label: 'size',
+            options: IdsSize.values,
+          ),
+          colorScheme: context.knobs.object.dropdown(
+            label: 'colorScheme',
+            options: IdsColorScheme.values,
+          ),
+          disabled: context.knobs.boolean(label: 'disabled'),
+          busy: context.knobs.boolean(label: 'busy'),
+          onPressed: () {},
+          child: Text(
+            context.knobs.string(
+              label: 'child',
+              initialValue: context.strings.demo.buttonSample.save,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ),
+  WidgetbookUseCase(
+    name: 'Usage',
+    builder: (context) => themed(
+      context,
+      Center(
+        child: IdsButton(
+          onPressed: () {},
+          child: Text(context.strings.demo.buttonSample.save),
+        ),
+      ),
+    ),
+  ),
+  WidgetbookUseCase(
     name: 'Gallery',
     builder: (context) => themed(
       context,
