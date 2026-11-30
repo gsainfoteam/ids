@@ -222,6 +222,22 @@
       "almost": "Almost",
       "rtlUploading": "تحميل",
       "rtlWaiting": "انتظار"
+    },
+    "radio": {
+      "choice": "Choice",
+      "delivery": "Delivery",
+      "standard": "Standard delivery",
+      "express": "Express delivery",
+      "readOnly": "Read only",
+      "star": "Star"
+    },
+    "radioGroup": {
+      "label": "Plan",
+      "free": "Free",
+      "pro": "Pro",
+      "team": "Team",
+      "description": "You can change it at any time.",
+      "partlyDisabled": "Partly disabled"
     }
   },
   "examples": {
@@ -297,6 +313,12 @@
       "showBytesInsteadOfAPercent": "The sentence getValueLabel returns becomes the semantics value and the default content of ProgressValue, so the screen reader and the screen say the same thing.",
       "waitWithoutAKnownValue": "Without a value it moves without a progress amount and leaves the semantics value empty. Under reduced motion it rests as a faded bar.",
       "followALiveValue": "When the value changes, the bar slides instead of recalculating its width."
+    },
+    "radio": {
+      "showAChoiceThatCannotChange": "A read-only radio takes focus, but pressing it does not choose it. readOnly goes on RadioGroup."
+    },
+    "radioGroup": {
+      "showAChoiceThatCannotChange": "When read only, the choice does not change. Arrow keys still move focus between radios."
     }
   },
   "notes": {
@@ -347,6 +369,9 @@
     },
     "progress": {
       "parts": "Children before ProgressTrack sit above the bar, children after it below."
+    },
+    "radio": {
+      "variantSize": "Each cell shows unchecked, then checked."
     }
   }
 }

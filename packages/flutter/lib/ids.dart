@@ -29,5 +29,7 @@ export 'src/components/field/field.dart';
 export 'src/components/item/item.dart';
 export 'src/components/label/label.dart';
 export 'src/components/progress/progress.dart';
+export 'src/components/radio/radio.dart';
+export 'src/components/radio_group/radio_group.dart';
 export 'src/components/skeleton/skeleton.dart';
 export 'src/components/spinner/spinner.dart';

@@ -216,3 +216,21 @@ class _ShowcaseHeading extends StatelessWidget {
 extension IdsDimensionOf on BuildContext {
   double dimension(double value) => IdsProvider.of(this).dimension(value);
 }
+
+class Controlled<T> extends StatefulWidget {
+  const Controlled({super.key, required this.initial, required this.builder});
+
+  final T initial;
+  final Widget Function(T value, ValueChanged<T> onChanged) builder;
+
+  @override
+  State<Controlled<T>> createState() => _ControlledState<T>();
+}
+
+class _ControlledState<T> extends State<Controlled<T>> {
+  late T _value = widget.initial;
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(_value, (value) => setState(() => _value = value));
+}

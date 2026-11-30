@@ -222,6 +222,22 @@
       "almost": "거의",
       "rtlUploading": "تحميل",
       "rtlWaiting": "انتظار"
+    },
+    "radio": {
+      "choice": "선택",
+      "delivery": "배송",
+      "standard": "일반 배송",
+      "express": "빠른 배송",
+      "readOnly": "읽기 전용",
+      "star": "별"
+    },
+    "radioGroup": {
+      "label": "구독 플랜",
+      "free": "무료",
+      "pro": "Pro",
+      "team": "Team",
+      "description": "언제든 바꿀 수 있습니다.",
+      "partlyDisabled": "일부 비활성"
     }
   },
   "examples": {
@@ -297,6 +313,12 @@
       "showBytesInsteadOfAPercent": "getValueLabel이 돌려준 문장이 시맨틱스 값과 ProgressValue의 기본 내용이 됩니다. 스크린 리더와 화면이 같은 말을 합니다.",
       "waitWithoutAKnownValue": "value가 없으면 진행률 없이 움직이고 시맨틱스 값을 비워 둡니다. 모션 줄이기 설정에서는 흐린 막대로 멈춰 있습니다.",
       "followALiveValue": "값이 바뀌면 막대는 폭을 다시 계산하지 않고 미끄러져 움직입니다."
+    },
+    "radio": {
+      "showAChoiceThatCannotChange": "읽기 전용은 포커스를 받지만 눌러도 선택되지 않습니다. readOnly는 RadioGroup에 줍니다."
+    },
+    "radioGroup": {
+      "showAChoiceThatCannotChange": "읽기 전용이면 선택이 바뀌지 않습니다. 화살표 키로 포커스는 옮겨 다닐 수 있습니다."
     }
   },
   "notes": {
@@ -347,6 +369,9 @@
     },
     "progress": {
       "parts": "ProgressTrack 앞의 자식은 바 위에, 뒤의 자식은 바 아래에 놓입니다."
+    },
+    "radio": {
+      "variantSize": "칸마다 선택 안 됨, 선택됨 순서입니다."
     }
   }
 }

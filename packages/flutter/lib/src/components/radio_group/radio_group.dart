@@ -1,0 +1,132 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' hide RadioGroup;
+import 'package:flutter/widgets.dart' as widgets show RadioGroup;
+
+import '../../../theme/ids_provider.dart';
+import '../../../tokens/ids_enums.dart';
+import '../radio/radio.dart';
+import '../radio/radio_group_scope.dart';
+
+class RadioGroup<T> extends StatefulWidget {
+  const RadioGroup({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.orientation = Axis.vertical,
+    this.size,
+    this.variant,
+    this.readOnly = false,
+    this.invalid = false,
+    this.semanticLabel,
+    this.focusNode,
+    this.autofocus = false,
+    required this.children,
+  });
+
+  final T? value;
+  final ValueChanged<T>? onChanged;
+  final Axis orientation;
+  final IdsSize? size;
+  final RadioVariant? variant;
+  final bool readOnly;
+  final bool invalid;
+  final String? semanticLabel;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final List<Widget> children;
+
+  @override
+  State<RadioGroup<T>> createState() => _RadioGroupState<T>();
+}
+
+class _RadioGroupState<T> extends State<RadioGroup<T>> {
+  static const _gap = 12.0;
+  static const _inlineGap = 24.0;
+
+  final _radios = <FocusNode, T>{};
+  FocusNode? _localFocus;
+
+  FocusNode get _rootFocus =>
+      widget.focusNode ?? (_localFocus ??= FocusNode(skipTraversal: true));
+
+  @override
+  void dispose() {
+    _localFocus?.dispose();
+    super.dispose();
+  }
+
+  void _handOnFocus(bool focused) {
+    if (!focused || !_rootFocus.hasPrimaryFocus) return;
+    final ordered = ReadingOrderTraversalPolicy.sort(_radios.keys);
+    final chosen = ordered.where((radio) => _radios[radio] == widget.value);
+    (chosen.firstOrNull ?? ordered.firstOrNull)?.requestFocus();
+  }
+
+  void _select(T? value) {
+    if (widget.readOnly || value == widget.value) return;
+    widget.onChanged?.call(value as T);
+  }
+
+  KeyEventResult _moveByKey(FocusNode node, KeyEvent event) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final step = switch (event.logicalKey) {
+      LogicalKeyboardKey.home => -_radios.length,
+      LogicalKeyboardKey.end => _radios.length,
+      LogicalKeyboardKey.arrowLeft when rtl => 1,
+      LogicalKeyboardKey.arrowRight when rtl => -1,
+      _ => null,
+    };
+    final current = _radios.keys.where((radio) => radio.hasPrimaryFocus);
+    if (step == null || current.isEmpty) return KeyEventResult.ignored;
+    if (event is KeyUpEvent) return KeyEventResult.handled;
+    final ordered = ReadingOrderTraversalPolicy.sort(_radios.keys).toList();
+    final index = ordered.indexOf(current.first) + step;
+    final target = step.abs() == 1
+        ? ordered[index % ordered.length]
+        : ordered[index.clamp(0, ordered.length - 1)];
+    target.requestFocus();
+    _select(_radios[target]);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ids = IdsProvider.of(context);
+    return Semantics(
+      label: widget.semanticLabel,
+      readOnly: widget.readOnly ? true : null,
+      child: widgets.RadioGroup<T>(
+        groupValue: widget.value,
+        onChanged: _select,
+        child: RadioGroupScope<T>(
+          size: widget.size,
+          variant: widget.variant,
+          disabled: widget.onChanged == null,
+          invalid: widget.invalid,
+          radios: _radios,
+          child: Focus(
+            focusNode: _rootFocus,
+            autofocus: widget.autofocus,
+            skipTraversal: true,
+            onFocusChange: _handOnFocus,
+            onKeyEvent: _moveByKey,
+            child: switch (widget.orientation) {
+              Axis.vertical => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: ids.dimension(_gap),
+                children: widget.children,
+              ),
+              Axis.horizontal => Wrap(
+                spacing: ids.dimension(_inlineGap),
+                runSpacing: ids.dimension(_gap),
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: widget.children,
+              ),
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
