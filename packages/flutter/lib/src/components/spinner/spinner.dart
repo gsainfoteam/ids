@@ -78,13 +78,12 @@ class _SpinnerState extends State<Spinner>
   Widget build(BuildContext context) {
     final icon = IconTheme.of(context);
     final scope = IdsProvider.maybeOf(context);
-    final t = scope?.translation;
-    final ko = IdsMessages.ko;
+    final messages = (scope?.locale ?? IdsLocale.ko).messages;
     final inheritedIcon = context
         .dependOnInheritedWidgetOfExactType<IconTheme>();
     final color =
         inheritedIcon?.data.color ??
-        scope?.colors.textNeutralBold ??
+        scope?.colors.textNeutralStrong ??
         icon.color!;
     final token = _sizes[widget.size ?? Field.maybeOf(context)?.size];
     final dimension = token != null
@@ -114,9 +113,7 @@ class _SpinnerState extends State<Spinner>
     if (widget.decorative) return spinning;
     return Semantics(
       liveRegion: true,
-      label: _announced
-          ? widget.semanticLabel ?? t?.spinnerLabel ?? ko.spinnerLabel
-          : null,
+      label: _announced ? widget.semanticLabel ?? messages.commonLoading : null,
       child: spinning,
     );
   }

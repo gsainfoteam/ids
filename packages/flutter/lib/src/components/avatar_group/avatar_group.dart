@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../messages/ids_messages.dart';
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
 import '../avatar/avatar.dart';
@@ -54,10 +53,7 @@ class AvatarGroup extends StatelessWidget {
     return Avatar(
       semanticLabel:
           overflowLabel?.call(count) ??
-          IdsProvider.of(
-            context,
-          ).translation?.avatarGroupOverflow(count: count) ??
-          IdsMessages.ko.avatarGroupOverflow(count: count),
+          IdsProvider.of(context).messages.avatarGroupOverflow(count: count),
       fallbackDelay: Duration.zero,
       fallback: LayoutBuilder(
         builder: (context, box) => DefaultTextStyle.merge(
@@ -65,7 +61,7 @@ class AvatarGroup extends StatelessWidget {
           softWrap: false,
           style: TextStyle(
             fontSize: math.max(min, box.maxWidth * factor),
-            color: IdsProvider.of(context).colors.textNeutralBold,
+            color: IdsProvider.of(context).colors.textNeutralStrong,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
           child:

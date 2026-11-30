@@ -3,19 +3,15 @@
 import { isValidElement, useId } from 'react';
 
 import { dividerStyle } from './style';
+import { resolveState } from '../../../internal/lib/state-props';
 import { invariant, mergeRefs } from '../../../utils';
 import { Slot } from '../../utility/slot';
 
 import type { Divider } from '.';
 
-function resolve<T, S>(value: T | ((state: S) => T), state: S): T {
-  return typeof value === 'function' ? (value as (state: S) => T)(state) : value;
-}
-
 export function DividerRoot({
   orientation = 'horizontal',
   align = 'center',
-  decorative = false,
   asChild = false,
   ref,
   className,
@@ -23,6 +19,7 @@ export function DividerRoot({
   children,
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledBy,
+  'aria-hidden': ariaHidden,
   ...rest
 }: Divider.Props) {
   const labelId = useId();
@@ -31,6 +28,7 @@ export function DividerRoot({
     !asChild || isValidElement(children),
     '`Divider asChild` requires one element to render as, such as an `li` or `hr`.',
   );
+  const decorative = ariaHidden === true || ariaHidden === 'true';
   const state: Divider.State = { orientation, labelled, align, decorative };
   const { root, label } = dividerStyle({ orientation, labelled, align });
 
@@ -50,8 +48,8 @@ export function DividerRoot({
     'data-orientation': orientation,
     'data-labelled': labelled ? '' : undefined,
     'data-align': labelled ? align : undefined,
-    className: root({ className: resolve(className, state) }),
-    style: resolve(style, state),
+    className: root({ className: resolveState(className, state) }),
+    style: resolveState(style, state),
   };
 
   if (asChild)

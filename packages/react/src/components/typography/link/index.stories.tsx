@@ -9,7 +9,7 @@ import { Link } from '.';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 const colorSchemes = ['primary', 'secondary', 'tertiary', 'neutral'] as const;
-const underlines = ['always', 'hover'] as const;
+const underlines = ['always', 'hover', 'none'] as const;
 
 const meta = {
   title: 'Typography/Link',
@@ -28,6 +28,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Playground: Story = {};
+
+export const Usage: Story = {
+  render: () => <Link href="#notices">공지 모아 보기</Link>,
+};
 
 export const Gallery: Story = {
   render: () => (
@@ -60,6 +64,31 @@ export const Gallery: Story = {
         </Showcase.Row>
       </Showcase.Section>
 
+      <Showcase.Section
+        title="Current page"
+        description="neutral 링크에 aria-current='page' 가 붙으면 primary 글자색이 됩니다."
+      >
+        <Showcase.Row label="neutral · none">
+          <ul className="text-body-b3-medium flex gap-6">
+            <li>
+              <Link href="#notices" colorScheme="neutral" underline="none">
+                공지
+              </Link>
+            </li>
+            <li>
+              <Link href="#groups" colorScheme="neutral" underline="none" aria-current="page">
+                그룹
+              </Link>
+            </li>
+            <li>
+              <Link href="#shuttle" colorScheme="neutral" underline="none">
+                셔틀
+              </Link>
+            </li>
+          </ul>
+        </Showcase.Row>
+      </Showcase.Section>
+
       <Showcase.Section title="Placement">
         <Showcase.Row label="running text">
           <p className="text-body-b2-regular max-w-md">
@@ -84,24 +113,26 @@ export const Gallery: Story = {
           </div>
         </Showcase.Row>
         <Showcase.Row label="muted text">
-          <Card className="w-72">
-            <Card.Header>
-              <Card.Title>계정</Card.Title>
-              <Card.Description>
-                <Link href="#privacy" colorScheme="neutral">
-                  개인정보 처리방침
-                </Link>
-                을 읽어 주세요.
-              </Card.Description>
-            </Card.Header>
-          </Card>
+          <div className="w-72">
+            <Card>
+              <Card.Header>
+                <Card.Title>계정</Card.Title>
+                <Card.Description>
+                  <Link href="#privacy" colorScheme="neutral">
+                    개인정보 처리방침
+                  </Link>
+                  을 읽어 주세요.
+                </Card.Description>
+              </Card.Header>
+            </Card>
+          </div>
         </Showcase.Row>
       </Showcase.Section>
     </Showcase>
   ),
 };
 
-export const InRunningText: Story = {
+export const LinkInsideASentence: Story = {
   render: () => (
     <p className="text-body-b2-regular max-w-md">
       비밀번호를 잊었다면 <Link href="#forgot-password">비밀번호 찾기</Link>로 새로 정할 수 있어요.
@@ -122,7 +153,7 @@ export const InRunningText: Story = {
   },
 };
 
-export const NewTab: Story = {
+export const OpenInANewTab: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <Link href="https://www.gist.ac.kr" target="_blank">
@@ -152,7 +183,7 @@ export const NewTab: Story = {
   },
 };
 
-export const AsChild: Story = {
+export const StyleARouterLink: Story = {
   render: () => (
     <div className="flex flex-col gap-3">
       <Link asChild>
@@ -187,7 +218,7 @@ export const AsChild: Story = {
   },
 };
 
-export const LinkList: Story = {
+export const ListLinksInAFooter: Story = {
   render: () => (
     <nav aria-label="바닥글">
       <ul className="text-body-b3-regular flex flex-col gap-2">
@@ -222,5 +253,39 @@ export const LinkList: Story = {
       await expect(link).toHaveAttribute('data-underline', 'hover');
       await expect(getComputedStyle(link).textDecorationLine).toBe('none');
     }
+  },
+};
+
+export const MarkTheCurrentPage: Story = {
+  render: () => (
+    <nav aria-label="주 메뉴">
+      <ul className="text-body-b3-medium flex gap-6">
+        <li>
+          <Link href="#notices" colorScheme="neutral" underline="none">
+            공지
+          </Link>
+        </li>
+        <li>
+          <Link href="#groups" colorScheme="neutral" underline="none" aria-current="page">
+            그룹
+          </Link>
+        </li>
+      </ul>
+    </nav>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '상단 바처럼 링크만 모인 메뉴는 neutral 과 none 으로 둘레 글자색을 따르고, 지금 페이지 링크(aria-current="page")만 primary 글자색으로 표시합니다. React Router 의 NavLink 와 TanStack Router 의 Link 는 aria-current 를 스스로 붙이고, Next.js 의 Link 는 앱이 usePathname() 으로 적습니다.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const current = canvas.getByRole('link', { name: '그룹' });
+    const other = canvas.getByRole('link', { name: '공지' });
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await expect(getComputedStyle(current).color).not.toBe(getComputedStyle(other).color);
+    await expect(getComputedStyle(current).textDecorationLine).toBe('none');
   },
 };

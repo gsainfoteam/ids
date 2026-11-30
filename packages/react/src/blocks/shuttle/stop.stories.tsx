@@ -4,9 +4,9 @@ import { ArrowPathIcon, MapPinIcon, StarIcon } from '@heroicons/react/24/outline
 
 import { Button } from '../../components/action/button';
 import { IconToggle } from '../../components/action/icon-toggle';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { toast } from '../../components/feedback/toast';
@@ -66,13 +66,13 @@ export const PC: Story = {
           />
         </div>
 
-        <div role="group" aria-label="정류장" className="flex flex-wrap gap-2">
+        <ChipGroup aria-label="정류장">
           {STOPS.map((option) => (
             <Chip key={option} selected={option === stop} onSelectedChange={() => setStop(option)}>
               {option}
             </Chip>
           ))}
-        </div>
+        </ChipGroup>
 
         <Card size="tiny">
           <ItemGroup aria-label={`${stop}에 곧 오는 셔틀`}>
@@ -81,26 +81,30 @@ export const PC: Story = {
                 <Item.Content>
                   <Item.Title>
                     {arrival.route}
-                    {index === 0 && <Badge content="곧 도착" variant="soft" colorScheme="danger" />}
+                    {index === 0 && (
+                      <Chip variant="soft" colorScheme="danger">
+                        곧 도착
+                      </Chip>
+                    )}
                   </Item.Title>
                   <Item.Description>
                     {arrival.toward} · {arrival.time}
                   </Item.Description>
                 </Item.Content>
                 <Item.Actions>
-                  <Badge content={`${arrival.wait}분`} variant="soft" colorScheme="primary" />
+                  <Chip variant="soft" colorScheme="primary">{`${arrival.wait}분`}</Chip>
                 </Item.Actions>
               </Item>
             ))}
           </ItemGroup>
         </Card>
 
-        <div className="flex gap-2">
-          <Button variant="outline" className="flex-1">
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="outline">
             <MapPinIcon />
             지도에서 보기
           </Button>
-          <Button variant="outline" className="flex-1" onClick={() => toast('새로 고쳤어요')}>
+          <Button variant="outline" onClick={() => toast('새로 고쳤어요')}>
             <ArrowPathIcon />
             새로 고치기
           </Button>

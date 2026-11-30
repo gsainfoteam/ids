@@ -1,11 +1,11 @@
 'use client';
 
 import { TelFieldContext } from './context';
-import { TelFieldCountrySelect } from './country-select';
-import { TelFieldInput } from './input';
+import { useInternalTelField } from './hooks/use-tel-field';
+import { TelFieldCountrySelect } from './parts/country-select';
+import { TelFieldInput } from './parts/input';
 import { telFieldStyle } from './style';
-import { useTelField } from './use-tel-field';
-import { type FieldSurfaceVariant } from '../../../internal/surfaces/field-surface';
+import { type FieldSurfaceVariant } from '../../../internal/surfaces/lib/field-surface';
 import {
   Adornments,
   TextControlClear,
@@ -15,7 +15,7 @@ import {
   stateAttributes,
   type TextControlState,
 } from '../../../internal/text-control';
-import { useProviderLocale } from '../../../internal/translate';
+import { useInternalProviderLocale } from '../../../internal/translate';
 import { invariant } from '../../../utils';
 import { useFieldSize } from '../field/context';
 
@@ -36,18 +36,15 @@ export function TelFieldRoot({
   onValueChange,
   defaultCountry = 'KR',
   format = 'auto',
-  locale: localeProp,
   variant = 'outline',
   size,
-  invalid,
   disabled,
   className,
   style,
   children,
   ...rootProps
 }: TelField.Props) {
-  const providerLocale = useProviderLocale();
-  const locale = localeProp ?? providerLocale ?? 'ko-KR';
+  const locale = useInternalProviderLocale();
   const resolvedSize = useFieldSize(size) ?? 'standard';
   const { items, leading, input, trailing } = splitAroundInput<TelField.InputProps>(
     children,
@@ -58,7 +55,7 @@ export function TelFieldRoot({
   const selects = countOf(items, TelFieldCountrySelect);
   invariant(selects <= 1, '`<TelField>` accepts at most one `<TelField.CountrySelect />`.');
 
-  const field = useTelField({
+  const field = useInternalTelField({
     rootProps,
     input: input.props,
     value,
@@ -68,7 +65,6 @@ export function TelFieldRoot({
     format,
     separateCountry: selects > 0,
     disabled,
-    invalid,
     clearable: countOf(items, TextControlClear) > 0,
   });
   const state: TelFieldState = { size: resolvedSize, variant, ...field.state };
@@ -96,7 +92,7 @@ export function TelFieldRoot({
             className={styles.adornment()}
           />
         </div>
-        {field.hiddenInputName && (
+        {field.hiddenInputName && field.value !== '' && (
           <input
             type="hidden"
             name={field.hiddenInputName}

@@ -135,7 +135,7 @@ test('value: uncontrolled appends in click order, controlled follows the parent,
   await expect.element(box('js')).toHaveAttribute('aria-readonly', 'true');
 });
 
-test('required means at least one, with its own message, and reset restores the default', async () => {
+test('required means at least one, with the browser message, and reset restores the default', async () => {
   const changes: string[][] = [];
   const screen = await render(
     <form>
@@ -158,21 +158,14 @@ test('required means at least one, with its own message, and reset restores the 
   expect(validator()!.checkValidity()).toBe(true);
   await userEvent.click(ts);
   expect(validator()!.checkValidity()).toBe(false);
-  expect(validator()!.validationMessage).toBe('하나 이상 선택하세요.');
+  expect(validator()!.validity.valueMissing).toBe(true);
+  expect(validator()!.validity.customError, 'the browser writes the message').toBe(false);
   expect(form.checkValidity()).toBe(false);
   await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
   await expect.element(boxOf(ts)).toHaveAttribute('data-state', 'checked');
   await expect.element(ts).toBeChecked();
   await expect.poll(() => [...new FormData(form)]).toEqual([['skills', 'ts']]);
   expect(changes, 'a reset is not reported').toEqual([[]]);
-  await screen.rerender(
-    <div key="custom">
-      <CheckboxGroup aria-label="Skills" required requiredMessage="Pick one">
-        {items}
-      </CheckboxGroup>
-    </div>,
-  );
-  expect(validator()!.validationMessage).toBe('Pick one');
   await screen.rerender(
     <div key="readonly">
       <CheckboxGroup aria-label="Skills" required readOnly>

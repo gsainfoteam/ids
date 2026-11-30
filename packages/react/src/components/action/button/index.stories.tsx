@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import {
   ArrowRightIcon,
   ArrowUpTrayIcon,
   CheckIcon,
+  ArrowTopRightOnSquareIcon,
   ChevronDownIcon,
   PlusIcon,
   TrashIcon,
@@ -56,7 +57,123 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Playground: Story = {};
+const leadingIcons = {
+  none: undefined,
+  PlusIcon: <PlusIcon />,
+  ArrowUpTrayIcon: <ArrowUpTrayIcon />,
+  CheckIcon: <CheckIcon />,
+  TrashIcon: <TrashIcon />,
+};
+
+const trailingIcons = {
+  none: undefined,
+  ArrowRightIcon: <ArrowRightIcon />,
+  ChevronDownIcon: <ChevronDownIcon />,
+  ArrowTopRightOnSquareIcon: <ArrowTopRightOnSquareIcon />,
+};
+
+type PlaygroundArgs = Button.Props & {
+  leadingIcon?: ReactNode;
+  trailingIcon?: ReactNode;
+  href?: string;
+};
+
+export const Playground: StoryObj<PlaygroundArgs> = {
+  args: {
+    leadingIcon: 'none',
+    trailingIcon: 'none',
+    asChild: false,
+    href: '#docs',
+    disabled: false,
+    'aria-busy': false,
+  },
+  argTypes: {
+    children: { control: 'text', table: { category: 'Content' } },
+    leadingIcon: {
+      control: 'select',
+      options: Object.keys(leadingIcons),
+      mapping: leadingIcons,
+      description: '글자 앞에 둘 heroicon (16/solid). 크기는 버튼이 정합니다.',
+      table: { category: 'Content' },
+    },
+    trailingIcon: {
+      control: 'select',
+      options: Object.keys(trailingIcons),
+      mapping: trailingIcons,
+      description: '글자 뒤에 둘 heroicon (16/solid).',
+      table: { category: 'Content' },
+    },
+    variant: { table: { category: 'Look' } },
+    colorScheme: { table: { category: 'Look' } },
+    size: { table: { category: 'Look' } },
+    disabled: { table: { category: 'State' } },
+    focusableWhenDisabled: { if: { arg: 'disabled' }, table: { category: 'State' } },
+    'aria-busy': {
+      control: 'boolean',
+      description:
+        '저장 중처럼 기다리는 동안. 앞 아이콘 대신 Spinner 를 그리고 누를 수 없게 합니다.',
+      table: { category: 'State' },
+    },
+    asChild: {
+      control: 'boolean',
+      description: '자식 <a> 를 버튼 모양으로 그립니다.',
+      table: { disable: false, category: 'Link' },
+    },
+    href: {
+      control: 'text',
+      if: { arg: 'asChild' },
+      description: 'asChild 로 그린 <a> 의 href.',
+      table: { category: 'Link' },
+    },
+    onClick: { table: { category: 'Events' } },
+  },
+  parameters: {
+    controls: {
+      include: [
+        'children',
+        'leadingIcon',
+        'trailingIcon',
+        'variant',
+        'colorScheme',
+        'size',
+        'disabled',
+        'focusableWhenDisabled',
+        'aria-busy',
+        'asChild',
+        'href',
+        'onClick',
+      ],
+    },
+  },
+  render: ({ leadingIcon, trailingIcon, children, asChild, href, ...args }) => {
+    const busy = args['aria-busy'] === true;
+    const icon = busy ? <Spinner aria-hidden /> : leadingIcon;
+    const label = children as ReactNode;
+    const props = { ...args, 'aria-busy': busy || undefined, disabled: args.disabled || busy };
+
+    if (asChild)
+      return (
+        <Button {...props} asChild>
+          <a href={href}>
+            {icon}
+            {label}
+            {trailingIcon}
+          </a>
+        </Button>
+      );
+    return (
+      <Button {...props}>
+        {icon}
+        {label}
+        {trailingIcon}
+      </Button>
+    );
+  },
+};
+
+export const Usage: Story = {
+  render: () => <Button>저장</Button>,
+};
 
 export const Gallery: Story = {
   render: () => (
@@ -125,12 +242,12 @@ export const Gallery: Story = {
         <Showcase.Row label="loading">
           {variants.map((variant) => (
             <Button key={variant} variant={variant} disabled aria-busy>
-              <Spinner decorative />
+              <Spinner aria-hidden />
               저장 중
             </Button>
           ))}
           <Button size="tiny" disabled aria-busy>
-            <Spinner decorative />
+            <Spinner aria-hidden />
             저장 중
           </Button>
         </Showcase.Row>
@@ -142,11 +259,13 @@ export const Gallery: Story = {
             <a href="#gallery">비활성 링크</a>
           </Button>
         </Showcase.Row>
-        <Showcase.Row label="full width" className="max-w-sm">
-          <Button className="w-full">
-            <CheckIcon />
-            확인
-          </Button>
+        <Showcase.Row label="full width">
+          <div className="grid w-full max-w-sm">
+            <Button>
+              <CheckIcon />
+              확인
+            </Button>
+          </div>
         </Showcase.Row>
       </Showcase.Section>
     </Showcase>
@@ -155,7 +274,7 @@ export const Gallery: Story = {
 
 const A_SAVE_TAKES = 2000;
 
-export const Transparent: Story = {
+export const AddAnActionWithoutABackground: Story = {
   render: () => (
     <div className="flex items-center gap-2">
       <Button variant="transparent">취소</Button>
@@ -183,7 +302,7 @@ export const Transparent: Story = {
   },
 };
 
-export const Loading: Story = {
+export const ShowProgressWhileSaving: Story = {
   args: { onClick: fn(() => new Promise((resolve) => setTimeout(resolve, A_SAVE_TAKES))) },
   render: function Render(args) {
     const [saving, setSaving] = useState(false);
@@ -199,7 +318,7 @@ export const Loading: Story = {
           setSaving(false);
         }}
       >
-        {saving && <Spinner decorative />}
+        {saving && <Spinner aria-hidden />}
         {saving ? '저장 중' : '저장'}
       </Button>
     );
@@ -233,7 +352,7 @@ export const Loading: Story = {
   },
 };
 
-export const AsLink: Story = {
+export const StyleALinkAsAButton: Story = {
   render: () => (
     <div className="flex gap-3">
       <Button asChild>
@@ -264,12 +383,12 @@ export const AsLink: Story = {
   },
 };
 
-export const ColorScheme: Story = {
+export const MarkADestructiveAction: Story = {
   render: () => (
     <div className="flex gap-2">
       <Button variant="outline">취소</Button>
       <Button colorScheme="danger">삭제</Button>
-      <span data-probe className="bg-danger ring-danger/40 hidden" />
+      <span data-probe className="bg-danger-solid ring-danger-strong/40 hidden" />
     </div>
   ),
   parameters: {
@@ -293,7 +412,7 @@ export const ColorScheme: Story = {
   },
 };
 
-export const FormSubmit: Story = {
+export const SubmitAForm: Story = {
   render: function Render() {
     const [result, setResult] = useState('');
 
@@ -332,7 +451,8 @@ export const FormSubmit: Story = {
   },
 };
 
-export const StateProps: Story = {
+export const ChangeTheLookOnHoverAndFocus: Story = {
+  tags: ['custom-design'],
   render: () => (
     <Button
       variant={(state) => (state.hovered ? 'solid' : 'outline')}
@@ -363,6 +483,7 @@ export const StateProps: Story = {
 };
 
 export const DevelopmentWarnings: Story = {
+  tags: ['verification'],
   render: function Render() {
     const [shown, setShown] = useState(false);
 

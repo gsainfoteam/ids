@@ -375,13 +375,13 @@ void main() {
     ) async {
       await pump(tester, const Empty(children: [_title]));
       final theme = themeOf(tester).colors;
-      expect(tileOf(tester).color, theme.bgNeutralSubtle);
+      expect(tileOf(tester).color, theme.bgNeutralSoft);
 
       await pump(
         tester,
         const Empty(variant: EmptyVariant.soft, children: [_title]),
       );
-      expect(tileOf(tester).color, theme.bgNeutralSubtlest);
+      expect(tileOf(tester).color, theme.bgBase);
     });
 
     for (final mode in [IdsMode.light, IdsMode.dark]) {
@@ -417,10 +417,10 @@ void main() {
           (tileOf(tester).shape as OutlinedBorder).side,
           BorderSide(color: colors.borderNeutral),
         );
-        expect(iconColor(), colors.textNeutralBold);
-        expect(colorOf('Title'), colors.textNeutralBold);
+        expect(iconColor(), colors.textNeutralStrong);
+        expect(colorOf('Title'), colors.textNeutralStrong);
         expect(colorOf('Description'), colors.textNeutral);
-        expect(colorOf('Action'), colors.textNeutralBold);
+        expect(colorOf('Action'), colors.textNeutralStrong);
 
         await pump(
           tester,
@@ -437,7 +437,7 @@ void main() {
                     )
                     .decoration
                 as ShapeDecoration;
-        expect(fill.color, colors.bgNeutralSubtle);
+        expect(fill.color, colors.bgBlock);
         expect(tile(), findsNothing);
         expect(iconColor(), colors.textNeutral);
       });
@@ -462,7 +462,7 @@ void main() {
       final theme = IdsProvider.of(tester.element(find.byType(Empty))).colors;
       expect(styleOf('Title').fontSize, 16);
       expect(styleOf('Title').fontWeight, FontWeight.w600);
-      expect(styleOf('Title').color, theme.textNeutralBold);
+      expect(styleOf('Title').color, theme.textNeutralStrong);
       expect(styleOf('Description').fontSize, 14);
       expect(styleOf('Description').color, theme.textNeutral);
     });

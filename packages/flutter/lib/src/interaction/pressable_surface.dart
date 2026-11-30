@@ -10,7 +10,7 @@ abstract final class SurfaceLayer {
     InteractiveState state, {
     bool selected = false,
   }) => Color.alphaBlend(
-    colors.textNeutralBold.withValues(
+    colors.textNeutralStrong.withValues(
       alpha: switch ((selected, state)) {
         (true, _) ||
         (_, InteractiveState(active: true)) => IdsStateOpacity.press,
@@ -28,7 +28,7 @@ abstract final class FocusRing {
 
   static BorderSide around(IdsColors colors, InteractiveState state) =>
       BorderSide(
-        color: colors.borderPrimary.withValues(
+        color: colors.borderPrimaryStrong.withValues(
           alpha: state.focusVisible ? _alpha : 0,
         ),
         width: state.focusVisible ? _width : 0,
@@ -36,7 +36,7 @@ abstract final class FocusRing {
       );
 
   static Color edge(IdsColors colors, InteractiveState state) =>
-      state.focusVisible ? colors.borderPrimary : colors.borderNeutral;
+      state.focusVisible ? colors.borderPrimaryStrong : colors.borderNeutral;
 }
 
 class PressableSurface extends StatelessWidget {

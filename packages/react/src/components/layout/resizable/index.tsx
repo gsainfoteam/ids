@@ -1,9 +1,14 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-import { ResizableHandle, type ResizableHandleProps } from './handle';
+import {
+  type ResizableAxisOptions,
+  type ResizableInstance,
+  type UseResizableOptions,
+} from './hooks/use-resizable';
+import { ResizableHandle, type ResizableHandleProps } from './parts/handle';
 import { ResizableRoot } from './root';
 import { resizableStyle } from './style';
-import { type StateValue } from '../../../internal/state-props';
+import { type StateValue } from '../../../internal/lib/state-props';
 
 export function Resizable(props: Resizable.Props) {
   return <ResizableRoot {...props} />;
@@ -11,6 +16,8 @@ export function Resizable(props: Resizable.Props) {
 
 export namespace Resizable {
   export type Direction = 'both' | 'horizontal' | 'vertical';
+
+  export type Dimension = 'width' | 'height';
 
   export type State = {
     direction: Direction;
@@ -20,18 +27,13 @@ export namespace Resizable {
     disabled: boolean;
   };
 
+  export type Instance = ResizableInstance;
+  export type Options = UseResizableOptions;
+  export type AxisOptions = ResizableAxisOptions;
+
   export type Props = Omit<ComponentProps<'div'>, 'className' | 'style' | 'children'> & {
+    resizable?: Instance;
     direction?: Direction;
-    width?: number;
-    defaultWidth?: number;
-    onWidthChange?: (width: number) => void;
-    height?: number;
-    defaultHeight?: number;
-    onHeightChange?: (height: number) => void;
-    minWidth?: number;
-    maxWidth?: number;
-    minHeight?: number;
-    maxHeight?: number;
     disabled?: boolean;
     asChild?: boolean;
     className?: StateValue<string | undefined, State>;
@@ -50,3 +52,10 @@ export namespace Resizable {
 }
 
 export type ResizableProps = Resizable.Props;
+
+export { useResizable } from './hooks/use-resizable';
+export type {
+  ResizableAxisOptions,
+  ResizableInstance,
+  UseResizableOptions,
+} from './hooks/use-resizable';

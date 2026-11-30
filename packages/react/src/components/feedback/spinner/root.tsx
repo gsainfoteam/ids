@@ -1,12 +1,10 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
-
+import { useInternalSpinner } from './hooks/use-spinner';
+import { hiddenFromScreenReaders } from './lib/aria-hidden';
 import { spinnerStyle } from './style';
-import { useSpinner } from './use-spinner';
-import { Arc } from '../../../internal/arc';
-import { useTranslate } from '../../../internal/translate';
-import { mergeRefs } from '../../../utils';
+import { Arc } from '../../../internal/parts/arc';
+import { useInternalTranslate } from '../../../internal/translate';
 import { useFieldSize } from '../../form/field/context';
 
 import type { Spinner } from '.';
@@ -15,21 +13,19 @@ const SIZE_WHEN_UNSTYLED = '1em';
 
 export function SpinnerRoot({
   size,
-  decorative,
+  'aria-hidden': ariaHidden,
   'aria-label': ariaLabel,
   className,
   ref,
   ...rest
 }: Spinner.Props) {
-  const t = useTranslate();
+  const t = useInternalTranslate();
 
   const resolvedSize = useFieldSize(size);
-  const svgRef = useRef<SVGSVGElement>(null);
-  const mergedRef = useCallback(
-    (node: SVGSVGElement | null) => mergeRefs(svgRef, ref)(node),
-    [ref],
+  const { ref: mergedRef, announcement } = useInternalSpinner(
+    ref,
+    hiddenFromScreenReaders(ariaHidden),
   );
-  const { announcement } = useSpinner(svgRef, decorative);
 
   const state: Spinner.State = { size: resolvedSize, announced: announcement === 'announced' };
   const resolvedClassName = typeof className === 'function' ? className(state) : className;
@@ -50,7 +46,7 @@ export function SpinnerRoot({
       />
       {announcement !== 'silent' && (
         <span role="status" className="sr-only">
-          {announcement === 'announced' ? (ariaLabel ?? t('spinner.label')) : null}
+          {announcement === 'announced' ? (ariaLabel ?? t('common.loading')) : null}
         </span>
       )}
     </>

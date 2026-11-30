@@ -7,8 +7,8 @@ import { render } from 'vitest-browser-react';
 import { CodeBlock, IdsProvider } from '../src';
 import { skipWithoutCdp } from './engines';
 import { testTheme } from './theme';
-import { isLazy, LAZY_NAMES } from '../src/components/data/code-block/highlight';
-import { LAZY_LANGUAGES } from '../src/components/data/code-block/lazy-languages';
+import { isLazy, LAZY_NAMES } from '../src/components/data/code-block/lib/highlight';
+import { LAZY_LANGUAGES } from '../src/components/data/code-block/lib/lazy-languages';
 
 const SAVE = `export function Save() {
   return <Button>저장</Button>;
@@ -53,7 +53,9 @@ beforeEach(async () => {
 test('SSR: figure named by its caption, built-in languages highlighted, lines joined by newlines', () => {
   const doc = new DOMParser().parseFromString(
     renderToString(
-      <CodeBlock language="tsx" title="save.tsx" lineNumbers highlight={[2]}>
+      <CodeBlock language="tsx" highlight={[2]}>
+        <CodeBlock.Title>save.tsx</CodeBlock.Title>
+        <CodeBlock.LineNumbers />
         {`\n${SAVE}\n`}
       </CodeBlock>,
     ),
@@ -64,6 +66,7 @@ test('SSR: figure named by its caption, built-in languages highlighted, lines jo
   expect(figure.firstElementChild!.tagName).toBe('FIGCAPTION');
   expect(figure.querySelector('figcaption')!.textContent).toBe('save.tsxtsx');
   expect(figure.querySelector('figcaption button')).toBeNull();
+  expect(figure).toHaveAttribute('data-line-numbers');
   expect(doc.querySelector('code')!.textContent).toBe(SAVE);
   expect(tokensIn(doc, 'keyword')).toEqual(
     expect.arrayContaining(['export', 'function', 'return']),
@@ -80,12 +83,13 @@ test('the copy button writes the code, without line numbers, to the clipboard', 
   const revokeClipboardWrite = await acceptClipboardWritePrompt();
   onTestFinished(revokeClipboardWrite);
   const screen = await render(
-    <CodeBlock language="tsx" lineNumbers>
+    <CodeBlock language="tsx">
+      <CodeBlock.LineNumbers />
       {SAVE}
     </CodeBlock>,
   );
 
-  await userEvent.click(screen.getByRole('button', { name: '코드 복사' }));
+  await userEvent.click(screen.getByRole('button', { name: '복사' }));
   await expect.element(screen.getByRole('status')).toHaveTextContent('복사했습니다');
   await expect
     .element(screen.getByRole('button', { name: '복사했습니다' }))
@@ -95,7 +99,8 @@ test('the copy button writes the code, without line numbers, to the clipboard', 
 
 test('selecting the code and copying it leaves the line numbers out', async () => {
   const screen = await render(
-    <CodeBlock language="tsx" lineNumbers>
+    <CodeBlock language="tsx">
+      <CodeBlock.LineNumbers />
       {SAVE}
     </CodeBlock>,
   );
@@ -109,16 +114,20 @@ test('selecting the code and copying it leaves the line numbers out', async () =
   expect(await pastedText()).toBe(SAVE);
 });
 
-test('without a caption, the first line wraps before the copy button', async () => {
+test('without a caption, the first line ends before the copy button when scrolled to its end', async () => {
   const screen = await render(
     <div className="w-72">
-      <CodeBlock wrap>{'x'.repeat(200)}</CodeBlock>
+      <CodeBlock>{'x'.repeat(200)}</CodeBlock>
     </div>,
   );
+  const pre = screen.container.querySelector('pre')!;
+  pre.scrollLeft = pre.scrollWidth;
+  await expect.poll(() => pre.scrollLeft).toBeGreaterThan(0);
+
   const firstLineText = document.createRange();
   firstLineText.selectNodeContents(screen.container.querySelector('[data-line="1"]')!);
   const firstRow = firstLineText.getClientRects()[0]!;
-  const button = screen.getByRole('button', { name: '코드 복사' }).element();
+  const button = screen.getByRole('button', { name: '복사' }).element();
 
   expect(firstRow.right).toBeLessThanOrEqual(button.getBoundingClientRect().left);
 });
@@ -137,26 +146,12 @@ test('a long line scrolls sideways from the keyboard once Tab reaches the code',
 
   await userEvent.click(screen.getByRole('button', { name: '앞' }));
   await userEvent.keyboard('{Tab}');
-  await expect.element(screen.getByRole('button', { name: '코드 복사' })).toHaveFocus();
+  await expect.element(screen.getByRole('button', { name: '복사' })).toHaveFocus();
   await userEvent.keyboard('{Tab}');
   expect(document.activeElement).toBe(pre);
 
   for (let step = 0; step < 5; step++) await userEvent.keyboard('{ArrowRight}');
   await expect.poll(() => pre.scrollLeft).toBeGreaterThan(0);
-});
-
-test('wrap keeps the code inside the block', async () => {
-  const screen = await render(
-    <div className="w-72">
-      <CodeBlock language="ts" wrap>
-        {LONG_LINE}
-      </CodeBlock>
-    </div>,
-  );
-  const pre = screen.container.querySelector('pre')!;
-
-  expect(pre.scrollWidth).toBe(pre.clientWidth);
-  expect(pre.hasAttribute('tabindex')).toBe(false);
 });
 
 test('a lazily loaded language hydrates as plain text, then highlights', async () => {

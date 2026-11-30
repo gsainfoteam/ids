@@ -8,13 +8,14 @@ import { ToggleGroup } from '../../components/action/toggle-group';
 import { Accordion } from '../../components/data/accordion';
 import { Avatar } from '../../components/data/avatar';
 import { AvatarGroup } from '../../components/data/avatar-group';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
+import { Timeline } from '../../components/data/timeline';
 import { toast } from '../../components/feedback/toast';
 import { Breadcrumb } from '../../components/navigation/breadcrumb';
-import { Stepper } from '../../components/navigation/stepper';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -89,10 +90,14 @@ export const PC: Story = {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <article className="flex flex-col gap-8">
             <header className="flex flex-col gap-3">
-              <div className="flex flex-wrap gap-1.5">
-                <Badge content="축제" variant="soft" colorScheme="primary" />
-                <Badge content="D-15" variant="soft" colorScheme="warning" />
-              </div>
+              <ChipGroup>
+                <Chip variant="soft" colorScheme="primary">
+                  축제
+                </Chip>
+                <Chip variant="soft" colorScheme="warning">
+                  D-15
+                </Chip>
+              </ChipGroup>
               <h1 className="text-headline-h2-bold">2026 GIST 가을 축제</h1>
               <p className="text-body-b1-regular">
                 부스 30곳, 동아리 공연, 푸드 트럭, 그리고 마지막 밤의 불꽃놀이까지. 이틀 동안
@@ -118,16 +123,16 @@ export const PC: Story = {
               <h2 id="schedule" className="text-headline-h5-bold">
                 첫날 순서
               </h2>
-              <Stepper progress={false} orientation="vertical" aria-label="첫날 순서">
+              <Timeline aria-label="첫날 순서">
                 {SCHEDULE.map((step) => (
-                  <Stepper.Item key={step.time}>
-                    <Stepper.Title>
+                  <Timeline.Item key={step.time}>
+                    <Timeline.Title>
                       {step.time} {step.title}
-                    </Stepper.Title>
-                    <Stepper.Description>{step.description}</Stepper.Description>
-                  </Stepper.Item>
+                    </Timeline.Title>
+                    <Timeline.Description>{step.description}</Timeline.Description>
+                  </Timeline.Item>
                 ))}
-              </Stepper>
+              </Timeline>
             </section>
 
             <section aria-labelledby="faq" className="flex flex-col gap-4">
@@ -167,29 +172,25 @@ export const PC: Story = {
                 </Card.Action>
               </Card.Header>
               <Card.Content>
-                <ToggleGroup
-                  variant="outline"
-                  aria-label="참석 여부"
-                  value={answer}
-                  onValueChange={setAnswer}
-                  className="w-full"
-                >
-                  <Toggle value="going" className="flex-1">
-                    갈게요
-                  </Toggle>
-                  <Toggle value="maybe" className="flex-1">
-                    아마도
-                  </Toggle>
-                  <Toggle value="no" className="flex-1">
-                    못 가요
-                  </Toggle>
-                </ToggleGroup>
+                <div className="grid">
+                  <ToggleGroup
+                    variant="outline"
+                    aria-label="참석 여부"
+                    value={answer}
+                    onValueChange={setAnswer}
+                  >
+                    <Toggle value="going">갈게요</Toggle>
+                    <Toggle value="maybe">아마도</Toggle>
+                    <Toggle value="no">못 가요</Toggle>
+                  </ToggleGroup>
+                </div>
               </Card.Content>
-              <Card.Footer className="border-t">
-                <AvatarGroup max={4} size="tiny" aria-label="참석하는 사람">
+              <Card.Footer>
+                <AvatarGroup size="tiny" aria-label="참석하는 사람">
                   {ATTENDEES.map((name) => (
                     <Avatar key={name} name={name} />
                   ))}
+                  <AvatarGroup.Overflow max={4} />
                 </AvatarGroup>
                 {count}명이 가요
               </Card.Footer>

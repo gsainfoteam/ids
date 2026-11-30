@@ -1,8 +1,6 @@
 'use client';
 
 import {
-  isValidElement,
-  useEffect,
   useRef,
   type ComponentProps,
   type CSSProperties,
@@ -11,36 +9,24 @@ import {
   type ReactNode,
 } from 'react';
 
-import { SelectClear } from './clear';
-import { SelectContent, type SelectContentProps } from './content';
 import { SelectContext } from './context';
-import { SelectEmpty } from './empty';
-import { OPTION_KINDS, SelectGroup } from './group';
-import { SelectIcon } from './icon';
-import { isType } from './is-type';
-import { SelectItem } from './item';
-import { SelectItemIndicator } from './item-indicator';
-import { SelectSearchField } from './search-field';
-import { collectOptions, slotChildren } from './select-options';
-import { SelectSeparator } from './separator';
-import { selectStyle } from './style';
-import { SelectTrigger } from './trigger';
-import { useSelect, type SelectValue as SelectSelection } from './use-select';
-import { SelectValue } from './value';
-import { FieldPopup, useDrawerPresentation } from '../../../internal/field-popup';
-import { FormValue } from '../../../internal/form-value';
-import { resolveState } from '../../../internal/state-props';
-import { type FieldTriggerVariant } from '../../../internal/surfaces/field-surface';
-import { useTranslate } from '../../../internal/translate';
+import { useInternalSelect, type SelectValue as SelectSelection } from './hooks/use-select';
+import { useInternalSelectItemsWarning } from './hooks/use-select-items-warning';
 import {
-  elementTypeOf,
-  flattenFragments,
-  invariant,
-  isNodeFromAnyWindow,
-  mergeProps,
-  mergeRefs,
-} from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
+  holdsASearchField,
+  isForeignComponent,
+  selectOptionsIn,
+  splitSelectChildren,
+} from './lib/select-children';
+import { SelectContent } from './parts/content';
+import { SelectTrigger } from './parts/trigger';
+import { selectStyle } from './style';
+import { FieldPopup, useInternalDrawerPresentation } from '../../../internal/field-popup';
+import { resolveState } from '../../../internal/lib/state-props';
+import { FormValue } from '../../../internal/parts/form-value';
+import { type FieldTriggerVariant } from '../../../internal/surfaces/lib/field-surface';
+import { useInternalTranslate } from '../../../internal/translate';
+import { invariant, isNodeFromAnyWindow, mergeProps, mergeRefs } from '../../../utils';
 import { useFieldSize } from '../field/context';
 
 import type { IdsSize } from '../../../tokens/types';
@@ -74,13 +60,11 @@ type BaseProps = NativeTriggerProps & {
   placeholder?: string;
   variant?: SelectVariant;
   size?: IdsSize;
-  invalid?: boolean;
   readOnly?: boolean;
   required?: boolean;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  mobileVariant?: 'popover' | 'drawer';
   className?: string | ((state: SelectState) => string | undefined);
   style?: CSSProperties;
   children?: ReactNode;
@@ -102,30 +86,8 @@ export type SelectProps = BaseProps &
       }
   );
 
-const PARTS = new Set<unknown>([
-  SelectTrigger,
-  SelectValue,
-  SelectIcon,
-  SelectClear,
-  SelectContent,
-  SelectSearchField,
-  SelectItem,
-  SelectItemIndicator,
-  SelectGroup,
-  SelectSeparator,
-  SelectEmpty,
-]);
-
-const isForeignComponent = (node: ReactNode): boolean =>
-  isValidElement<SelectContentProps>(node) &&
-  (elementTypeOf(node) === SelectContent
-    ? flattenFragments(slotChildren(node.props.children, node.props.asChild)).some(
-        isForeignComponent,
-      )
-    : typeof elementTypeOf(node) === 'function' && !PARTS.has(elementTypeOf(node)));
-
 export function SelectRoot(props: SelectProps) {
-  const t = useTranslate();
+  const t = useInternalTranslate();
 
   const {
     selectionMode = 'single',
@@ -135,14 +97,12 @@ export function SelectRoot(props: SelectProps) {
     open,
     defaultOpen,
     onOpenChange,
-    placeholder = t('select.placeholder'),
+    placeholder,
     variant = 'outline',
     size,
-    invalid,
     readOnly = false,
     required = false,
     disabled = false,
-    mobileVariant,
     name,
     form,
     className,
@@ -154,50 +114,15 @@ export function SelectRoot(props: SelectProps) {
   } = props;
   const multiple = selectionMode === 'multiple';
 
-  const nodes = flattenFragments(children);
-  const triggers = nodes.filter(isType(SelectTrigger));
-  const clears = nodes.filter(isType(SelectClear));
-  const contents = nodes.filter(isType(SelectContent));
-  invariant(
-    triggers.length <= 1 && clears.length <= 1 && contents.length <= 1,
-    'Select accepts at most one Trigger, Clear and Content.',
-  );
-  const rest = nodes.filter(
-    (node) => !triggers.includes(node) && !clears.includes(node) && !contents.includes(node),
-  );
-  invariant(
-    !contents.length || !rest.some((node) => isValidElement(node)),
-    'Select takes its options either inside Select.Content or directly, not both.',
-  );
-
-  const options = collectOptions(children, OPTION_KINDS);
-  invariant(
-    options.every((option) => typeof option.value === 'string'),
-    'Select.Item: value is required.',
-  );
-  invariant(
-    new Set(options.map((option) => option.value)).size === options.length,
-    'Select: duplicate Item value.',
-  );
+  const { triggers, clears, contents, rest, narrow } = splitSelectChildren(children);
+  const options = selectOptionsIn(children);
 
   const popupNodes = contents.length ? contents : rest;
-  const hidesItems = !options.length && popupNodes.some(isForeignComponent);
-  useEffect(() => {
-    if (isDevelopment && hidesItems)
-      console.warn(
-        '[IDS] Select found no Select.Item. Items are read from the children of Select, Select.Content and Select.Group, and from Fragments, but not from inside other components.',
-      );
-  }, [hidesItems]);
-  const searchable = popupNodes.some((node) =>
-    isValidElement<SelectContentProps>(node) && elementTypeOf(node) === SelectContent
-      ? flattenFragments(slotChildren(node.props.children, node.props.asChild)).some(
-          isType(SelectSearchField),
-        )
-      : isType(SelectSearchField)(node),
-  );
+  useInternalSelectItemsWarning(!options.length && popupNodes.some(isForeignComponent));
+  const searchable = holdsASearchField(popupNodes);
 
-  const drawer = useDrawerPresentation(mobileVariant);
-  const select = useSelect({
+  const drawer = useInternalDrawerPresentation(narrow);
+  const select = useInternalSelect({
     multiple,
     value,
     defaultValue,
@@ -220,7 +145,7 @@ export function SelectRoot(props: SelectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const resolvedSize = useFieldSize(size) ?? 'standard';
   const styles = selectStyle({ variant, size: resolvedSize });
-  const ariaInvalid = native['aria-invalid'] ?? invalid;
+  const ariaInvalid = native['aria-invalid'];
   const isInvalid = ariaInvalid === true || ariaInvalid === 'true';
   const state: SelectState = {
     open: s.open,
@@ -268,7 +193,7 @@ export function SelectRoot(props: SelectProps) {
 
   const listLabel = native['aria-labelledby']
     ? { 'aria-labelledby': native['aria-labelledby'] }
-    : { 'aria-label': native['aria-label'] ?? t('select.listbox') };
+    : { 'aria-label': native['aria-label'] ?? t('common.options') };
 
   return (
     <SelectContext
@@ -312,8 +237,8 @@ export function SelectRoot(props: SelectProps) {
         <FieldPopup
           anchor={rootRef}
           onClose={select.actions.close}
-          mobileVariant={mobileVariant}
-          label={native['aria-label'] ?? t('select.listbox')}
+          narrow={narrow}
+          label={native['aria-label'] ?? t('common.options')}
           aria-labelledby={drawer ? native['aria-labelledby'] : undefined}
           data-select-popup={ids.base}
           onBlur={(event) => {

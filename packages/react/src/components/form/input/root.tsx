@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
-
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 
-import { useTranslate } from '../../../internal/translate';
-import { isDevelopment } from '../../../utils/dev';
+import { useInternalInputTypeWarning } from './hooks/use-input-type-warning';
+import { useInternalTranslate } from '../../../internal/translate';
 import { NumberField, type NumberFieldProps } from '../number-field';
 import { PasswordField, type PasswordFieldProps } from '../password-field';
 import { TelField, type TelFieldProps } from '../tel-field';
@@ -30,16 +28,11 @@ const leaveAddressesAsTyped = {
 } as const;
 
 export function InputRoot(props: InputProps) {
-  const t = useTranslate();
+  const t = useInternalTranslate();
 
   const { type = 'text' } = props;
   const supported = SUPPORTED.includes(type);
-  useEffect(() => {
-    if (isDevelopment && !supported)
-      console.warn(
-        `[IDS] Input: unsupported type "${type}"; using text. Use the dedicated field for dates, times, colors, files and OTP.`,
-      );
-  }, [supported, type]);
+  useInternalInputTypeWarning(type, supported);
 
   if (props.type === 'number') {
     const { type: _type, ...rest } = props;
@@ -61,7 +54,7 @@ export function InputRoot(props: InputProps) {
           <>
             <MagnifyingGlassIcon />
             <TextField.Input />
-            <TextField.Clear aria-label={t('input.clearSearch')} />
+            <TextField.Clear aria-label={t('common.clear')} />
           </>
         )}
       </TextField>

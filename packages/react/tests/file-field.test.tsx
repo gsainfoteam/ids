@@ -4,7 +4,7 @@ import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { Field, FileField } from '../src';
+import { Field, FileField, useFileField } from '../src';
 import { FIREFOX_DROPS_SYNTHETIC_CLIPBOARD_DATA, skipInFirefox } from './engines';
 import { Field as RHFField } from '../src/react-hook-form';
 
@@ -24,7 +24,18 @@ const fieldRoot = (container: HTMLElement) =>
 const removeButton = (name: string) =>
   page.getByRole('button', { name: `${name} 삭제`, exact: true });
 
-const clearButton = () => page.getByRole('button', { name: '파일 모두 지우기', exact: true });
+const clearButton = () => page.getByRole('button', { name: '지우기', exact: true });
+
+const reasonText = {
+  type: '형식이 맞지 않습니다.',
+  size: '너무 큽니다.',
+  count: '개수를 넘었습니다.',
+};
+const rejection = (
+  <FileField.Rejection>
+    {({ file, reason }) => `${file.name}: ${reasonText[reason]}`}
+  </FileField.Rejection>
+);
 
 const settle = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -78,8 +89,7 @@ test('SSR: labels, native picker attributes, button semantics, validator and dia
   const button = doc.querySelector<HTMLButtonElement>('[data-file-field] button')!;
   expect(doc.querySelector('label')!.htmlFor).toBe(button.id);
   expect(button.hasAttribute('aria-required'), 'a button takes no aria-required').toBe(false);
-  const described = button.getAttribute('aria-describedby')!.split(' ');
-  expect(described.map((id) => doc.getElementById(id)?.textContent)).toContain('필수 항목');
+  expect(button.hasAttribute('aria-describedby'), 'required needs no hidden text').toBe(false);
   expect(button.hasAttribute('data-field-input')).toBe(true);
   const native = doc.querySelector<HTMLInputElement>('[type=file]')!;
   expect(native.getAttribute('capture')).toBe('environment');
@@ -92,6 +102,47 @@ test('SSR: labels, native picker attributes, button semantics, validator and dia
   expect(() => renderToString(<FileField accept="pdf" />)).toThrow(/accept/);
 });
 
+test('useFileField checks its limits', () => {
+  function NegativeSize() {
+    return <FileField aria-label="Files" fileField={useFileField({ limits: { maxSize: -1 } })} />;
+  }
+  function FractionalCount() {
+    return (
+      <FileField
+        aria-label="Files"
+        multiple
+        fileField={useFileField({ limits: { maxCount: 1.5 } })}
+      />
+    );
+  }
+
+  expect(() => renderToString(<NegativeSize />)).toThrow(/^\[IDS\] useFileField: maxSize/);
+  expect(() => renderToString(<FractionalCount />)).toThrow(/^\[IDS\] useFileField: maxCount/);
+});
+
+test('invalid comes from aria-invalid or the Field around it, not a prop', () => {
+  const marked = parse(renderToString(<FileField aria-label="Files" aria-invalid />));
+  expect(marked.querySelector('[data-file-field]')!.hasAttribute('data-invalid')).toBe(true);
+  expect(marked.querySelector('button')!.getAttribute('aria-invalid')).toBe('true');
+
+  const inField = parse(
+    renderToString(
+      <Field invalid>
+        <Field.Label>Files</Field.Label>
+        <FileField />
+      </Field>,
+    ),
+  );
+  expect(inField.querySelector('[data-file-field]')!.hasAttribute('data-invalid')).toBe(true);
+  expect(inField.querySelector('[data-file-field] button')!.getAttribute('aria-invalid')).toBe(
+    'true',
+  );
+
+  const plain = parse(renderToString(<FileField aria-label="Files" />));
+  expect(plain.querySelector('[data-file-field]')!.hasAttribute('data-invalid')).toBe(false);
+  expect(plain.querySelector('button')!.hasAttribute('aria-invalid')).toBe(false);
+});
+
 test('single: replacement, rejections keep the model, a repeat pick, and clear', async () => {
   const onValueChange = vi.fn();
   const onReject = vi.fn();
@@ -99,10 +150,11 @@ test('single: replacement, rejections keep the model, a repeat pick, and clear',
     <FileField
       aria-label="Files"
       accept=".pdf"
-      maxSize={10}
+      fileField={{ limits: { maxSize: 10, onReject } }}
       onValueChange={onValueChange}
-      onReject={onReject}
-    />,
+    >
+      {rejection}
+    </FileField>,
   );
   const trigger = screen.getByRole('button', { name: 'Files', exact: true });
   const input = picker(screen.container);
@@ -116,9 +168,9 @@ test('single: replacement, rejections keep the model, a repeat pick, and clear',
   await expect.element(trigger).toHaveAttribute('aria-invalid', 'true');
   await expect
     .element(screen.getByRole('alert'))
-    .toHaveTextContent('bad.txt: 허용되지 않는 파일 형식입니다.');
+    .toHaveTextContent('bad.txt: 형식이 맞지 않습니다.');
   await userEvent.upload(input, [file('big.pdf', '12345678901')]);
-  await expect.element(screen.getByRole('alert')).toHaveTextContent('big.pdf: 10 B보다 큽니다.');
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('big.pdf: 너무 큽니다.');
   await userEvent.upload(input, [file('new.pdf')]);
   expect(onValueChange).toHaveBeenLastCalledWith(named('new.pdf'));
   await expect.element(screen.getByRole('alert')).not.toBeInTheDocument();
@@ -146,10 +198,11 @@ test('multiple: appends, dedupes, limits, and removal keeps focus in the list', 
         aria-label="Files"
         multiple
         accept=".pdf"
-        maxCount={3}
+        fileField={{ limits: { maxCount: 3, onReject } }}
         onValueChange={onValueChange}
-        onReject={onReject}
-      />
+      >
+        {rejection}
+      </FileField>
     </form>,
   );
   const trigger = screen.getByRole('button', { name: 'Files', exact: true });
@@ -166,9 +219,7 @@ test('multiple: appends, dedupes, limits, and removal keeps focus in the list', 
   );
   expect(onValueChange).toHaveBeenLastCalledWith([named('a.pdf'), named('b.pdf'), named('c.pdf')]);
   expect(onReject).toHaveBeenLastCalledWith([{ file: named('d.pdf'), reason: 'count' }]);
-  await expect
-    .element(screen.getByRole('alert'))
-    .toHaveTextContent('d.pdf: 최대 3개까지 고를 수 있습니다.');
+  await expect.element(screen.getByRole('alert')).toHaveTextContent('d.pdf: 개수를 넘었습니다.');
   await expect.element(trigger).toMatchTextContent('파일 3개');
   await userEvent.click(removeButton('a.pdf'));
   expect(onValueChange).toHaveBeenLastCalledWith([named('b.pdf'), named('c.pdf')]);
@@ -299,29 +350,6 @@ test('image previews use object URLs that are revoked when the file goes', async
   await expect.poll(() => loads(b)).toBe(false);
 });
 
-test('dropzone: limits are described up front, and a single file is listed with its preview', async () => {
-  const screen = await render(
-    <FileField
-      aria-label="Files"
-      appearance="dropzone"
-      accept="image/*,.pdf,application/x-zip"
-      maxSize={5 * 1024 * 1024}
-      defaultValue={file('cover.png', 'x', 'image/png')}
-    />,
-  );
-  await expect
-    .element(screen.getByRole('button', { name: 'Files', exact: true }))
-    .toHaveAccessibleDescription('이미지, PDF, ZIP · 파일당 최대 5 MB');
-  expect(fieldRoot(screen.container).dataset.appearance).toBe('dropzone');
-  const rows = screen.getByRole('listitem').elements();
-  expect(rows).toHaveLength(1);
-  expect(rows[0].querySelector('[data-file-field-item]')).not.toBeNull();
-  await expect
-    .poll(() => rows[0].querySelector('[data-file-field-preview] img')?.getAttribute('src'))
-    .toMatch(/^blob:/);
-  expect(screen.container.querySelector('[data-file-field-control]')).toBeNull();
-});
-
 test('rows are outline Items in a group; Clear and Remove are ghost IconButtons', async () => {
   const screen = await render(
     <FileField
@@ -432,7 +460,6 @@ test('required is enforced natively; reset, prevented reset, read-only and disab
   const sentName = () => (new FormData(form()).get('resume') as File | null)?.name;
   const trigger = screen.getByRole('button', { name: 'Resume', exact: true });
   const reset = screen.getByRole('button', { name: 'Reset' });
-  await expect.element(trigger).toHaveAccessibleDescription(/필수 항목/);
   expect(form().checkValidity()).toBe(false);
   await userEvent.click(screen.getByRole('button', { name: 'Submit' }));
   await expect.element(trigger).toHaveFocus();

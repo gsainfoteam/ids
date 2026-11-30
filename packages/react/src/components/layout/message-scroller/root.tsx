@@ -3,11 +3,12 @@
 import { isValidElement, type ReactNode } from 'react';
 
 import { MessageScrollerContext, MessageScrollerViewContext } from './context';
-import { MessageScrollerJump } from './jump';
-import { MessageScrollerList } from './list';
+import { useInternalMessageScroller } from './hooks/use-message-scroller';
+import { MessageScrollerJump } from './parts/jump';
+import { MessageScrollerList } from './parts/list';
 import { messageScrollerStyle } from './style';
-import { useMessageScroller } from './use-message-scroller';
-import { useTranslate } from '../../../internal/translate';
+import { useInternalRequiredName } from '../../../internal/lib/accessible-name';
+import { useInternalTranslate } from '../../../internal/translate';
 import { elementTypeOf, flattenFragments, invariant } from '../../../utils';
 import { Card } from '../../data/card';
 import { Spinner } from '../../feedback/spinner';
@@ -41,17 +42,23 @@ function arrange(children: ReactNode) {
 
 export function MessageScrollerRoot({
   onReachStart,
-  loading = false,
   stickToBottom = true,
   scrollOnAppend = 'end',
   className,
   children,
   'aria-label': label,
   'aria-labelledby': labelledBy,
+  'aria-busy': ariaBusy,
   ...props
 }: MessageScroller.Props) {
-  const t = useTranslate();
-  const { scroll, viewportProps, atEnd, unseen } = useMessageScroller({
+  const t = useInternalTranslate();
+  useInternalRequiredName('MessageScroller', {
+    'aria-label': label,
+    'aria-labelledby': labelledBy,
+  });
+
+  const loading = ariaBusy === true || ariaBusy === 'true';
+  const { scroll, viewportProps, atEnd, unseen } = useInternalMessageScroller({
     onReachStart,
     loading,
     stickToBottom,
@@ -75,7 +82,7 @@ export function MessageScrollerRoot({
             <ScrollArea.Viewport
               {...viewportProps}
               role="log"
-              aria-label={labelledBy ? label : (label ?? t('messageScroller.label'))}
+              aria-label={label}
               aria-labelledby={labelledBy}
               aria-busy={loading || undefined}
               className={styles.viewport()}
@@ -86,7 +93,7 @@ export function MessageScrollerRoot({
           {loading ? (
             <div data-message-scroller-loader="" className={styles.loader()}>
               <Card variant="outline" size="tiny" className={styles.loaderSurface()}>
-                <Spinner size="tiny" aria-label={t('messageScroller.loading')} />
+                <Spinner size="tiny" aria-label={t('common.loading')} />
               </Card>
             </div>
           ) : null}

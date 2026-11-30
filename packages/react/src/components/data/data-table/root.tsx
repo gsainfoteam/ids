@@ -1,136 +1,104 @@
 'use client';
 
-import { useRef } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 
-import { DataTableColumnHeader } from './column-header';
 import { DataTableContext } from './context';
-import { DataTableFooter } from './footer';
-import { SELECTION_COLUMN_ID } from './selection';
+import { useInternalDataTableDirection } from './hooks/use-data-table-direction';
+import { useInternalDataTableSelection } from './hooks/use-data-table-selection';
+import { DataTableCaption } from './parts/caption';
+import { DataTableContent } from './parts/content';
+import { DataTableEmpty } from './parts/empty';
+import { DataTablePagination } from './parts/pagination';
+import { DataTableToolbar } from './parts/toolbar';
 import { dataTableStyle } from './style';
-import { useDataTable } from './use-data-table';
-import { useTranslate } from '../../../internal/translate';
-import { Spinner } from '../../feedback/spinner';
-import { TableBody } from '../table/body';
-import { TableCaption } from '../table/caption';
-import { TableCell } from '../table/cell';
-import { TableHeader } from '../table/header';
-import { TableRoot } from '../table/root';
-import { TableRow } from '../table/row';
+import { elementTypeOf, flattenFragments } from '../../../utils';
 
 import type { DataTable } from '.';
+import type { DataTableFeatures } from './lib/features';
+import type { ReactTable } from '@tanstack/react-table';
 import type { RowData } from '@tanstack/table-core';
 
-export function DataTableRoot<TData extends RowData>(props: DataTable.Props<TData>) {
-  const {
-    getRowLabel,
-    variant = 'outline',
-    size = 'standard',
-    striped,
-    stickyHeader,
-    highlightOnHover,
-    caption,
-    id,
-    'aria-label': ariaLabel,
-    'aria-labelledby': ariaLabelledBy,
-    'aria-describedby': ariaDescribedBy,
-    enableColumnResizing = false,
-    loading = false,
-    empty,
-    className,
-    style,
-  } = props;
+function isPart(child: ReactNode, part: unknown) {
+  return isValidElement(child) && elementTypeOf(child) === part;
+}
 
-  const t = useTranslate();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const { table, rtl, selectable, paginated } = useDataTable(props, rootRef);
-  const styles = dataTableStyle({ variant, size, loading });
+function DefaultLayout({ selectable, paginated }: { selectable: boolean; paginated: boolean }) {
+  return (
+    <>
+      <DataTableContent />
+      {(selectable || paginated) && (
+        <DataTableToolbar>{paginated && <DataTablePagination />}</DataTableToolbar>
+      )}
+    </>
+  );
+}
 
-  const rows = table.getRowModel().rows;
-  const leafColumns = table.getAllLeafColumns();
-  const columnCount = Math.max(leafColumns.length, 1);
+export function DataTableRoot<TData extends RowData>({
+  table: instance,
+  variant = 'outline',
+  size = 'standard',
+  id,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-busy': ariaBusy,
+  value,
+  defaultValue,
+  onValueChange,
+  className,
+  style,
+  children,
+}: DataTable.Props<TData>) {
+  const table = instance as unknown as ReactTable<DataTableFeatures, RowData>;
+  const selection = useInternalDataTableSelection(table, { value, defaultValue, onValueChange });
+  const rootRef = useInternalDataTableDirection(table.options.meta?.setRtl);
+
+  const parts = flattenFragments(children);
+  const caption = parts.find((child) => isPart(child, DataTableCaption));
+  const empty = parts.find((child) => isPart(child, DataTableEmpty));
+  const layout = parts.filter(
+    (child) => !isPart(child, DataTableCaption) && !isPart(child, DataTableEmpty),
+  );
+
+  const busy = ariaBusy === true || ariaBusy === 'true';
+  const styles = dataTableStyle({ variant, size, busy });
+  const meta = table.options.meta;
 
   return (
-    <DataTableContext value={{ styles, size, rtl, getRowLabel }}>
+    <DataTableContext
+      value={{
+        table,
+        styles,
+        variant,
+        size,
+        rtl: table.options.columnResizeDirection === 'rtl',
+        busy,
+        selection,
+        caption,
+        empty,
+        labelling: {
+          id,
+          'aria-label': ariaLabel,
+          'aria-labelledby': ariaLabelledBy,
+          'aria-describedby': ariaDescribedBy,
+        },
+      }}
+    >
       <div
         ref={rootRef}
         data-data-table=""
-        data-loading={loading ? '' : undefined}
+        data-variant={variant}
+        data-loading={busy ? '' : undefined}
         className={styles.root({ className })}
         style={style}
       >
-        <div className={styles.frame()}>
-          <TableRoot
-            id={id}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            aria-describedby={ariaDescribedBy}
-            aria-busy={loading || undefined}
-            variant={variant}
-            size={size}
-            striped={striped}
-            stickyHeader={stickyHeader}
-            highlightOnHover={highlightOnHover}
-            layout={enableColumnResizing ? 'fixed' : 'auto'}
-          >
-            {caption != null && <TableCaption>{caption}</TableCaption>}
-            {enableColumnResizing && (
-              <colgroup>
-                {leafColumns.map((column) => (
-                  <col key={column.id} style={{ width: column.getSize() }} />
-                ))}
-              </colgroup>
-            )}
-            <TableHeader>
-              {table.getHeaderGroups().map((group) => (
-                <TableRow key={group.id}>
-                  {group.headers.map((header) => (
-                    <DataTableColumnHeader key={header.id} header={header} />
-                  ))}
-                </TableRow>
-              ))}
-            </TableHeader>
-            <TableBody>
-              {rows.length > 0 ? (
-                rows.map((row) => (
-                  <TableRow key={row.id} selected={row.getIsSelected()}>
-                    {row.getAllCells().map((cell) => (
-                      <TableCell
-                        key={cell.id}
-                        align={cell.column.columnDef.meta?.align}
-                        className={
-                          cell.column.id === SELECTION_COLUMN_ID ? styles.selectCell() : undefined
-                        }
-                      >
-                        <table.FlexRender cell={cell} />
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell
-                    colSpan={columnCount}
-                    data-data-table-message=""
-                    className={styles.message()}
-                  >
-                    {loading ? (
-                      <Spinner className={styles.spinner()} />
-                    ) : (
-                      (empty ?? t('dataTable.empty'))
-                    )}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </TableRoot>
-          {loading && rows.length > 0 && (
-            <div data-data-table-loading="" className={styles.overlay()}>
-              <Spinner className={styles.spinner()} />
-            </div>
-          )}
-        </div>
-        {(selectable || paginated) && (
-          <DataTableFooter table={table} selectable={selectable} paginated={paginated} />
+        {layout.length > 0 ? (
+          layout
+        ) : (
+          <DefaultLayout
+            selectable={meta?.selectable ?? false}
+            paginated={meta?.paginated ?? false}
+          />
         )}
       </div>
     </DataTableContext>

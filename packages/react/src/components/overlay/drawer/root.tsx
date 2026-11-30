@@ -1,11 +1,12 @@
 'use client';
 
-import { isValidElement, useState, type ReactElement, type ReactNode } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 
 import { DrawerContext } from './context';
-import { DrawerOverlay, type DrawerOverlayProps } from './overlay';
+import { useInternalDrawerLabelling } from './hooks/use-drawer-labelling';
+import { useInternalDrawerRoot } from './hooks/use-drawer-root';
+import { DrawerOverlay, type DrawerOverlayProps } from './parts/overlay';
 import { drawerStyle } from './style';
-import { useDrawer } from './use-drawer';
 import { elementTypeOf, flattenFragments } from '../../../utils';
 
 import type { Drawer } from '.';
@@ -20,18 +21,14 @@ export function DrawerRoot({
   onOpenChangeComplete,
   dismissible = true,
   role = 'dialog',
-  hideClose = false,
   side = 'right',
   modal = true,
-  scaleBackground = true,
-  snapPoints,
-  activeSnapPoint,
-  defaultActiveSnapPoint,
-  onActiveSnapPointChange,
-  fadeFromIndex,
+  drawer: controller,
   children,
 }: Drawer.Props) {
-  const drawer = useDrawer({
+  const snap = controller?.snap ?? null;
+
+  const drawer = useInternalDrawerRoot({
     open,
     defaultOpen,
     onOpenChange,
@@ -39,16 +36,10 @@ export function DrawerRoot({
     dismissible,
     side,
     modal,
-    scaleBackground,
-    snapPoints,
-    activeSnapPoint,
-    defaultActiveSnapPoint,
-    onActiveSnapPointChange,
-    fadeFromIndex,
+    snap,
   });
 
-  const [titled, setTitled] = useState(false);
-  const [described, setDescribed] = useState(false);
+  const labelling = useInternalDrawerLabelling();
 
   const parts = flattenFragments(children);
   const overlay = parts.find(isOverlay);
@@ -61,13 +52,9 @@ export function DrawerRoot({
         side,
         modal,
         dismissible,
-        hideClose,
         overlay: overlay?.props,
-        titled,
-        setTitled,
-        described,
-        setDescribed,
-        styles: drawerStyle({ side, snapping: !!snapPoints && snapPoints.length > 0 }),
+        ...labelling,
+        styles: drawerStyle({ side, snapping: snap !== null }),
       }}
     >
       {parts.filter((node) => node !== overlay)}

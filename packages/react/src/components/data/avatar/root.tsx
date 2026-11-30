@@ -1,15 +1,15 @@
 'use client';
 
-import { isValidElement, use, useEffect, type ReactElement } from 'react';
+import { isValidElement, use, type ReactElement } from 'react';
 
 import { AvatarContext, AvatarCutoutContext, AvatarGroupContext } from './context';
-import { AvatarFallback } from './fallback';
-import { AvatarImage, type AvatarImageProps } from './image';
+import { useInternalAvatarNameWarning } from './hooks/use-avatar-name-warning';
+import { AvatarFallback } from './parts/fallback';
+import { AvatarImage, type AvatarImageProps } from './parts/image';
 import { avatarStyle } from './style';
-import { useImageStatus } from '../../../internal/image-status';
-import { resolveState } from '../../../internal/state-props';
+import { useInternalImageStatus } from '../../../internal/hooks/use-image-status';
+import { resolveState } from '../../../internal/lib/state-props';
 import { elementTypeOf, flattenFragments } from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
 
 import type { Avatar } from '.';
 
@@ -19,7 +19,6 @@ export function AvatarRoot({
   src,
   name,
   alt,
-  shape,
   size,
   onStatusChange,
   className,
@@ -31,7 +30,6 @@ export function AvatarRoot({
 }: Avatar.Props) {
   const group = use(AvatarGroupContext);
   const cutout = use(AvatarCutoutContext);
-  const resolvedShape = shape ?? group?.shape ?? 'circle';
   const resolvedSize = size ?? group?.size ?? 'standard';
 
   const nodes = flattenFragments(children);
@@ -43,23 +41,14 @@ export function AvatarRoot({
     (node) => isValidElement(node) && elementTypeOf(node) === AvatarFallback,
   );
   const imageSrc = image?.props.src ?? src;
-  const { status, report } = useImageStatus(imageSrc || undefined, onStatusChange);
+  const { status, report } = useInternalImageStatus(imageSrc || undefined, onStatusChange);
 
   const decorative = alt === '' || ariaHidden === true || ariaHidden === 'true';
   const label = [ariaLabel, alt, name].find((candidate) => candidate?.trim());
-  useEffect(() => {
-    if (isDevelopment && !decorative && label === undefined)
-      console.warn(
-        '[IDS] Avatar: pass name, alt or aria-label so it has an accessible name, or alt="" when it is decorative.',
-      );
-  }, [decorative, label]);
+  useInternalAvatarNameWarning(decorative, label);
 
-  const state: Avatar.State = { status, shape: resolvedShape, size: resolvedSize };
-  const styles = avatarStyle({
-    shape: resolvedShape,
-    size: resolvedSize,
-    cutout: cutout ?? 'none',
-  });
+  const state: Avatar.State = { status, size: resolvedSize };
+  const styles = avatarStyle({ size: resolvedSize, cutout: cutout ?? 'none' });
 
   return (
     <AvatarContext value={{ state, name, imageSrc: imageSrc || undefined, report, styles }}>
@@ -68,7 +57,6 @@ export function AvatarRoot({
         {...rest}
         data-avatar=""
         data-status={status}
-        data-shape={resolvedShape}
         data-size={resolvedSize}
         data-cutout={cutout}
         className={styles.root({ className: resolveState(className, state) })}

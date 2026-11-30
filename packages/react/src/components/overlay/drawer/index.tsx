@@ -1,18 +1,24 @@
 import { type ReactNode } from 'react';
 
-import { DrawerClose, type DrawerCloseProps } from './close';
-import { DrawerContent, type DrawerContentProps } from './content';
-import { DrawerDescription, type DrawerDescriptionProps } from './description';
-import { DrawerFooter, type DrawerFooterProps } from './footer';
-import { DrawerHandle, type DrawerHandleProps } from './handle';
-import { DrawerHeader, type DrawerHeaderProps } from './header';
-import { DrawerOverlay, type DrawerOverlayProps } from './overlay';
+import {
+  type DrawerController,
+  type DrawerSnap,
+  type DrawerSnapOptions,
+  type UseDrawerOptions,
+} from './hooks/use-drawer';
+import { DrawerClose, type DrawerCloseProps } from './parts/close';
+import { DrawerContent, type DrawerContentProps } from './parts/content';
+import { DrawerDescription, type DrawerDescriptionProps } from './parts/description';
+import { DrawerFooter, type DrawerFooterProps } from './parts/footer';
+import { DrawerHandle, type DrawerHandleProps } from './parts/handle';
+import { DrawerHeader, type DrawerHeaderProps } from './parts/header';
+import { DrawerOverlay, type DrawerOverlayProps } from './parts/overlay';
+import { DrawerTitle, type DrawerTitleProps } from './parts/title';
+import { DrawerTrigger, type DrawerTriggerProps } from './parts/trigger';
 import { DrawerRoot } from './root';
 import { drawerStyle } from './style';
-import { DrawerTitle, type DrawerTitleProps } from './title';
-import { DrawerTrigger, type DrawerTriggerProps } from './trigger';
 
-import type { DrawerSide, SnapPoint as DrawerSnapPoint } from './drawer-gesture';
+import type { DrawerSide, SnapPoint as DrawerSnapPoint } from './lib/drawer-gesture';
 
 export function Drawer(props: Drawer.Props) {
   return <DrawerRoot {...props} />;
@@ -22,6 +28,10 @@ export namespace Drawer {
   export type Role = 'dialog' | 'alertdialog';
   export type Side = DrawerSide;
   export type SnapPoint = DrawerSnapPoint;
+  export type Options = UseDrawerOptions;
+  export type SnapOptions = DrawerSnapOptions;
+  export type Snap = DrawerSnap;
+  export type Controller = DrawerController;
 
   export type Props = {
     open?: boolean;
@@ -30,15 +40,9 @@ export namespace Drawer {
     onOpenChangeComplete?: (open: boolean) => void;
     dismissible?: boolean;
     role?: Role;
-    hideClose?: boolean;
     side?: Side;
     modal?: boolean;
-    scaleBackground?: boolean;
-    snapPoints?: readonly SnapPoint[];
-    activeSnapPoint?: SnapPoint;
-    defaultActiveSnapPoint?: SnapPoint;
-    onActiveSnapPointChange?: (snapPoint: SnapPoint) => void;
-    fadeFromIndex?: number;
+    drawer?: Controller;
     children?: ReactNode;
   };
 

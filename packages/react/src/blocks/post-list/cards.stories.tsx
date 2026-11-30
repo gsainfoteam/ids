@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 import { Button } from '../../components/action/button';
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Spacer } from '../../components/layout/spacer';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -195,7 +195,7 @@ export const PC: Story = {
           <p className="text-body-b2-regular">놓치면 아쉬운 공지와 모집을 모았어요.</p>
         </div>
 
-        <div role="group" aria-label="분류" className="flex flex-wrap gap-2">
+        <ChipGroup aria-label="분류">
           <Chip
             selected={category === null}
             onSelectedChange={() => {
@@ -217,12 +217,12 @@ export const PC: Story = {
               {CATEGORY_LABEL[value]}
             </Chip>
           ))}
-        </div>
+        </ChipGroup>
 
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map((post) => (
             <li key={post.id} className="flex">
-              <Card asChild className="w-full">
+              <Card asChild>
                 <a href={`#${post.id}`}>
                   <Card.Header>
                     <Card.Description>
@@ -233,12 +233,14 @@ export const PC: Story = {
                     </Card.Title>
                     {post.pinned && (
                       <Card.Action>
-                        <Badge content="고정" variant="soft" colorScheme="primary" />
+                        <Chip variant="soft" colorScheme="primary">
+                          고정
+                        </Chip>
                       </Card.Action>
                     )}
                   </Card.Header>
                   <Card.Content>{post.excerpt}</Card.Content>
-                  <Card.Footer className="border-t">
+                  <Card.Footer>
                     <Avatar name={post.author} size="tiny" />
                     {post.author}
                     <Spacer />
@@ -251,13 +253,11 @@ export const PC: Story = {
         </ul>
 
         {shownCount < found.length && (
-          <Button
-            variant="outline"
-            className="self-center"
-            onClick={() => setShownCount(shownCount + FIRST_PAGE)}
-          >
-            더 보기
-          </Button>
+          <div className="flex justify-center">
+            <Button variant="outline" onClick={() => setShownCount(shownCount + FIRST_PAGE)}>
+              더 보기
+            </Button>
+          </div>
         )}
       </main>
     );

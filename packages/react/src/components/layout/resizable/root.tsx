@@ -12,10 +12,11 @@ import {
 } from 'react';
 
 import { ResizableContext } from './context';
-import { ResizableHandle } from './handle';
+import { useResizable } from './hooks/use-resizable';
+import { useInternalResizableElement } from './hooks/use-resizable-element';
+import { ResizableHandle } from './parts/handle';
 import { resizableStyle } from './style';
-import { useResizable } from './use-resizable';
-import { resolveState } from '../../../internal/state-props';
+import { resolveState } from '../../../internal/lib/state-props';
 import { containsElementOfType, invariant, mergeProps, mergeRefs } from '../../../utils';
 
 import type { Resizable } from '.';
@@ -27,17 +28,8 @@ const HANDLE = new Set<unknown>([ResizableHandle]);
 const pixels = (size: number | undefined) => (size === undefined ? undefined : `${size}px`);
 
 export function ResizableRoot({
+  resizable: given,
   direction = 'both',
-  width,
-  defaultWidth,
-  onWidthChange,
-  height,
-  defaultHeight,
-  onHeightChange,
-  minWidth = 0,
-  maxWidth = Infinity,
-  minHeight = 0,
-  maxHeight = Infinity,
   disabled = false,
   asChild = false,
   id,
@@ -57,24 +49,8 @@ export function ResizableRoot({
   const rootId = child?.props.id ?? id ?? `ids-resizable-${generatedId}`;
   const content = child ? child.props.children : children;
   const [dragging, setDragging] = useState(false);
-
-  const resizable = useResizable({
-    width: {
-      value: width,
-      defaultValue: defaultWidth,
-      onChange: onWidthChange,
-      min: minWidth,
-      max: maxWidth,
-    },
-    height: {
-      value: height,
-      defaultValue: defaultHeight,
-      onChange: onHeightChange,
-      min: minHeight,
-      max: maxHeight,
-    },
-    controls: rootId,
-  });
+  const own = useResizable();
+  const resizable = useInternalResizableElement(given ?? own, rootId);
 
   const state: Resizable.State = {
     direction,
@@ -83,7 +59,7 @@ export function ResizableRoot({
     dragging,
     disabled,
   };
-  const styles = resizableStyle();
+  const styles = resizableStyle({ asChild });
   const size: CSSProperties = {
     ...(resizable.width !== undefined && { width: pixels(resizable.width) }),
     ...(resizable.height !== undefined && { height: pixels(resizable.height) }),

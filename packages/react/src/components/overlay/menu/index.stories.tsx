@@ -1,17 +1,23 @@
 import { useState } from 'react';
 
 import {
+  ArrowDownTrayIcon,
   ArrowRightStartOnRectangleIcon,
   ArrowUturnLeftIcon,
   ArrowUturnRightIcon,
-  ArrowDownTrayIcon,
+  ArrowsPointingInIcon,
+  CameraIcon,
+  ChatBubbleLeftIcon,
   ClipboardIcon,
+  CodeBracketIcon,
   Cog6ToothIcon,
   DocumentDuplicateIcon,
   DocumentPlusIcon,
+  DocumentTextIcon,
   EllipsisHorizontalIcon,
   EnvelopeIcon,
   FolderOpenIcon,
+  GlobeAltIcon,
   LinkIcon,
   MagnifyingGlassIcon,
   MoonIcon,
@@ -20,6 +26,7 @@ import {
   PrinterIcon,
   ScissorsIcon,
   ShareIcon,
+  SparklesIcon,
   TrashIcon,
   UserIcon,
 } from '@heroicons/react/16/solid';
@@ -37,6 +44,8 @@ import { Menu } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
+const contextArea = 'context-area';
+
 const meta = {
   title: 'Overlay/Menu',
   component: Menu,
@@ -48,14 +57,6 @@ const meta = {
     triggerType: 'click',
     onOpenChange: fn(),
   },
-} satisfies Meta<typeof Menu>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-const contextArea = 'context-area';
-
-export const Playground: Story = {
   render: (args) => (
     <Menu {...args}>
       {args.triggerType === 'command' ? (
@@ -94,11 +95,13 @@ export const Playground: Story = {
           </Menu.Content>
         </>
       ) : args.triggerType === 'contextmenu' ? (
-        <Menu.Trigger
-          data-testid={contextArea}
-          className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-40 w-80 items-center justify-center border border-dashed"
-        >
-          여기를 우클릭하세요
+        <Menu.Trigger asChild>
+          <div
+            data-testid={contextArea}
+            className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-40 w-80 items-center justify-center border border-dashed"
+          >
+            여기를 우클릭하세요
+          </div>
         </Menu.Trigger>
       ) : (
         <Menu.Trigger asChild>
@@ -152,6 +155,36 @@ export const Playground: Story = {
           </Menu>
         </Menu.Content>
       )}
+    </Menu>
+  ),
+} satisfies Meta<typeof Menu>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Playground: Story = {};
+
+export const Usage: Story = {
+  render: () => (
+    <Menu>
+      <Menu.Trigger asChild>
+        <Button variant="outline">파일</Button>
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item>
+          <PencilIcon />
+          이름 바꾸기
+        </Menu.Item>
+        <Menu.Item>
+          <DocumentDuplicateIcon />
+          복제
+        </Menu.Item>
+        <Menu.Separator />
+        <Menu.Item>
+          <TrashIcon />
+          삭제
+        </Menu.Item>
+      </Menu.Content>
     </Menu>
   ),
 };
@@ -330,9 +363,15 @@ export const Gallery: Story = {
                   </Menu.Content>
                 </Menu>
                 <Menu>
-                  <Menu.Trigger disabled>내보내기</Menu.Trigger>
+                  <Menu.Trigger disabled>
+                    <ArrowDownTrayIcon />
+                    내보내기
+                  </Menu.Trigger>
                   <Menu.Content>
-                    <Menu.Item>PDF</Menu.Item>
+                    <Menu.Item>
+                      <DocumentTextIcon />
+                      PDF
+                    </Menu.Item>
                   </Menu.Content>
                 </Menu>
               </Menu.Content>
@@ -353,32 +392,62 @@ export const Gallery: Story = {
                     내보내기
                   </Menu.Trigger>
                   <Menu.Content>
-                    <Menu.Item>PDF 문서</Menu.Item>
+                    <Menu.Item>
+                      <DocumentTextIcon />
+                      PDF 문서
+                    </Menu.Item>
                     <Menu>
                       <Menu.Trigger>
                         <PhotoIcon />
                         이미지
                       </Menu.Trigger>
                       <Menu.Content>
-                        <Menu.Item>PNG</Menu.Item>
+                        <Menu.Item>
+                          <PhotoIcon />
+                          PNG
+                        </Menu.Item>
                         <Menu>
-                          <Menu.Trigger>JPEG</Menu.Trigger>
+                          <Menu.Trigger>
+                            <CameraIcon />
+                            JPEG
+                          </Menu.Trigger>
                           <Menu.Content>
-                            <Menu.Item>고화질</Menu.Item>
-                            <Menu.Item>보통</Menu.Item>
+                            <Menu.Item>
+                              <SparklesIcon />
+                              고화질
+                            </Menu.Item>
+                            <Menu.Item>
+                              <PhotoIcon />
+                              보통
+                            </Menu.Item>
                             <Menu>
-                              <Menu.Trigger>저화질</Menu.Trigger>
+                              <Menu.Trigger>
+                                <ArrowsPointingInIcon />
+                                저화질
+                              </Menu.Trigger>
                               <Menu.Content>
-                                <Menu.Item>메일 첨부용 (1MB 이하)</Menu.Item>
-                                <Menu.Item>메신저용 (300KB 이하)</Menu.Item>
+                                <Menu.Item>
+                                  <EnvelopeIcon />
+                                  메일 첨부용 (1MB 이하)
+                                </Menu.Item>
+                                <Menu.Item>
+                                  <ChatBubbleLeftIcon />
+                                  메신저용 (300KB 이하)
+                                </Menu.Item>
                               </Menu.Content>
                             </Menu>
                           </Menu.Content>
                         </Menu>
-                        <Menu.Item>WebP</Menu.Item>
+                        <Menu.Item>
+                          <GlobeAltIcon />
+                          WebP
+                        </Menu.Item>
                       </Menu.Content>
                     </Menu>
-                    <Menu.Item>HTML 웹 페이지</Menu.Item>
+                    <Menu.Item>
+                      <CodeBracketIcon />
+                      HTML 웹 페이지
+                    </Menu.Item>
                   </Menu.Content>
                 </Menu>
                 <Menu.Item>
@@ -465,8 +534,10 @@ export const Gallery: Story = {
         >
           <Showcase.Row label="우클릭">
             <Menu triggerType="contextmenu">
-              <Menu.Trigger className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-32 w-72 items-center justify-center border border-dashed">
-                여기를 우클릭하세요
+              <Menu.Trigger asChild>
+                <div className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-32 w-72 items-center justify-center border border-dashed">
+                  여기를 우클릭하세요
+                </div>
               </Menu.Trigger>
               <Menu.Content aria-label="편집">
                 <Menu.Item>
@@ -504,57 +575,7 @@ export const Gallery: Story = {
   },
 };
 
-export const Keyboard: Story = {
-  render: () => (
-    <Menu>
-      <Menu.Trigger asChild>
-        <Button variant="outline">편집</Button>
-      </Menu.Trigger>
-      <Menu.Content>
-        <Menu.Item>
-          <ArrowUturnLeftIcon />
-          실행 취소
-          <Menu.Shortcut keys="Mod+Z" />
-        </Menu.Item>
-        <Menu.Item>
-          <ArrowUturnRightIcon />
-          다시 실행
-          <Menu.Shortcut keys="Mod+Shift+Z" />
-        </Menu.Item>
-        <Menu.Separator />
-        <Menu.Item>
-          <ScissorsIcon />
-          잘라내기
-          <Menu.Shortcut keys="Mod+X" />
-        </Menu.Item>
-        <Menu.Item>
-          <DocumentDuplicateIcon />
-          복사
-          <Menu.Shortcut keys="Mod+C" />
-        </Menu.Item>
-        <Menu.Item disabled>
-          <ClipboardIcon />
-          붙여넣기
-          <Menu.Shortcut keys="Mod+V" />
-        </Menu.Item>
-      </Menu.Content>
-    </Menu>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    canvas.getByRole('button', { name: '편집' }).focus();
-    await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^실행 취소/ })).toHaveFocus());
-    await userEvent.keyboard('{ArrowUp}');
-    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^복사/ })).toHaveFocus());
-    await userEvent.keyboard('{ArrowDown}');
-    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^실행 취소/ })).toHaveFocus());
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(canvas.getByRole('button', { name: '편집' })).toHaveFocus());
-    expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
-  },
-};
-
-export const Submenu: Story = {
+export const GroupItemsInASubmenu: Story = {
   render: () => (
     <Menu>
       <Menu.Trigger asChild>
@@ -584,6 +605,14 @@ export const Submenu: Story = {
       </Menu.Content>
     </Menu>
   ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Menu.Content` 안에 `Menu` 를 하나 더 쓰고 그 `Menu.Trigger` 에 children 을 주면 하위 메뉴가 됩니다. 오른쪽 화살표나 포인터로 열고, Escape 나 왼쪽 화살표로 닫으면 포커스가 하위 메뉴의 trigger 로 돌아옵니다.',
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     canvas.getByRole('button', { name: '파일' }).focus();
     await userEvent.keyboard('{ArrowUp}');
@@ -596,13 +625,13 @@ export const Submenu: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('menuitem', { name: '공유' })).toHaveFocus());
     await waitFor(() =>
-      expect(canvas.queryByRole('menu', { name: '공유 하위 메뉴' })).not.toBeInTheDocument(),
+      expect(canvas.queryByRole('menu', { name: '공유' })).not.toBeInTheDocument(),
     );
     expect(canvas.getByRole('menu', { name: '파일' })).toBeInTheDocument();
   },
 };
 
-export const CheckboxAndRadio: Story = {
+export const ToggleOptionsFromAMenu: Story = {
   render: function Render() {
     const [bold, setBold] = useState(false);
     const [align, setAlign] = useState('left');
@@ -631,6 +660,14 @@ export const CheckboxAndRadio: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Menu.CheckboxItem` 은 `checked` 와 `onCheckedChange` 로 켜고 끄고, `Menu.RadioGroup` 안의 `Menu.RadioItem` 은 `value` 와 `onValueChange` 로 하나를 고릅니다. 체크와 점이 줄 끝에 붙어 상태를 보여 줍니다.',
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '서식' }));
     await userEvent.click(await canvas.findByRole('menuitemcheckbox', { name: '굵게' }));
@@ -641,14 +678,16 @@ export const CheckboxAndRadio: Story = {
   },
 };
 
-export const ContextMenu: Story = {
+export const OpenOnRightClick: Story = {
   render: () => (
     <Menu triggerType="contextmenu">
-      <Menu.Trigger
-        data-testid={contextArea}
-        className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-40 w-80 items-center justify-center border border-dashed"
-      >
-        여기를 우클릭하세요
+      <Menu.Trigger asChild>
+        <div
+          data-testid={contextArea}
+          className="rounded-standard text-body-b3-regular border-neutral text-neutral flex h-40 w-80 items-center justify-center border border-dashed"
+        >
+          여기를 우클릭하세요
+        </div>
       </Menu.Trigger>
       <Menu.Content aria-label="편집">
         <Menu.Item>
@@ -680,6 +719,14 @@ export const ContextMenu: Story = {
       </Menu.Content>
     </Menu>
   ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`triggerType="contextmenu"` 면 `Menu.Trigger` 영역을 우클릭하거나 길게 눌렀을 때 그 자리에서 열립니다. trigger 에 글이 없으면 `Menu.Content` 에 `aria-label` 로 메뉴 이름을 줍니다.',
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.pointer({ keys: '[MouseRight]', target: canvas.getByTestId(contextArea) });
     const menu = await canvas.findByRole('menu', { name: '편집' });
@@ -689,7 +736,7 @@ export const ContextMenu: Story = {
   },
 };
 
-export const OpenDialogFromItem: Story = {
+export const OpenADialogFromAnItem: Story = {
   render: function Render() {
     const [name, setName] = useState('보고서.pdf');
 
@@ -697,7 +744,11 @@ export const OpenDialogFromItem: Story = {
       <div className="flex items-center gap-3">
         <Menu>
           <Menu.Trigger asChild>
-            <IconButton variant="ghost" aria-label="파일 메뉴" icon={<EllipsisHorizontalIcon />} />
+            <IconButton
+              variant="outline"
+              aria-label="파일 메뉴"
+              icon={<EllipsisHorizontalIcon />}
+            />
           </Menu.Trigger>
           <Menu.Content>
             <Menu.Item
@@ -727,6 +778,14 @@ export const OpenDialogFromItem: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`Menu.Item` 의 `onSelect` 에서 `overlay.open` 으로 Dialog 를 열고, 닫힐 때 넘긴 값을 기다립니다. Dialog 가 닫히면 포커스는 메뉴를 열었던 trigger 로 돌아옵니다.',
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: '파일 메뉴' }));
     await userEvent.click(await canvas.findByRole('menuitem', { name: '이름 바꾸기…' }));
@@ -736,104 +795,7 @@ export const OpenDialogFromItem: Story = {
   },
 };
 
-export const NestedSubmenus: Story = {
-  render: () => (
-    <Menu>
-      <Menu.Trigger asChild>
-        <Button variant="outline">문서</Button>
-      </Menu.Trigger>
-      <Menu.Content>
-        <Menu.Item>
-          <DocumentPlusIcon />새 문서
-        </Menu.Item>
-        <Menu>
-          <Menu.Trigger>
-            <ArrowDownTrayIcon />
-            내보내기
-          </Menu.Trigger>
-          <Menu.Content>
-            <Menu.Item>PDF 문서</Menu.Item>
-            <Menu>
-              <Menu.Trigger>
-                <PhotoIcon />
-                이미지
-              </Menu.Trigger>
-              <Menu.Content>
-                <Menu.Item>PNG</Menu.Item>
-                <Menu>
-                  <Menu.Trigger>JPEG</Menu.Trigger>
-                  <Menu.Content>
-                    <Menu.Item>고화질</Menu.Item>
-                    <Menu.Item>보통</Menu.Item>
-                    <Menu>
-                      <Menu.Trigger>저화질</Menu.Trigger>
-                      <Menu.Content>
-                        <Menu.Item>메일 첨부용 (1MB 이하)</Menu.Item>
-                        <Menu.Item>메신저용 (300KB 이하)</Menu.Item>
-                      </Menu.Content>
-                    </Menu>
-                  </Menu.Content>
-                </Menu>
-                <Menu.Item>WebP</Menu.Item>
-              </Menu.Content>
-            </Menu>
-            <Menu.Item>HTML 웹 페이지</Menu.Item>
-          </Menu.Content>
-        </Menu>
-        <Menu.Item>
-          <PrinterIcon />
-          인쇄
-          <Menu.Shortcut keys="Mod+P" />
-        </Menu.Item>
-      </Menu.Content>
-    </Menu>
-  ),
-  play: async ({ canvas, userEvent }) => {
-    const focused = (name: string) =>
-      waitFor(() => expect(canvas.getByRole('menuitem', { name })).toHaveFocus());
-
-    canvas.getByRole('button', { name: '문서' }).focus();
-    await userEvent.keyboard('{Enter}');
-    await focused('새 문서');
-
-    for (const [trigger, first] of [
-      ['내보내기', 'PDF 문서'],
-      ['이미지', 'PNG'],
-    ] as const) {
-      await userEvent.keyboard('{ArrowDown}');
-      await focused(trigger);
-      await userEvent.keyboard('{ArrowRight}');
-      await focused(first);
-    }
-
-    await userEvent.keyboard('{ArrowDown}');
-    await focused('JPEG');
-    await userEvent.keyboard('{ArrowRight}');
-    await focused('고화질');
-    await userEvent.keyboard('{End}');
-    await focused('저화질');
-    await userEvent.keyboard('{ArrowRight}');
-    await focused('메일 첨부용 (1MB 이하)');
-    expect(canvas.getAllByRole('menu')).toHaveLength(5);
-
-    await userEvent.keyboard('{ArrowLeft}');
-    await focused('저화질');
-    expect(canvas.queryByRole('menu', { name: '저화질 하위 메뉴' })).not.toBeInTheDocument();
-    await userEvent.keyboard('{Escape}');
-    await focused('JPEG');
-    expect(canvas.queryByRole('menu', { name: 'JPEG 하위 메뉴' })).not.toBeInTheDocument();
-    await userEvent.keyboard('{ArrowLeft}');
-    await focused('이미지');
-    await userEvent.keyboard('{Escape}');
-    await focused('내보내기');
-    expect(canvas.getAllByRole('menu')).toHaveLength(1);
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(canvas.getByRole('button', { name: '문서' })).toHaveFocus());
-    expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
-  },
-};
-
-export const CommandPalette: Story = {
+export const SearchCommandsWithAHotkey: Story = {
   render: function Render() {
     const [last, setLast] = useState('없음');
     const [dark, setDark] = useState(false);
@@ -903,9 +865,17 @@ export const CommandPalette: Story = {
       </div>
     );
   },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`triggerType="command"` 면 `Menu.Search` 가 있는 명령 팔레트로 열리고, `hotkey` 로 어디서나 엽니다. 검색어에 맞는 항목만 남고, 하나도 없으면 `Menu.Empty` 가 보입니다.',
+      },
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('button', { name: /^명령 찾기/ }));
-    const search = await canvas.findByRole('combobox', { name: '명령 검색' });
+    const search = await canvas.findByRole('combobox', { name: '검색' });
     await waitFor(() => expect(search).toHaveFocus());
 
     await userEvent.type(search, 'zzz');
@@ -929,5 +899,184 @@ export const CommandPalette: Story = {
     await waitFor(() => expect(canvas.queryByRole('dialog')).not.toBeInTheDocument());
     expect(canvas.getByText('마지막 명령: 설정, 어두운 화면 꺼짐')).toBeInTheDocument();
     await waitFor(() => expect(canvas.getByRole('button', { name: /^명령 찾기/ })).toHaveFocus());
+  },
+};
+
+export const Keyboard: Story = {
+  tags: ['verification'],
+  render: () => (
+    <Menu>
+      <Menu.Trigger asChild>
+        <Button variant="outline">편집</Button>
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item>
+          <ArrowUturnLeftIcon />
+          실행 취소
+          <Menu.Shortcut keys="Mod+Z" />
+        </Menu.Item>
+        <Menu.Item>
+          <ArrowUturnRightIcon />
+          다시 실행
+          <Menu.Shortcut keys="Mod+Shift+Z" />
+        </Menu.Item>
+        <Menu.Separator />
+        <Menu.Item>
+          <ScissorsIcon />
+          잘라내기
+          <Menu.Shortcut keys="Mod+X" />
+        </Menu.Item>
+        <Menu.Item>
+          <DocumentDuplicateIcon />
+          복사
+          <Menu.Shortcut keys="Mod+C" />
+        </Menu.Item>
+        <Menu.Item disabled>
+          <ClipboardIcon />
+          붙여넣기
+          <Menu.Shortcut keys="Mod+V" />
+        </Menu.Item>
+      </Menu.Content>
+    </Menu>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    canvas.getByRole('button', { name: '편집' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^실행 취소/ })).toHaveFocus());
+    await userEvent.keyboard('{ArrowUp}');
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^복사/ })).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(canvas.getByRole('menuitem', { name: /^실행 취소/ })).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: '편집' })).toHaveFocus());
+    expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
+  },
+};
+
+export const NestedSubmenus: Story = {
+  tags: ['verification'],
+  render: () => (
+    <Menu>
+      <Menu.Trigger asChild>
+        <Button variant="outline">문서</Button>
+      </Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item>
+          <DocumentPlusIcon />새 문서
+        </Menu.Item>
+        <Menu>
+          <Menu.Trigger>
+            <ArrowDownTrayIcon />
+            내보내기
+          </Menu.Trigger>
+          <Menu.Content>
+            <Menu.Item>
+              <DocumentTextIcon />
+              PDF 문서
+            </Menu.Item>
+            <Menu>
+              <Menu.Trigger>
+                <PhotoIcon />
+                이미지
+              </Menu.Trigger>
+              <Menu.Content>
+                <Menu.Item>
+                  <PhotoIcon />
+                  PNG
+                </Menu.Item>
+                <Menu>
+                  <Menu.Trigger>
+                    <CameraIcon />
+                    JPEG
+                  </Menu.Trigger>
+                  <Menu.Content>
+                    <Menu.Item>
+                      <SparklesIcon />
+                      고화질
+                    </Menu.Item>
+                    <Menu.Item>
+                      <PhotoIcon />
+                      보통
+                    </Menu.Item>
+                    <Menu>
+                      <Menu.Trigger>
+                        <ArrowsPointingInIcon />
+                        저화질
+                      </Menu.Trigger>
+                      <Menu.Content>
+                        <Menu.Item>
+                          <EnvelopeIcon />
+                          메일 첨부용 (1MB 이하)
+                        </Menu.Item>
+                        <Menu.Item>
+                          <ChatBubbleLeftIcon />
+                          메신저용 (300KB 이하)
+                        </Menu.Item>
+                      </Menu.Content>
+                    </Menu>
+                  </Menu.Content>
+                </Menu>
+                <Menu.Item>
+                  <GlobeAltIcon />
+                  WebP
+                </Menu.Item>
+              </Menu.Content>
+            </Menu>
+            <Menu.Item>
+              <CodeBracketIcon />
+              HTML 웹 페이지
+            </Menu.Item>
+          </Menu.Content>
+        </Menu>
+        <Menu.Item>
+          <PrinterIcon />
+          인쇄
+          <Menu.Shortcut keys="Mod+P" />
+        </Menu.Item>
+      </Menu.Content>
+    </Menu>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const focused = (name: string) =>
+      waitFor(() => expect(canvas.getByRole('menuitem', { name })).toHaveFocus());
+
+    canvas.getByRole('button', { name: '문서' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await focused('새 문서');
+
+    for (const [trigger, first] of [
+      ['내보내기', 'PDF 문서'],
+      ['이미지', 'PNG'],
+    ] as const) {
+      await userEvent.keyboard('{ArrowDown}');
+      await focused(trigger);
+      await userEvent.keyboard('{ArrowRight}');
+      await focused(first);
+    }
+
+    await userEvent.keyboard('{ArrowDown}');
+    await focused('JPEG');
+    await userEvent.keyboard('{ArrowRight}');
+    await focused('고화질');
+    await userEvent.keyboard('{End}');
+    await focused('저화질');
+    await userEvent.keyboard('{ArrowRight}');
+    await focused('메일 첨부용 (1MB 이하)');
+    expect(canvas.getAllByRole('menu')).toHaveLength(5);
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await focused('저화질');
+    expect(canvas.queryByRole('menu', { name: '저화질' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await focused('JPEG');
+    expect(canvas.queryByRole('menu', { name: 'JPEG' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}');
+    await focused('이미지');
+    await userEvent.keyboard('{Escape}');
+    await focused('내보내기');
+    expect(canvas.getAllByRole('menu')).toHaveLength(1);
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: '문서' })).toHaveFocus());
+    expect(canvas.queryByRole('menu')).not.toBeInTheDocument();
   },
 };

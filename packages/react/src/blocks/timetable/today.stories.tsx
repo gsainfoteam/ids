@@ -1,8 +1,8 @@
 import { MapPinIcon } from '@heroicons/react/24/outline';
 
 import { Button } from '../../components/action/button';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Progress } from '../../components/feedback/progress';
 import { Stepper } from '../../components/navigation/stepper';
 
@@ -38,22 +38,30 @@ export const PC: Story = {
       <Card>
         <Card.Header>
           <Card.Description>다음 수업까지 16분</Card.Description>
-          <Card.Title className="text-headline-h5-bold" asChild>
-            <h2>{CLASSES[NOW_INDEX].name}</h2>
+          <Card.Title asChild>
+            <h2>
+              <span className="text-headline-h5-bold block">{CLASSES[NOW_INDEX].name}</span>
+            </h2>
           </Card.Title>
           <Card.Action>
-            <Badge content="14:30" variant="soft" colorScheme="primary" />
+            <Chip variant="soft" colorScheme="primary">
+              14:30
+            </Chip>
           </Card.Action>
         </Card.Header>
-        <Card.Content className="flex flex-col gap-4">
-          <Progress value={68} aria-label="다음 수업까지 남은 시간" />
-          <p>{CLASSES[NOW_INDEX].room}</p>
+        <Card.Content>
+          <div className="flex flex-col gap-4">
+            <Progress value={68} aria-label="다음 수업까지 남은 시간" />
+            <p>{CLASSES[NOW_INDEX].room}</p>
+          </div>
         </Card.Content>
-        <Card.Footer className="border-t">
-          <Button variant="outline" className="w-full">
-            <MapPinIcon />
-            강의실 가는 길
-          </Button>
+        <Card.Footer>
+          <div className="grid flex-1">
+            <Button variant="outline">
+              <MapPinIcon />
+              강의실 가는 길
+            </Button>
+          </div>
         </Card.Footer>
       </Card>
 

@@ -312,10 +312,10 @@ void main() {
     testWidgets('is danger attached and neutral on its own', (tester) async {
       await pump(tester, const Badge.count(count: 3, child: _anchor));
       final theme = IdsProvider.of(tester.element(find.byType(Badge))).colors;
-      expect(fill(tester), theme.bgDanger);
+      expect(fill(tester), theme.bgDangerSolid);
 
       await pump(tester, const Badge.count(count: 3));
-      expect(fill(tester), theme.bgNeutralBold);
+      expect(fill(tester), theme.bgNeutralSolid);
     });
 
     testWidgets('soft takes the soft fill of its scheme', (tester) async {
@@ -324,12 +324,12 @@ void main() {
         const Badge.count(
           count: 3,
           variant: BadgeVariant.soft,
-          colorScheme: IdsColorScheme.danger,
+          colorScheme: BadgeColorScheme.danger,
           child: _anchor,
         ),
       );
       final theme = IdsProvider.of(tester.element(find.byType(Badge))).colors;
-      expect(fill(tester), theme.bgDangerSubtle);
+      expect(fill(tester), theme.bgDangerSoft);
     });
 
     testWidgets('outline draws on the surface', (tester) async {
@@ -338,19 +338,19 @@ void main() {
         const Badge.count(
           count: 3,
           variant: BadgeVariant.outline,
-          colorScheme: IdsColorScheme.primary,
+          colorScheme: BadgeColorScheme.primary,
           child: _anchor,
         ),
       );
       final theme = IdsProvider.of(tester.element(find.byType(Badge))).colors;
-      expect(fill(tester), theme.bgNeutralSubtlest);
+      expect(fill(tester), theme.bgBase);
     });
 
     for (final mode in [IdsMode.light, IdsMode.dark]) {
       testWidgets('every scheme and variant reads its roles (${mode.name})', (
         tester,
       ) async {
-        for (final scheme in IdsColorScheme.values) {
+        for (final scheme in BadgeColorScheme.values) {
           for (final variant in BadgeVariant.values) {
             await pump(
               tester,
@@ -366,21 +366,21 @@ void main() {
               tester.element(find.byType(Badge)),
             ).colors;
             final family = scheme.name;
-            final neutral = scheme == IdsColorScheme.neutral;
+            final neutral = scheme == BadgeColorScheme.neutral;
             final (background, foreground, edge) = switch (variant) {
               BadgeVariant.solid => (
-                neutral ? colors.bgNeutralBold : colors['bg-$family'],
-                neutral ? colors.textOnNeutralBold : colors['text-on-$family'],
+                colors['bg-$family-solid'],
+                colors['text-on-$family-solid'],
                 null,
               ),
               BadgeVariant.soft => (
-                colors['bg-$family-subtle'],
-                colors['text-on-$family-subtle'],
+                colors['bg-$family-soft'],
+                colors['text-on-$family-soft'],
                 null,
               ),
               BadgeVariant.outline => (
-                colors.bgNeutralSubtlest,
-                neutral ? colors.textNeutralBold : colors['text-$family'],
+                colors.bgBase,
+                neutral ? colors.textNeutralStrong : colors['text-$family'],
                 BorderSide(color: colors.borderNeutral),
               ),
             };

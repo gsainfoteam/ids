@@ -13,8 +13,8 @@ import {
   ModalLayer,
   raiseInTopLayer,
   showInTopLayer,
-  useLayer,
-  usePresence,
+  useInternalLayer,
+  useInternalPresence,
   withoutTransitions,
   type DismissReason,
   type Layer,
@@ -56,7 +56,7 @@ function TestLayer({
   children,
 }: TestLayerProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const layer = useLayer(open, {
+  const layer = useInternalLayer(open, {
     kind,
     element: () => ref.current,
     anchor: () => anchor?.current ?? null,
@@ -109,7 +109,7 @@ test('a top layer box escapes a scaled ancestor and still takes its theme from t
   expect(lifted.getBoundingClientRect().width).toBe(100);
   expect(fixed.getBoundingClientRect().width, 'a plain fixed box shrinks with it').toBe(50);
   const primary = (element: Element) =>
-    getComputedStyle(element).getPropertyValue('--ids-color-bg-primary');
+    getComputedStyle(element).getPropertyValue('--ids-color-bg-primary-solid');
   expect(primary(lifted)).toBe(primary(fixed));
   expect(primary(lifted)).not.toBe(primary(document.body));
 });
@@ -396,7 +396,7 @@ test('presence waits for the exit, and reopening during it keeps the element', a
   const onExitComplete = vi.fn();
   function Box({ open }: { open: boolean }) {
     const ref = useRef<HTMLDivElement>(null);
-    const { mounted, ending } = usePresence(open, {
+    const { mounted, ending } = useInternalPresence(open, {
       elements: () => [ref.current],
       onExitComplete,
     });
@@ -468,7 +468,11 @@ test('a modal layer: backdrop under the content, the page hidden and locked, Tab
   const onBackdropClick = vi.fn();
   function Modal({ open }: { open: boolean }) {
     const [element, setElement] = useState<HTMLElement | null>(null);
-    const layer = useLayer(open, { kind: 'modal', element: () => element, onDismiss: () => {} });
+    const layer = useInternalLayer(open, {
+      kind: 'modal',
+      element: () => element,
+      onDismiss: () => {},
+    });
     return (
       <ModalLayer
         open={open}

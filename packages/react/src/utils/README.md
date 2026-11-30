@@ -15,7 +15,7 @@
 | [`part.ts`](#partts)           | 요소나 `asChild` 자식으로 파트 하나를 그리는 함수     | 파트가 많은 필드(Select, ChipField 등)                 |
 | [`dom.ts`](#domts)             | 이벤트 target 판별, 포커스를 두는 pointer 핸들러, pointer capture | 팝업을 여는 필드, `internal/field-popup`, 끄는 컴포넌트 |
 | [`invariant.ts`](#invariantts) | 잘못된 사용에 `IdsError` 를 던지는 assert             | 거의 모든 컴포넌트와 `internal/`                       |
-| [`dev.ts`](#devts)             | 개발 빌드인지 알려 주는 `isDevelopment`               | 개발 경고를 내는 모든 곳                               |
+| [`dev.ts`](#devts)             | `isDevelopment`, 한 번만 내는 경고 `warnOnce`          | 개발 경고를 내는 모든 곳                               |
 
 ## cn.ts
 
@@ -29,17 +29,17 @@
 ### 쓰는 법
 
 ```ts
-// internal/surfaces/field-surface.ts: 공유 조각은 cn('...') 값의 객체
+// internal/surfaces/lib/field-surface.ts: 공유 조각은 cn('...') 값의 객체
 export const fieldAction = {
   base: cn(
     'shrink-0 text-neutral',
-    'data-hovered:text-neutral-bold data-active:text-neutral-bold',
-    'data-pressed:text-neutral-bold',
+    'data-hovered:text-neutral-strong data-active:text-neutral-strong',
+    'data-pressed:text-neutral-strong',
   ),
   // ...
 };
 
-// internal/arc.tsx: 클래스와 변수를 합칠 때도 템플릿 문자열이 아니라 cn
+// internal/parts/arc.tsx: 클래스와 변수를 합칠 때도 템플릿 문자열이 아니라 cn
 className={cn('origin-center -rotate-90', indicatorClassName)}
 ```
 
@@ -47,7 +47,7 @@ className={cn('origin-center -rotate-90', indicatorClassName)}
 
 | 설정                                                               | 없으면                                                                                 |
 | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `theme.radius: ['standard', 'indicator']`                          | `rounded-standard` 와 `rounded-full` 이 충돌로 잡히지 않아 둘 다 남는다                |
+| `theme.radius: ['standard', 'indicator', 'container']`             | `rounded-container` 위에 `rounded-standard` 를 덮어도 충돌로 잡히지 않아 둘 다 남는다  |
 | `font-size` 에 IDS 글자 스타일(`text-body-*`, `text-caption-*` 등) | `text-body-b3-regular` 를 글자색으로 읽어 앞의 `text-neutral` 를 지운다 |
 | `concentric-p` 가 `p-*`, `rounded-*` 와 충돌                       | `p-4 concentric-p-3` 이 둘 다 남는다                                                   |
 
@@ -107,7 +107,7 @@ props 를 합치는 함수입니다: `mergeProps`, `mergeEventHandlers`, `mergeR
 ### 쓰는 곳
 
 - `mergeProps`: Slot, 각 컴포넌트의 `asChild` 파트, [`part()`](#partts), text-control 의 Clear, 필드 hook(`use-text-field.ts` 등)
-- `mergeRefs`: ref 를 둘 이상 붙이는 곳(Spinner, Button, 그룹 컴포넌트, 필드 hook, text-control 의 `useMergedRef`)
+- `mergeRefs`: ref 를 둘 이상 붙이는 곳(Spinner, Button, 그룹 컴포넌트, 필드 hook, text-control 의 `useInternalMergedRef`)
 - `mergeEventHandlers`: Alert, Calendar, ColorField, ColorPicker, Label
 - `mergeObjects`: `mergeProps` 의 `style`
 
@@ -149,13 +149,15 @@ const mergedRef = useCallback(
 
 ## children.ts
 
-자식 목록에서 Fragment 를 풀어 평평한 배열로 만드는 `flattenFragments`, 요소의 실제 컴포넌트를 돌려주는 `elementTypeOf`, JSX 안 어디에든 적힌 파트를 찾는 `findElementOfType` 과 있는지만 보는 `containsElementOfType` 입니다.
+자식 목록에서 Fragment 를 풀어 평평한 배열로 만드는 `flattenFragments`, 요소의 실제 컴포넌트를 돌려주는 `elementTypeOf`, JSX 안 어디에든 적힌 파트를 찾는 `findElementOfType` 과 있는지만 보는 `containsElementOfType`, 오버레이 트리거가 `asChild` 자식에 줄 `type` 을 정하는 `buttonTypeFor`, `asChild` 자식이 누를 수 있는 요소인지 보는 `isPressableElement` 입니다.
 
 ### 쓰는 곳
 
 - [text-control](../internal/text-control/README.md) 의 `splitAroundInput`, Accordion, Alert, Avatar, AvatarGroup(`arrange.ts`), Chip, ChipField, Progress, TextArea
-- `containsElementOfType`: Card, Item 이 Title 이 있는지 보고 Title 을 버튼으로 만들지 정할 때([surface.ts](../internal/README.md#surfacets))
+- `containsElementOfType`: Card, Item 이 Title 이 있는지 보고 Title 을 버튼으로 만들지 정할 때([use-surface.ts](../internal/README.md#hooksuse-surfacets))
 - `findElementOfType`: `Sidebar.Provider` 가 자식의 `Sidebar` 를 찾아 `variant` 를 읽고, `inset` 이면 `Sidebar.Inset` 을 서버 HTML 부터 Card 로 그릴 때
+- `isPressableElement`: Card, Item 이 `asChild` 자식을 누를 수 있는 면으로 그릴지 정할 때([use-pressable-child.ts](../internal/README.md#hooksuse-pressable-childts)). `<button>` 이거나 `href` 를 받은 요소(`<a>`, `next/link`, `motion.a`)면 참입니다. `to` 만 받는 라우터 링크처럼 JSX 로 알 수 없는 자식은 hook 이 마운트 뒤 DOM 으로 봅니다.
+- `buttonTypeFor`: Dialog, Drawer, Popover, Menu, Tooltip 의 Trigger 와 `Menu.Command`. `asChild` 자식이 `type` 없는 `<button>` 이면 `"button"` 을 줘서 감싼 폼이 제출되지 않게 합니다. 자식이 `type` 을 적었거나 `<button>` 이 아닌 요소면 건드리지 않습니다. 컴포넌트 자식(`motion.button`)은 무엇을 그릴지 알 수 없어 앱이 `type` 을 적어야 합니다.
 
 ### 쓰는 법
 
@@ -191,7 +193,7 @@ const indexes = items.flatMap((child, index) =>
 ### 쓰는 법
 
 ```tsx
-// components/form/select/icon.tsx (Select.Icon)
+// components/form/select/parts/icon.tsx (Select.Icon)
 return part(
   'span',
   asChild,
@@ -226,10 +228,10 @@ DOM 이벤트를 다루는 작은 함수입니다: `isNodeFromAnyWindow`, `keepF
 // components/form/select/root.tsx: 포커스가 자기 팝업 안으로 갔는지
 const inPopup = isNodeFromAnyWindow(next) && (next as Element).closest?.(popupSelector);
 
-// components/form/chip-field/item.tsx: 옵션을 눌러도 포커스가 input 에 남는다
+// components/form/chip-field/parts/item.tsx: 옵션을 눌러도 포커스가 input 에 남는다
 { onPointerDown: keepFocusWhereItIs }
 
-// components/layout/scroll-area/use-scroll-area.ts: thumb 을 끄는 동안 막대 밖의 포인터도 받는다
+// components/layout/scroll-area/hooks/use-scroll-area.ts: thumb 을 끄는 동안 막대 밖의 포인터도 받는다
 tryCapturePointer(bar, event.pointerId);
 ```
 
@@ -256,8 +258,8 @@ tryCapturePointer(bar, event.pointerId);
 ### 쓰는 법
 
 ```ts
-// internal/temporal-field/index.tsx
-function useTemporal(part: string) {
+// internal/temporal-field/context.ts
+export function useInternalTemporalContext(part: string) {
   const context = use(TemporalContext);
   invariant(context, `${part} must be inside its field.`);
   return context;                        // asserts condition 이라 여기서 null 이 아니다
@@ -277,17 +279,17 @@ function useTemporal(part: string) {
 
 ## dev.ts
 
-개발 빌드인지 알려 주는 `isDevelopment` 상수입니다.
+개발 빌드인지 알려 주는 `isDevelopment` 상수와, 같은 경고를 페이지에서 한 번만 내는 `warnOnce` 입니다.
 
 ### 쓰는 곳
 
-- 개발 경고를 내는 모든 곳: [`internal/icon-label.ts`](../internal/README.md#icon-labelts), `react-hook-form.tsx`, Button, FloatingButton, Toggle, ToggleGroup, Accordion, Avatar, AvatarGroup, Badge, Chip, Alert, Progress, ChipField, Field, Input, PasswordField, Rating, Select, Slider, Spacer, Label, Group, IdsProvider
+- 개발 경고를 내는 모든 곳: [`internal/hooks/use-icon-label.ts`](../internal/README.md#hooksuse-icon-labelts), `react-hook-form.tsx`, Button, FloatingButton, Toggle, ToggleGroup, Accordion, Avatar, AvatarGroup, Badge, Chip, Alert, Progress, ChipField, Field, Input, PasswordField, Rating, Select, Slider, Spacer, Label, Group, IdsProvider
 - 개발 경고를 확인하는 스토리(Button, IconButton, IconToggle 등)
 
 ### 쓰는 법
 
 ```ts
-// components/action/floating-button/use-floating-button.ts
+// components/action/floating-button/hooks/use-floating-button.ts
 useLayoutEffect(() => {
   const node = nodeRef.current;
   if (!isDevelopment || !node || node.hidden) return;
@@ -305,3 +307,5 @@ useLayoutEffect(() => {
 
 - `process.env.NODE_ENV` 를 이 모양 그대로 둡니다. bundler 는 이 표현식을 글자 그대로 찾아 바꾸므로 `const { env } = process` 처럼 풀어 쓰면 바뀌지 않습니다.
 - 값은 모듈을 불러올 때 한 번 읽습니다.
+- `warnOnce(message, about = message)` 는 `about` 이 같은 경고를 페이지가 사는 동안 한 번만 냅니다. 렌더마다 부르는 모듈 수준 경고(Editor 의 도구, icon 이름)에 씁니다. 인스턴스마다 한 번 내야 하는 경고(Tooltip, Button)는 그 컴포넌트의 `useRef` 로 막습니다.
+- `about` 을 따로 주면 메시지가 달라도 한 번만 냅니다. icon 이름 경고는 아이콘마다 이름이 달라도 첫 번째만 냅니다.

@@ -17,6 +17,17 @@ enum BadgeShape { rectangular, circular }
 
 enum BadgeVariant { solid, soft, outline }
 
+enum BadgeColorScheme {
+  primary,
+  secondary,
+  tertiary,
+  neutral,
+  danger,
+  success,
+  warning,
+  info,
+}
+
 class Badge extends StatelessWidget {
   const Badge({
     super.key,
@@ -75,7 +86,7 @@ class Badge extends StatelessWidget {
   final BadgePlacement placement;
   final BadgeShape? shape;
   final BadgeVariant variant;
-  final IdsColorScheme? colorScheme;
+  final BadgeColorScheme? colorScheme;
   final IdsSize size;
   final String? semanticLabel;
   final Widget? child;
@@ -112,26 +123,24 @@ class Badge extends StatelessWidget {
 
   ({Color background, Color foreground, Color? edge}) _colors(
     IdsColors colors,
-    IdsColorScheme scheme,
+    BadgeColorScheme scheme,
   ) {
-    final neutral = scheme == IdsColorScheme.neutral;
+    final neutral = scheme == BadgeColorScheme.neutral;
     final family = scheme.name;
     return switch (variant) {
       BadgeVariant.solid => (
-        background: neutral ? colors.bgNeutralBold : colors['bg-$family'],
-        foreground: neutral
-            ? colors.textOnNeutralBold
-            : colors['text-on-$family'],
+        background: colors['bg-$family-solid'],
+        foreground: colors['text-on-$family-solid'],
         edge: null,
       ),
       BadgeVariant.soft => (
-        background: colors['bg-$family-subtle'],
-        foreground: colors['text-on-$family-subtle'],
+        background: colors['bg-$family-soft'],
+        foreground: colors['text-on-$family-soft'],
         edge: null,
       ),
       BadgeVariant.outline => (
-        background: colors.bgNeutralSubtlest,
-        foreground: neutral ? colors.textNeutralBold : colors['text-$family'],
+        background: colors.bgBase,
+        foreground: neutral ? colors.textNeutralStrong : colors['text-$family'],
         edge: colors.borderNeutral,
       ),
     };
@@ -143,7 +152,7 @@ class Badge extends StatelessWidget {
     final colors = _colors(
       roles,
       colorScheme ??
-          (attached ? IdsColorScheme.danger : IdsColorScheme.neutral),
+          (attached ? BadgeColorScheme.danger : BadgeColorScheme.neutral),
     );
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = reduced ? Duration.zero : IdsMotion.fast;
@@ -170,7 +179,7 @@ class Badge extends StatelessWidget {
         shape: StadiumBorder(
           side: attached
               ? BorderSide(
-                  color: roles.bgNeutralSubtlest,
+                  color: roles.bgBase,
                   width: _ringWidth,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 )

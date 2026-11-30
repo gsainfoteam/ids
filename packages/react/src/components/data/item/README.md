@@ -57,10 +57,10 @@ import { Avatar, IconButton, Item } from '@gsainfoteam/ids-react';
 
 ```tsx
 <Item.Title>{name}</Item.Title>                           {/* 기본. 줄바꿈된다 */}
-<Item.Title truncate title={name}>{name}</Item.Title>     {/* 한 줄에서 말줄임표로 줄인다 */}
+<Item.Title overflow="truncate" title={name}>{name}</Item.Title>     {/* 한 줄에서 말줄임표로 줄인다 */}
 ```
 
-- `truncate` 는 제목을 행 폭 안의 한 줄로 자릅니다. 파일 이름처럼 끝까지 읽을 필요가 적은 제목에 씁니다.
+- `overflow="truncate"` 는 제목을 행 폭 안의 한 줄로 자릅니다. 기본 `wrap` 은 줄을 바꿉니다. 파일 이름처럼 끝까지 읽을 필요가 적은 제목에 씁니다.
 - 잘린 부분은 보이지 않으니 `title` 로 전체 이름을 함께 둡니다.
 - 행과 `ItemGroup` 은 grid 나 flex 부모를 따라 줄어듭니다. 잘린 제목의 전체 길이만큼 넓어지지 않습니다.
 
@@ -69,7 +69,9 @@ import { Avatar, IconButton, Item } from '@gsainfoteam/ids-react';
 ```tsx
 <Item>
   <Item.Content>...</Item.Content>
-  <Item.Content className="items-end">2분 전</Item.Content> {/* 둘째 Content는 늘어나지 않는다 */}
+  <Item.Content>                                {/* 둘째 Content는 늘어나지 않는다 */}
+    <div className="grid justify-items-end">2분 전</div>  {/* 칸 안의 정렬은 안쪽 요소가 */}
+  </Item.Content>
 </Item>
 ```
 
@@ -115,7 +117,7 @@ import { Avatar, IconButton, Item } from '@gsainfoteam/ids-react';
 </Item>
 ```
 
-- 선택된 행은 variant와 상관없이 글자색 press 층(`state-press`)이 깔리고 `data-selected` 가 붙습니다. 선택된 행은 올려도 hover 층으로 바뀌지 않습니다.
+- 선택된 행은 variant와 상관없이 글자색 press 층(`state-press`)이 깔립니다. 선택된 행은 올려도 hover 층으로 바뀌지 않습니다.
 
 ## 목록
 
@@ -131,18 +133,20 @@ import { Avatar, IconButton, Item } from '@gsainfoteam/ids-react';
 <Item size="tiny" />        // standard(패딩 12px, 기본) / tiny(8px)
 ```
 
-## 상태와 data 속성
+## 상태
 
-| 속성                                                                | 뜻              |
-| ------------------------------------------------------------------- | --------------- |
-| `data-item`, `data-variant`, `data-size`                            | 루트            |
-| `data-interactive`                                                  | 누를 수 있는 행 |
-| `data-selected`                                                     | 선택됨          |
-| `data-disabled`                                                     | 비활성          |
-| `data-hovered`, `data-active`, `data-focus-visible`                 | 인터랙션 상태   |
-| `data-item-media`, `-content`, `-title`, `-description`, `-actions` | 각 부분         |
+앱은 상태를 런타임 값으로 읽습니다. DOM 의 `data-*` 속성은 IDS 내부 스타일용이라 문서에 두지 않고 지키겠다고 약속하지도 않습니다.
 
-루트의 `className`, `style`, `children` 은 `{ interactive, selected, hovered, ... }` 를 받는 함수가 될 수 있습니다.
+- 선택, 비활성, 모양은 앱이 넘긴 `selected`, `disabled`, `variant`, `size` 입니다.
+- 올림, 누름, 포커스는 `onInteractionChange` 가 `{ hovered, active, focused, focusVisible, pressed, disabled }` 로 알립니다.
+- 루트의 `children` 은 `Item.State`(위 값과 `interactive`, `selected`)를 받는 함수가 될 수 있습니다.
+- 새 디자인(`custom-design`)에서만 루트의 `className`, `style` 에 `Item.State` 를 받는 함수를 줍니다.
+
+```tsx custom-design
+<Item onClick={open} className={(state) => (state.selected ? 'font-semibold' : undefined)}>
+  ...
+</Item>
+```
 
 ## 속성
 
@@ -151,12 +155,11 @@ import { Avatar, IconButton, Item } from '@gsainfoteam/ids-react';
 | `variant`        | `ghost`(기본) / `outline` / `soft`. `ItemGroup variant="separated"` 안에서는 `outline` |
 | `size`           | `standard`(기본) / `tiny`. `ItemGroup` 안에서는 그룹을 따른다     |
 | `onClick`        | 주면 행 어디를 눌러도 불린다. 제목이 버튼이 된다                   |
-| `interactive`    | hover와 포커스 표시. `onClick` 이나 `<a>`, `<button>` 이면 자동    |
 | `selected`       | 선택 표시                                                          |
 | `disabled`       | 누를 수 없고 흐려진다                                              |
-| `asChild`        | 루트 `div` 대신 자식 요소에 속성을 합친다                          |
+| `asChild`        | 루트 `div` 대신 자식 요소에 속성을 합친다. 자식이 `<button>` 이거나 `href` 를 받으면 hover와 포커스를 그린다 |
 | `Media.variant`  | `ghost`(기본) / `soft` / `outline`                                 |
-| `Title.truncate` | `false`. 한 줄에서 말줄임표로 줄인다                               |
+| `Title.overflow` | `wrap`(기본) / `truncate`(한 줄에서 말줄임표로 줄인다)           |
 | 각 부분          | `asChild` 와 `div` 의 native 속성                                  |
 
 ## 알아둘 것

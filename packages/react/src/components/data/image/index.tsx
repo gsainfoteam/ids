@@ -1,25 +1,27 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-import { ImageViewerCaption, type ImageViewerCaptionProps } from './caption';
-import { ImageViewerClose, type ImageViewerCloseProps } from './close';
-import { ImageViewerCounter, type ImageViewerCounterProps } from './counter';
-import { ImageViewerDownload, type ImageViewerDownloadProps } from './download';
-import { ImageFallback, type ImageFallbackProps } from './fallback';
-import { ImageViewerNext, type ImageViewerNextProps } from './next';
-import { ImagePlaceholder, type ImagePlaceholderProps } from './placeholder';
-import { ImageViewerPrev, type ImageViewerPrevProps } from './prev';
+import { ImageViewerCaption, type ImageViewerCaptionProps } from './parts/caption';
+import { ImageViewerClose, type ImageViewerCloseProps } from './parts/close';
+import { ImageViewerCounter, type ImageViewerCounterProps } from './parts/counter';
+import { ImageViewerDownload, type ImageViewerDownloadProps } from './parts/download';
+import { ImageFallback, type ImageFallbackProps } from './parts/fallback';
+import { ImageCaption, type ImageCaptionProps } from './parts/image-caption';
+import { ImageViewerNext, type ImageViewerNextProps } from './parts/next';
+import { ImagePlaceholder, type ImagePlaceholderProps } from './parts/placeholder';
+import { ImageViewerPrev, type ImageViewerPrevProps } from './parts/prev';
+import { ImageViewerSeparator, type ImageViewerSeparatorProps } from './parts/separator';
+import { ImageViewerShare, type ImageViewerShareProps } from './parts/share';
+import { ImageViewerThumbnails, type ImageViewerThumbnailsProps } from './parts/thumbnails';
+import { ImageViewerToolbar, type ImageViewerToolbarProps } from './parts/toolbar';
+import { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './parts/viewer';
+import { ImageViewerFallback, type ImageViewerFallbackProps } from './parts/viewer-fallback';
+import { ImageViewerZoomIn, type ImageViewerZoomInProps } from './parts/zoom-in';
+import { ImageViewerZoomOut, type ImageViewerZoomOutProps } from './parts/zoom-out';
+import { ImageViewerZoomReset, type ImageViewerZoomResetProps } from './parts/zoom-reset';
 import { ImageRoot } from './root';
-import { ImageViewerSeparator, type ImageViewerSeparatorProps } from './separator';
-import { ImageViewerShare, type ImageViewerShareProps } from './share';
 import { imageStyle } from './style';
-import { ImageViewerThumbnails, type ImageViewerThumbnailsProps } from './thumbnails';
-import { ImageViewerToolbar, type ImageViewerToolbarProps } from './toolbar';
-import { ImageViewer, type ImageViewerItem, type ImageViewerProps } from './viewer';
-import { ImageViewerZoomIn, type ImageViewerZoomInProps } from './zoom-in';
-import { ImageViewerZoomOut, type ImageViewerZoomOutProps } from './zoom-out';
-import { ImageViewerZoomReset, type ImageViewerZoomResetProps } from './zoom-reset';
-import { type ImageStatus } from '../../../internal/image-status';
-import { type StateValue } from '../../../internal/state-props';
+import { type ImageStatus } from '../../../internal/lib/image-status';
+import { type StateValue } from '../../../internal/lib/state-props';
 
 export function Image(props: Image.Props) {
   return <ImageRoot {...props} />;
@@ -30,12 +32,13 @@ export namespace Image {
 
   export type State = { status: ImageStatus; preview: boolean };
 
-  export type Props = Omit<ComponentProps<'img'>, 'alt' | 'className' | 'style' | 'children'> & {
+  export type Props = Omit<
+    ComponentProps<'img'>,
+    'alt' | 'src' | 'className' | 'style' | 'children'
+  > & {
     alt: string;
-    ratio?: number;
-    preview?: boolean;
-    previewSrc?: string;
-    caption?: ReactNode;
+    src?: string;
+    preview?: boolean | { src: string };
     onStatusChange?: (status: ImageStatus) => void;
     className?: StateValue<string | undefined, State>;
     style?: StateValue<CSSProperties | undefined, State>;
@@ -46,6 +49,7 @@ export namespace Image {
 
   export type PlaceholderProps = ImagePlaceholderProps;
   export type FallbackProps = ImageFallbackProps;
+  export type CaptionProps = ImageCaptionProps;
   export type ViewerProps = ImageViewerProps;
 
   export const Placeholder = ImagePlaceholder;
@@ -56,6 +60,11 @@ export namespace Image {
   export const Fallback = ImageFallback;
   export namespace Fallback {
     export type Props = ImageFallbackProps;
+  }
+
+  export const Caption = ImageCaption;
+  export namespace Caption {
+    export type Props = ImageCaptionProps;
   }
 
   export function Viewer(props: Viewer.Props) {
@@ -81,6 +90,7 @@ export namespace Image {
     export type CaptionProps = ImageViewerCaptionProps;
     export type ThumbnailsProps = ImageViewerThumbnailsProps;
     export type SeparatorProps = ImageViewerSeparatorProps;
+    export type FallbackProps = ImageViewerFallbackProps;
 
     export const Toolbar = ImageViewerToolbar;
     export namespace Toolbar {
@@ -146,9 +156,14 @@ export namespace Image {
     export namespace Thumbnails {
       export type Props = ImageViewerThumbnailsProps;
     }
+
+    export const Fallback = ImageViewerFallback;
+    export namespace Fallback {
+      export type Props = ImageViewerFallbackProps;
+    }
   }
 
   export const Style = imageStyle;
 }
 
-export type { ImageViewerItem } from './viewer';
+export type { ImageViewerItem } from './parts/viewer';

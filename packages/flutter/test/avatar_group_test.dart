@@ -15,25 +15,18 @@ Future<void> pump(
   TextDirection direction = TextDirection.ltr,
   IdsTheme theme = testTheme,
   IdsMode? mode,
-  IdsMessages? translation,
+  IdsLocale? locale,
 }) => tester.pumpWidget(
   Directionality(
     textDirection: direction,
     child: IdsProvider(
       theme: theme,
       mode: mode,
-      translation: translation,
+      locale: locale,
       child: Center(child: child),
     ),
   ),
 );
-
-class _English with IdsMessages {
-  const _English();
-
-  @override
-  String? avatarGroupOverflow({required Object count}) => '$count more';
-}
 
 List<Widget> people(int count) => [
   for (var index = 0; index < count; index++) Avatar(name: 'Person $index'),
@@ -156,14 +149,14 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('reads the sentence from the translation of the provider', (
+    testWidgets('reads the sentence from the locale of the provider', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await pump(
         tester,
         AvatarGroup(max: 1, children: people(3)),
-        translation: const _English(),
+        locale: IdsLocale.en,
       );
       expect(find.bySemanticsLabel('2 more'), findsOneWidget);
 
@@ -174,7 +167,7 @@ void main() {
           overflowLabel: (count) => '$count hidden',
           children: people(3),
         ),
-        translation: const _English(),
+        locale: IdsLocale.en,
       );
       expect(find.bySemanticsLabel('2 hidden'), findsOneWidget);
       semantics.dispose();
@@ -256,7 +249,7 @@ void main() {
           DefaultTextStyle.of(tester.element(find.text('+2'))).style.color,
           IdsProvider.of(
             tester.element(find.byType(AvatarGroup)),
-          ).colors.textNeutralBold,
+          ).colors.textNeutralStrong,
         );
       });
     }
@@ -694,7 +687,7 @@ void main() {
       );
       final danger = IdsProvider.of(
         tester.element(find.byType(AvatarGroup)),
-      ).colors.bgDanger;
+      ).colors.bgDangerSolid;
       final indicator = tester.getRect(
         find.byWidgetPredicate(
           (widget) =>

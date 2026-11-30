@@ -75,7 +75,7 @@ class _EmptyState extends State<Empty> {
             : AlignmentDirectional.topStart,
         heightFactor: 1,
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: colors.textNeutralBold),
+          style: TextStyle(color: colors.textNeutralStrong),
           textAlign: centered ? TextAlign.center : TextAlign.start,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -108,7 +108,7 @@ class _EmptyState extends State<Empty> {
         ),
         EmptyVariant.soft => DecoratedBox(
           decoration: ShapeDecoration(
-            color: colors.bgNeutralSubtle,
+            color: colors.bgBlock,
             shape: ids.shape(radius: ids.radius.container),
           ),
           child: body,
@@ -164,15 +164,15 @@ class EmptyMedia extends StatelessWidget {
             decoration: ShapeDecoration(
               color: variant == EmptyMediaVariant.soft
                   ? (scope.variant == EmptyVariant.soft
-                        ? colors.bgNeutralSubtlest
-                        : colors.bgNeutralSubtle)
+                        ? colors.bgBase
+                        : colors.bgNeutralSoft)
                   : null,
               shape: outline,
             ),
             child: IconTheme.merge(
               data: IconThemeData(
                 size: ids.dimension(_icons[scope.size]!),
-                color: colors.textNeutralBold,
+                color: colors.textNeutralStrong,
               ),
               child: glyph is Image
                   ? coveringItsBox(glyph)
@@ -197,7 +197,7 @@ class EmptyTitle extends StatelessWidget {
   final Widget child;
 
   static const _styles = {
-    IdsSize.standard: IdsTypography.subtitleS2Semibold,
+    IdsSize.standard: IdsTypography.bodyB2Semibold,
     IdsSize.tiny: IdsTypography.bodyB3Semibold,
   };
 
@@ -206,7 +206,7 @@ class EmptyTitle extends StatelessWidget {
     final size = _EmptyScope.of(context, 'EmptyTitle').size;
     final ids = IdsProvider.of(context);
     final title = DefaultTextStyle.merge(
-      style: ids.textStyle(_styles[size]!, color: ids.colors.textNeutralBold),
+      style: ids.textStyle(_styles[size]!, color: ids.colors.textNeutralStrong),
       child: child,
     );
     return headingLevel == null

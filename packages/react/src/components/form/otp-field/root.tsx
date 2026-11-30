@@ -3,18 +3,20 @@
 import { type ChangeEvent, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 import { OTPContext } from './context';
-import { OTPFieldGroup } from './group';
-import { lengthOnlyPattern, type OTPFieldPattern } from './otp-code';
-import { OTPFieldSlot } from './slot';
+import { useInternalOTPField } from './hooks/use-otp-field';
+import { lengthOnlyPattern, type OTPFieldPattern } from './lib/otp-code';
+import { OTPFieldGroup } from './parts/group';
+import { OTPFieldSlot } from './parts/slot';
 import { otpFieldStyle } from './style';
-import { useOTPField } from './use-otp-field';
-import { useTranslate } from '../../../internal/translate';
+import { useInternalUnnamedWarning } from '../../../internal/lib/accessible-name';
 import { invariant, mergeProps } from '../../../utils';
-import { useFieldSize } from '../field/context';
+import { useFieldSize, useFieldState } from '../field/context';
 
 import type { IdsSize } from '../../../tokens/types';
 
 export type OTPFieldVariant = 'outline' | 'soft';
+
+export type OTPFieldMask = 'none' | 'dot';
 
 type NativeInputProps = Omit<
   ComponentProps<'input'>,
@@ -38,9 +40,8 @@ export type OTPFieldProps = NativeInputProps & {
   onValueChange?: (value: string) => void;
   onComplete?: (value: string) => void;
   pattern?: OTPFieldPattern;
-  mask?: boolean | string;
+  mask?: OTPFieldMask;
   placeholder?: string;
-  invalid?: boolean;
   size?: IdsSize;
   variant?: OTPFieldVariant;
   className?: string;
@@ -62,9 +63,8 @@ export function OTPFieldRoot({
   onValueChange,
   onComplete,
   pattern = 'numeric',
-  mask,
+  mask = 'none',
   placeholder,
-  invalid,
   size,
   variant = 'outline',
   className,
@@ -74,15 +74,14 @@ export function OTPFieldRoot({
   onChange,
   ...inputProps
 }: OTPFieldProps) {
-  const t = useTranslate();
-
   invariant(
     Number.isInteger(length) && length >= 1 && length <= 12,
     'OTPField: length must be an integer from 1 to 12.',
   );
   const resolvedSize = useFieldSize(size) ?? 'standard';
+  const fieldState = useFieldState();
   const styles = otpFieldStyle({ size: resolvedSize, variant });
-  const { state, handlers, rootRef, inputRef } = useOTPField({
+  const { state, handlers, rootRef, inputRef } = useInternalOTPField({
     length,
     value,
     defaultValue,
@@ -94,12 +93,13 @@ export function OTPFieldRoot({
     ref,
   });
 
-  const ariaInvalid = inputProps['aria-invalid'] ?? invalid;
+  const ariaInvalid = inputProps['aria-invalid'] ?? fieldState?.invalid;
   const isInvalid = ariaInvalid === true || ariaInvalid === 'true';
   const labelled =
     inputProps['aria-label'] !== undefined ||
     inputProps['aria-labelledby'] !== undefined ||
     inputProps.id !== undefined;
+  useInternalUnnamedWarning('OTPField', !labelled);
 
   const cleanBeforeOnChange = (event: ChangeEvent<HTMLInputElement>) => {
     handlers.onChange(event);
@@ -114,7 +114,6 @@ export function OTPFieldRoot({
       autoCapitalize: 'none',
       autoCorrect: 'off',
       spellCheck: false,
-      'aria-label': labelled ? undefined : t('otpField.label'),
       ...passwordManagerOptOut,
       ...inputProps,
     },

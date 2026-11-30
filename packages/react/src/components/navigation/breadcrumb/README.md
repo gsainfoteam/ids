@@ -10,7 +10,7 @@
 ```tsx
 import { Breadcrumb } from '@gsainfoteam/ids-react';
 
-<Breadcrumb>
+<Breadcrumb aria-label="이동 경로">
   <Breadcrumb.Item>
     <Breadcrumb.Link href="/">홈</Breadcrumb.Link>
   </Breadcrumb.Item>
@@ -27,12 +27,12 @@ import { Breadcrumb } from '@gsainfoteam/ids-react';
 
 | 파트                    | 그리는 요소                  | 역할                                                        |
 | ----------------------- | ---------------------------- | ----------------------------------------------------------- |
-| `Breadcrumb`            | `nav`                        | 랜드마크. `size`, `separator`, `maxItems` 를 받는다         |
+| `Breadcrumb`            | `nav`                        | 랜드마크. `size`, `maxItems` 를 받는다                      |
 | `Breadcrumb.List`       | `ol`                         | 생략하면 `Breadcrumb` 이 대신 그린다                        |
 | `Breadcrumb.Item`       | `li`                         | 항목 하나. 안에 `Link` 나 `Page` 를 둔다                    |
 | `Breadcrumb.Link`       | `a`                          | 상위 페이지 링크. `asChild` 로 라우터 Link 를 감싼다        |
 | `Breadcrumb.Page`       | `span`                       | 현재 페이지. `aria-current="page"`, 링크가 아니다           |
-| `Breadcrumb.Separator`  | `li aria-hidden`             | 구분자. 보통은 자동으로 들어간다                            |
+| `Breadcrumb.Separator`  | `li aria-hidden`             | 구분자. 쓰지 않으면 chevron 이 자동으로 들어간다            |
 | `Breadcrumb.Ellipsis`   | `li` 안의 `button` 과 `menu` | 접힌 항목. children 의 Item 이 메뉴 항목이 된다             |
 
 ## 라우터 Link
@@ -53,16 +53,12 @@ import { Link } from 'react-router';
 
 ## 구분자
 
-```tsx
-<Breadcrumb>                         {/* 기본 chevron */}
-<Breadcrumb separator="/">           {/* 글자 */}
-<Breadcrumb separator={<SlashIcon />}>  {/* 아이콘 */}
-```
-
-- 한 자리만 다르게 하려면 `Breadcrumb.List` 안에 `Breadcrumb.Separator` 를 직접 씁니다. 하나라도 직접 쓰면 자동 구분자는 모두 빠집니다.
+- 쓰지 않으면 항목 사이에 chevron 이 자동으로 들어갑니다.
+- 다른 구분자는 항목 사이에 `Breadcrumb.Separator` 를 직접 씁니다. 글자도 아이콘도 됩니다. 하나라도 직접 쓰면 자동 구분자는 모두 빠집니다.
+- 직접 쓴 구분자도 `maxItems` 로 접힙니다. 숨은 항목 앞의 구분자는 함께 빠지고, 말줄임 앞의 구분자 하나만 남습니다.
 
 ```tsx
-<Breadcrumb>
+<Breadcrumb aria-label="이동 경로">
   <Breadcrumb.List>
     <Breadcrumb.Item>...</Breadcrumb.Item>
     <Breadcrumb.Separator>/</Breadcrumb.Separator>
@@ -77,11 +73,11 @@ import { Link } from 'react-router';
 ## 긴 경로 접기
 
 ```tsx
-<Breadcrumb maxItems={3}>
+<Breadcrumb aria-label="이동 경로" maxItems={3}>
   {/* 홈 / … / 내비게이션 / Breadcrumb */}
 </Breadcrumb>
 
-<Breadcrumb>
+<Breadcrumb aria-label="이동 경로">
   <Breadcrumb.Item>...</Breadcrumb.Item>
   <Breadcrumb.Ellipsis>
     <Breadcrumb.Item>
@@ -109,11 +105,19 @@ import { Link } from 'react-router';
 ## 크기
 
 ```tsx
-<Breadcrumb size="standard" />  // body b3, 16px 아이콘
-<Breadcrumb size="tiny" />      // caption c1, 14px 아이콘
+<Breadcrumb aria-label="이동 경로" size="standard" />  // body b3, 16px 아이콘
+<Breadcrumb aria-label="이동 경로" size="tiny" />      // caption c1, 14px 아이콘
+
+<div className="w-80">
+  <Breadcrumb aria-label="이동 경로">...</Breadcrumb>  {/* 좁게 둘 때는 앱의 요소로 감싼다 */}
+</div>
 ```
+
+- 부모의 너비를 다 채웁니다. 항목은 시작 쪽부터 놓이고, 자리가 모자라면 다음 줄로 넘어갑니다.
+- 너비와 자리는 부모가 정합니다. 바깥 여백은 주지 않고, 간격은 부모의 `gap` 으로 둡니다.
 
 ## 이름
 
-- 기본 이름은 "이동 경로" (`breadcrumb.label`) 입니다. 한 페이지에 둘 이상 두면 `aria-label` 로 이름을 나눕니다.
+- `aria-label` 은 필수입니다(`aria-label="이동 경로"`). 보이는 제목이 이름이면 그 `id` 를 `aria-labelledby` 로 줍니다. 한 페이지에 둘 이상 두면 서로 다른 이름을 줍니다.
+- 이름이 없으면 개발 모드에서 경고합니다.
 - 항목이 하나도 없으면 개발 모드에서 경고합니다.

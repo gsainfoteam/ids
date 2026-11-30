@@ -5,7 +5,7 @@ import { type Hotkey } from '@tanstack/react-hotkeys';
 import { ToasterRoot } from './root';
 import { toasterStyle } from './style';
 
-import type { StatusColorScheme } from '../../../internal/status-palette';
+import type { StatusColorScheme } from '../../../internal/lib/status-palette';
 
 export function Toaster(props: Toaster.Props) {
   return <ToasterRoot {...props} />;
@@ -13,21 +13,16 @@ export function Toaster(props: Toaster.Props) {
 
 export namespace Toaster {
   export type Placement =
-    | 'top-left'
-    | 'top-center'
-    | 'top-right'
-    | 'bottom-left'
-    | 'bottom-center'
-    | 'bottom-right';
+    'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
 
   export type ColorScheme = StatusColorScheme;
 
+  export type Variant = 'stacked' | 'expanded';
+
   export type Props = {
     placement?: Placement;
+    variant?: Variant;
     max?: number;
-    gap?: number;
-    offset?: number;
-    expand?: boolean;
     hotkey?: Hotkey;
     className?: string;
     style?: CSSProperties;
@@ -45,4 +40,4 @@ export {
   type ToastOptions,
   type ToastPromiseMessages,
   type ToastRecord,
-} from './toast-store';
+} from './lib/toast-store';

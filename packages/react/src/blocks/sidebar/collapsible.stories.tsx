@@ -17,9 +17,10 @@ import {
 } from '@heroicons/react/24/outline';
 
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
+import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Skeleton } from '../../components/feedback/skeleton';
-import { Sidebar } from '../../components/navigation/sidebar';
+import { Sidebar, useSidebar } from '../../components/navigation/sidebar';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -40,26 +41,42 @@ const ITEMS = [
     id: 'board',
     label: '게시판',
     icon: <MegaphoneIcon />,
-    badge: <Badge content={12} variant="soft" colorScheme="primary" />,
+    badge: (
+      <Chip variant="soft" colorScheme="primary">
+        {12}
+      </Chip>
+    ),
   },
   {
     id: 'shuttle',
     label: '셔틀',
     icon: <TruckIcon />,
-    badge: <Badge content="운행 중" variant="outline" colorScheme="success" />,
+    badge: (
+      <Chip variant="outline" colorScheme="success">
+        운행 중
+      </Chip>
+    ),
   },
   {
     id: 'posts',
     label: '내 글',
     icon: <DocumentTextIcon />,
-    badge: <Badge content={4} variant="soft" colorScheme="info" />,
+    badge: (
+      <Chip variant="soft" colorScheme="info">
+        {4}
+      </Chip>
+    ),
   },
   { id: 'bookmarks', label: '북마크', icon: <BookmarkIcon /> },
   {
     id: 'reservations',
     label: '예약',
     icon: <CalendarDaysIcon />,
-    badge: <Badge content="D-2" variant="soft" colorScheme="warning" />,
+    badge: (
+      <Chip variant="soft" colorScheme="warning">
+        D-2
+      </Chip>
+    ),
   },
 ];
 
@@ -75,7 +92,7 @@ const PINNED: {
     label: 'Ziggle v3 출시',
     icon: <RocketLaunchSolid />,
     colorScheme: 'primary',
-    badge: <Badge dot colorScheme="success" />,
+    badge: <Chip variant="solid" colorScheme="success" />,
   },
   { id: 'festival', label: '축제 부스 준비', icon: <TicketSolid />, colorScheme: 'warning' },
   {
@@ -83,49 +100,34 @@ const PINNED: {
     label: '알고리즘 스터디',
     icon: <BookOpenSolid />,
     colorScheme: 'success',
-    badge: <Badge dot colorScheme="danger" />,
+    badge: <Chip variant="solid" colorScheme="danger" />,
   },
 ];
 
 export const PC: Story = {
   render: function Render() {
     const [current, setCurrent] = useState('shuttle');
+    const sidebar = useSidebar({ collapse: { mode: 'icon' } });
 
     const label = [...ITEMS, ...PINNED].find((item) => item.id === current)!.label;
 
     return (
-      <Sidebar.Provider className="break-keep">
-        <Sidebar value={current} collapsible aria-label="주 메뉴">
-          <Sidebar.Header>
-            <Avatar name="인포팀" shape="square" size="tiny" aria-hidden>
-              <Avatar.Fallback>
-                <CubeTransparentIcon />
-              </Avatar.Fallback>
-            </Avatar>
-            <span className="text-subtitle-s2-semibold">GIST 인포팀</span>
-          </Sidebar.Header>
-          {ITEMS.map((item) => (
-            <Sidebar.Item
-              key={item.id}
-              value={item.id}
-              href={`#${item.id}`}
-              onClick={(event) => {
-                event.preventDefault();
-                setCurrent(item.id);
-              }}
-            >
-              {item.icon}
-              {item.label}
-              {item.badge}
-            </Sidebar.Item>
-          ))}
-          <Sidebar.Group label="고정한 페이지">
-            {PINNED.map((item) => (
+      <div className="break-keep">
+        <Sidebar.Provider>
+          <Sidebar value={current} sidebar={sidebar} aria-label="주 메뉴">
+            <Sidebar.Header>
+              <Avatar name="인포팀" size="tiny" aria-hidden>
+                <Avatar.Fallback>
+                  <CubeTransparentIcon />
+                </Avatar.Fallback>
+              </Avatar>
+              <span className="text-body-b2-semibold">GIST 인포팀</span>
+            </Sidebar.Header>
+            {ITEMS.map((item) => (
               <Sidebar.Item
                 key={item.id}
                 value={item.id}
                 href={`#${item.id}`}
-                colorScheme={item.colorScheme}
                 onClick={(event) => {
                   event.preventDefault();
                   setCurrent(item.id);
@@ -136,34 +138,86 @@ export const PC: Story = {
                 {item.badge}
               </Sidebar.Item>
             ))}
-          </Sidebar.Group>
-          <Sidebar.Footer>
-            <Sidebar.Item href="#settings">
-              <Cog6ToothIcon />
-              설정
-            </Sidebar.Item>
-            <Sidebar.Item href="#profile">
-              <Avatar name="김지수" size="tiny" />
-              김지수
-              <Badge content="관리자" variant="soft" colorScheme="primary" />
-            </Sidebar.Item>
-          </Sidebar.Footer>
-        </Sidebar>
+            <Sidebar.Group>
+              <Sidebar.Group.Label>고정한 페이지</Sidebar.Group.Label>
+              {PINNED.map((item) => (
+                <Sidebar.Item
+                  key={item.id}
+                  value={item.id}
+                  href={`#${item.id}`}
+                  colorScheme={item.colorScheme}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setCurrent(item.id);
+                  }}
+                >
+                  {item.icon}
+                  {item.label}
+                  {item.badge}
+                </Sidebar.Item>
+              ))}
+            </Sidebar.Group>
+            <Sidebar.Footer>
+              <Sidebar.Item href="#settings">
+                <Cog6ToothIcon />
+                설정
+              </Sidebar.Item>
+              <Sidebar.Item href="#profile">
+                <Avatar name="김지수" size="tiny" />
+                김지수
+                <Chip variant="soft" colorScheme="primary">
+                  관리자
+                </Chip>
+              </Sidebar.Item>
+            </Sidebar.Footer>
+          </Sidebar>
 
-        <Sidebar.Inset className="gap-6 px-4 py-8 md:px-8">
-          <div className="flex items-center gap-3">
-            <Sidebar.Trigger />
-            <h1 className="text-headline-h3-bold">{label}</h1>
-          </div>
-          <Skeleton shape="text" lines={2} />
-          <div className="grid gap-4 lg:grid-cols-3">
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-          </div>
-          <Skeleton className="h-64" />
-        </Sidebar.Inset>
-      </Sidebar.Provider>
+          <Sidebar.Inset>
+            <div className="flex flex-col gap-6 px-4 py-8 md:px-8">
+              <div className="flex items-center gap-3">
+                <Sidebar.Trigger />
+                <h1 className="text-headline-h3-bold">{label}</h1>
+              </div>
+              <Skeleton>
+                <p className="text-body-b3-regular">
+                  수강 신청은 9월 1일 오전 10시에 열립니다. 신청 전에 졸업 요건과 선수 과목을
+                  확인하고, 시간표가 겹치지 않는지 미리 살펴 두세요.
+                </p>
+              </Skeleton>
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid h-32">
+                  <Skeleton asChild>
+                    <Card>
+                      <Card.Title>수강 신청</Card.Title>
+                    </Card>
+                  </Skeleton>
+                </div>
+                <div className="grid h-32">
+                  <Skeleton asChild>
+                    <Card>
+                      <Card.Title>장학금 안내</Card.Title>
+                    </Card>
+                  </Skeleton>
+                </div>
+                <div className="grid h-32">
+                  <Skeleton asChild>
+                    <Card>
+                      <Card.Title>동아리 모집</Card.Title>
+                    </Card>
+                  </Skeleton>
+                </div>
+              </div>
+              <div className="grid h-64">
+                <Skeleton asChild>
+                  <Card>
+                    <Card.Title>본문</Card.Title>
+                  </Card>
+                </Skeleton>
+              </div>
+            </div>
+          </Sidebar.Inset>
+        </Sidebar.Provider>
+      </div>
     );
   },
 };

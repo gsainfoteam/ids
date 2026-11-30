@@ -1,13 +1,12 @@
 'use client';
 
-import { isValidElement } from 'react';
-
 import { CardContext } from './context';
+import { useInternalCard } from './hooks/use-card';
+import { CardTitle } from './parts/title';
 import { cardStyle } from './style';
-import { CardTitle } from './title';
-import { useCard } from './use-card';
-import { resolveState } from '../../../internal/state-props';
-import { containsElementOfType } from '../../../utils';
+import { useInternalPressableChild } from '../../../internal/hooks/use-pressable-child';
+import { resolveState } from '../../../internal/lib/state-props';
+import { containsElementOfType, mergeRefs } from '../../../utils';
 import { Slot } from '../../utility/slot';
 
 import type { Card } from '.';
@@ -23,7 +22,6 @@ function flag(on: boolean) {
 export function CardRoot({
   variant = 'outline',
   size = 'standard',
-  interactive: interactiveProp,
   disabled = false,
   asChild = false,
   className,
@@ -40,14 +38,14 @@ export function CardRoot({
   onPointerUp,
   onPointerCancel,
   onInteractionChange,
+  ref,
   ...rest
 }: Card.Props) {
-  const nativeControl =
-    asChild && isValidElement(children) && (children.type === 'a' || children.type === 'button');
-  const interactive = interactiveProp ?? (onClick != null || nativeControl);
+  const child = useInternalPressableChild<HTMLDivElement>(asChild, children);
+  const interactive = onClick != null || child.pressable;
   const titleIsTheButton = interactive && !asChild && containsElementOfType(children, CARD_TITLE);
   const { interaction, props, dataProps, labelling, descriptionId, register } =
-    useCard<HTMLDivElement>({
+    useInternalCard<HTMLDivElement>({
       interactive,
       asChild,
       disabled,
@@ -80,6 +78,7 @@ export function CardRoot({
     >
       <Root
         {...rest}
+        ref={mergeRefs(ref, child.ref)}
         {...props}
         {...labelling}
         {...(asChild && disabled

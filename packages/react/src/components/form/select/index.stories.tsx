@@ -1,6 +1,12 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
-import { CheckCircleIcon } from '@heroicons/react/16/solid';
+import {
+  BuildingLibraryIcon,
+  BuildingOffice2Icon,
+  CheckCircleIcon,
+  HomeModernIcon,
+  TruckIcon,
+} from '@heroicons/react/16/solid';
 import { FormProvider, useForm } from 'react-hook-form';
 import { expect, fn, waitFor } from 'storybook/test';
 
@@ -33,8 +39,7 @@ const meta = {
   argTypes: {
     variant: { control: 'radio', options: variants },
     size: { control: 'radio', options: sizes },
-    mobileVariant: { control: 'radio', options: ['popover', 'drawer'] },
-    invalid: { control: 'boolean' },
+    'aria-invalid': { control: 'boolean' },
     disabled: { control: 'boolean' },
     readOnly: { control: 'boolean' },
     required: { control: 'boolean' },
@@ -65,7 +70,271 @@ type Story = StoryObj<typeof meta>;
 const trigger = (canvasElement: HTMLElement) =>
   canvasElement.querySelector<HTMLButtonElement>('[data-select] [role=combobox]')!;
 
-export const Playground: Story = {};
+const itemSets = {
+  fruits: [
+    <Select.Item key="apple" value="apple">
+      사과
+    </Select.Item>,
+    <Select.Item key="banana" value="banana">
+      바나나
+    </Select.Item>,
+    <Select.Item key="cherry" value="cherry">
+      체리
+    </Select.Item>,
+  ],
+  longList: Array.from({ length: 40 }, (_, index) => (
+    <Select.Item key={index} value={`room-${index + 101}`}>
+      {`${index + 101}호`}
+    </Select.Item>
+  )),
+  groups: [
+    <Select.Group key="korean">
+      <Select.GroupLabel>한식</Select.GroupLabel>
+      <Select.Item value="bibimbap">비빔밥</Select.Item>
+      <Select.Item value="kimchi">김치찌개</Select.Item>
+    </Select.Group>,
+    <Select.Separator key="separator" />,
+    <Select.Group key="western">
+      <Select.GroupLabel>양식</Select.GroupLabel>
+      <Select.Item value="pasta">파스타</Select.Item>
+      <Select.Item value="risotto" disabled>
+        리소토 (품절)
+      </Select.Item>
+    </Select.Group>,
+  ],
+  iconsAndSearchValues: [
+    <Select.Item
+      key="library"
+      value="library"
+      label="학술정보원"
+      searchValue="학술정보원 도서관 library"
+    >
+      <BuildingLibraryIcon className="size-4" />
+      학술정보원
+    </Select.Item>,
+    <Select.Item key="dorm" value="dorm" label="기숙사" searchValue="기숙사 생활관 dorm">
+      <HomeModernIcon className="size-4" />
+      기숙사
+    </Select.Item>,
+    <Select.Item key="office" value="office" label="행정동" searchValue="행정동 본관 office">
+      <BuildingOffice2Icon className="size-4" />
+      행정동
+    </Select.Item>,
+    <Select.Item key="shuttle" value="shuttle" label="셔틀 정류장" searchValue="셔틀 버스 shuttle">
+      <TruckIcon className="size-4" />
+      셔틀 정류장
+    </Select.Item>,
+  ],
+};
+
+type SelectPlaygroundArgs = Omit<
+  Select.Props,
+  'value' | 'defaultValue' | 'onValueChange' | 'selectionMode'
+> & {
+  selectionMode?: 'single' | 'multiple';
+  onValueChange?: (value: string | string[] | null) => void;
+  items?: ReactNode;
+  defaultValue?: string;
+  defaultValues?: string[];
+  searchField?: boolean;
+  clearButton?: boolean;
+  contentNarrow?: Select.ContentProps['narrow'];
+  wrapInField?: boolean;
+  fieldLabel?: string;
+  fieldDescription?: string;
+};
+
+export const Playground: StoryObj<SelectPlaygroundArgs> = {
+  args: {
+    items: 'fruits',
+    selectionMode: 'single',
+    defaultValue: '',
+    defaultValues: [],
+    searchField: false,
+    clearButton: false,
+    wrapInField: true,
+    fieldLabel: '과일',
+    fieldDescription: '',
+    disabled: false,
+    readOnly: false,
+    required: false,
+    'aria-invalid': false,
+  },
+  argTypes: {
+    items: {
+      control: 'select',
+      options: Object.keys(itemSets),
+      mapping: itemSets,
+      description:
+        'Select 안에 둘 part 묶음. 그룹과 구분선, 아이콘과 searchValue 를 단 항목, 스크롤되는 긴 목록.',
+      table: { category: 'Items' },
+    },
+    searchField: {
+      control: 'boolean',
+      description: '<Select.SearchField /> 와 <Select.Empty /> 를 맨 위와 끝에 둡니다.',
+      table: { category: 'Items' },
+    },
+    clearButton: {
+      control: 'boolean',
+      description: '<Select.Clear /> 를 둡니다. 값이 있을 때만 보입니다.',
+      table: { category: 'Items' },
+    },
+    selectionMode: {
+      control: 'inline-radio',
+      options: ['single', 'multiple'],
+      table: { category: 'Value' },
+    },
+    defaultValue: {
+      control: 'text',
+      if: { arg: 'selectionMode', eq: 'single' },
+      description: '처음 고를 항목의 value. 바꾸면 Select 를 새로 그립니다.',
+      table: { category: 'Value' },
+    },
+    defaultValues: {
+      name: 'defaultValue (multiple)',
+      control: 'object',
+      if: { arg: 'selectionMode', eq: 'multiple' },
+      description: '여러 개를 고를 때의 처음 값. string[] 입니다.',
+      table: { category: 'Value' },
+    },
+    placeholder: { control: 'text', table: { category: 'Value' } },
+    variant: { table: { category: 'Look' } },
+    size: { table: { category: 'Look' } },
+    contentNarrow: {
+      name: 'narrow',
+      control: 'inline-radio',
+      options: ['drawer', 'popover'],
+      description:
+        '640px 보다 좁은 화면에서 무엇으로 열지. 기본 drawer 는 모달 하단 시트, popover 는 트리거 옆 팝오버입니다.',
+      table: { category: 'Select.Content' },
+    },
+    disabled: { table: { category: 'State' } },
+    readOnly: { table: { category: 'State' } },
+    required: { table: { category: 'State' } },
+    'aria-invalid': { table: { category: 'State' } },
+    wrapInField: {
+      control: 'boolean',
+      description: '<Field> 로 감싸 Field.Label 이 이름을 붙입니다. 끄면 aria-label 을 씁니다.',
+      table: { category: 'Field' },
+    },
+    fieldLabel: {
+      control: 'text',
+      if: { arg: 'wrapInField' },
+      table: { category: 'Field' },
+    },
+    fieldDescription: {
+      control: 'text',
+      if: { arg: 'wrapInField' },
+      description: '비우면 Field.Description 을 두지 않습니다.',
+      table: { category: 'Field' },
+    },
+    onValueChange: { table: { category: 'Events' } },
+    onOpenChange: { table: { category: 'Events' } },
+  },
+  parameters: {
+    controls: {
+      include: [
+        'items',
+        'searchField',
+        'clearButton',
+        'selectionMode',
+        'defaultValue',
+        'defaultValues',
+        'placeholder',
+        'variant',
+        'size',
+        'contentNarrow',
+        'disabled',
+        'readOnly',
+        'required',
+        'invalid',
+        'wrapInField',
+        'fieldLabel',
+        'fieldDescription',
+        'onValueChange',
+        'onOpenChange',
+      ],
+    },
+  },
+  render: ({
+    items,
+    selectionMode,
+    defaultValue,
+    defaultValues,
+    searchField,
+    clearButton,
+    contentNarrow,
+    wrapInField,
+    fieldLabel,
+    fieldDescription,
+    'aria-label': ariaLabel,
+    onValueChange,
+    ...args
+  }) => {
+    const clear = clearButton && <Select.Clear />;
+    const search = searchField && <Select.SearchField placeholder="검색" />;
+    const empty = searchField && <Select.Empty>결과 없음</Select.Empty>;
+    const select =
+      selectionMode === 'multiple' ? (
+        <Select
+          {...args}
+          key="multiple"
+          aria-label={wrapInField ? undefined : ariaLabel}
+          selectionMode="multiple"
+          defaultValue={defaultValues?.length ? defaultValues : undefined}
+          onValueChange={onValueChange}
+        >
+          {clear}
+          <Select.Content narrow={contentNarrow}>
+            {search}
+            {items}
+            {empty}
+          </Select.Content>
+        </Select>
+      ) : (
+        <Select
+          {...args}
+          key="single"
+          aria-label={wrapInField ? undefined : ariaLabel}
+          defaultValue={defaultValue || null}
+          onValueChange={onValueChange}
+        >
+          {clear}
+          <Select.Content narrow={contentNarrow}>
+            {search}
+            {items}
+            {empty}
+          </Select.Content>
+        </Select>
+      );
+
+    if (!wrapInField) return <div className="w-64">{select}</div>;
+    return (
+      <div className="w-64">
+        <Field>
+          <Field.Label>{fieldLabel}</Field.Label>
+          {select}
+          {fieldDescription && <Field.Description>{fieldDescription}</Field.Description>}
+        </Field>
+      </div>
+    );
+  },
+};
+
+export const Usage: Story = {
+  render: () => (
+    <div className="w-64">
+      <Field>
+        <Field.Label>과일</Field.Label>
+        <Select placeholder="과일 선택">
+          <Select.Item value="apple">사과</Select.Item>
+          <Select.Item value="banana">바나나</Select.Item>
+          <Select.Item value="cherry">체리</Select.Item>
+        </Select>
+      </Field>
+    </div>
+  ),
+};
 
 export const Gallery: Story = {
   render: () => (
@@ -82,12 +351,14 @@ export const Gallery: Story = {
               defaultValue={['bibimbap', 'kimchi', 'pasta']}
               defaultOpen
             >
-              <Select.Group heading="한식">
+              <Select.Group>
+                <Select.GroupLabel>한식</Select.GroupLabel>
                 <Select.Item value="bibimbap">비빔밥</Select.Item>
                 <Select.Item value="kimchi">김치찌개</Select.Item>
               </Select.Group>
               <Select.Separator />
-              <Select.Group heading="양식">
+              <Select.Group>
+                <Select.GroupLabel>양식</Select.GroupLabel>
                 <Select.Item value="pasta">파스타</Select.Item>
                 <Select.Item value="risotto" disabled>
                   리소토 (품절)
@@ -162,7 +433,7 @@ export const Gallery: Story = {
         </Showcase.Row>
         <Showcase.Row label="invalid">
           <div className="w-56">
-            <Select invalid aria-label="잘못됨">
+            <Select aria-invalid aria-label="잘못됨">
               {fruits.map(([value, label]) => (
                 <Select.Item key={value} value={value}>
                   {label}
@@ -198,55 +469,7 @@ export const Gallery: Story = {
   ),
 };
 
-export const Keyboard: Story = {
-  args: {
-    children: (
-      <>
-        <Select.Item value="apple">사과</Select.Item>
-        <Select.Item value="banana" disabled>
-          바나나
-        </Select.Item>
-        <Select.Item value="cherry">체리</Select.Item>
-        <Select.Item value="grape">포도</Select.Item>
-        <Select.Item value="mango">망고</Select.Item>
-      </>
-    ),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '포커스는 트리거에 남고 aria-activedescendant 가 옵션을 가리킵니다. ↑↓ Home End PageUp PageDown 으로 움직이고, 글자를 치면 그 글자로 시작하는 옵션으로 갑니다. 같은 글자를 반복하면 그 글자의 옵션을 차례로 돕니다. 비활성 옵션은 건너뜁니다.',
-      },
-    },
-  },
-  play: async ({ canvasElement, canvas, userEvent, args }) => {
-    const button = trigger(canvasElement);
-    button.focus();
-    await userEvent.keyboard('{ArrowDown}');
-    await waitFor(() => expect(canvas.getByRole('listbox')).toBeVisible());
-    await expect(button).toHaveFocus();
-    const active = () => document.getElementById(button.getAttribute('aria-activedescendant')!);
-    await expect(active()).toHaveTextContent('사과');
-    await userEvent.keyboard('{ArrowDown}');
-    await expect(active()).toHaveTextContent('체리');
-    await userEvent.keyboard('{End}');
-    await expect(active()).toHaveTextContent('망고');
-    await userEvent.keyboard('{ArrowUp}');
-    await expect(active()).toHaveTextContent('포도');
-    await userEvent.keyboard('{Home}');
-    await expect(active()).toHaveTextContent('사과');
-    await userEvent.keyboard('망');
-    await expect(active()).toHaveTextContent('망고');
-    await userEvent.keyboard('{Enter}');
-    await expect(args.onValueChange).toHaveBeenLastCalledWith('mango');
-    await expect(canvas.queryByRole('listbox')).toBeNull();
-    await expect(button).toHaveFocus();
-    await expect(button).toHaveTextContent('망고');
-  },
-};
-
-export const SearchAndMultiple: Story = {
+export const PickSeveralWithSearch: Story = {
   render: function Render() {
     const [value, setValue] = useState<string[]>([]);
 
@@ -256,7 +479,8 @@ export const SearchAndMultiple: Story = {
           <Field.Label>관심 분야</Field.Label>
           <Select selectionMode="multiple" value={value} onValueChange={setValue}>
             <Select.SearchField placeholder="분야 검색" />
-            <Select.Group heading="개발">
+            <Select.Group>
+              <Select.GroupLabel>개발</Select.GroupLabel>
               <Select.Item value="react">React</Select.Item>
               <Select.Item value="flutter" searchValue="Flutter Dart">
                 Flutter
@@ -287,7 +511,7 @@ export const SearchAndMultiple: Story = {
   play: async ({ canvas, userEvent }) => {
     const button = canvas.getByRole('combobox', { name: '관심 분야' });
     await userEvent.click(button);
-    const search = canvas.getByRole('combobox', { name: '옵션 검색' });
+    const search = canvas.getByRole('combobox', { name: '검색' });
     await expect(search).toHaveFocus();
     await userEvent.type(search, 'dart');
     await userEvent.keyboard('{Enter}');
@@ -306,7 +530,7 @@ export const SearchAndMultiple: Story = {
   },
 };
 
-export const Clearable: Story = {
+export const LetTheUserClearTheChoice: Story = {
   args: {
     defaultValue: 'cherry',
     children: [
@@ -327,52 +551,15 @@ export const Clearable: Story = {
     },
   },
   play: async ({ canvas, canvasElement, userEvent, args }) => {
-    await userEvent.click(canvas.getByRole('button', { name: '선택 지우기' }));
+    await userEvent.click(canvas.getByRole('button', { name: '지우기' }));
     await expect(args.onValueChange).toHaveBeenLastCalledWith(null);
     await expect(trigger(canvasElement)).toHaveFocus();
     await expect(trigger(canvasElement)).toHaveTextContent('과일 선택');
-    await expect(canvas.queryByRole('button', { name: '선택 지우기' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: '지우기' })).toBeNull();
   },
 };
 
-const countries = Array.from({ length: 40 }, (_, index) => `도시 ${index + 1}`);
-
-export const LongList: Story = {
-  args: {
-    defaultValue: '도시 32',
-    children: countries.map((city) => (
-      <Select.Item key={city} value={city}>
-        {city}
-      </Select.Item>
-    )),
-  },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '열면 선택한 옵션이 목록 가운데로 스크롤됩니다. 이후 키보드 이동은 필요한 만큼만 스크롤하고, 문서는 스크롤하지 않습니다. 아래 공간이 모자라면 위로 뒤집혀 열리고, 화면 안에서 높이가 줄어듭니다.',
-      },
-    },
-  },
-  play: async ({ canvasElement, canvas, userEvent }) => {
-    await userEvent.click(trigger(canvasElement));
-    const option = canvas.getByRole('option', { name: '도시 32' });
-    const popup = option.closest<HTMLElement>('[data-field-popup]')!;
-    await waitFor(() => {
-      const box = popup.getBoundingClientRect(),
-        rect = option.getBoundingClientRect();
-      expect(rect.top).toBeGreaterThanOrEqual(box.top);
-      expect(rect.bottom).toBeLessThanOrEqual(box.bottom);
-    });
-    await expect(option).toHaveAttribute('data-highlighted');
-    await userEvent.keyboard('{PageDown}');
-    await expect(canvas.getByRole('option', { name: '도시 40' })).toHaveAttribute(
-      'data-highlighted',
-    );
-  },
-};
-
-export const NativeForm: Story = {
+export const SubmitWithANativeForm: Story = {
   render: function Render() {
     const [submitted, setSubmitted] = useState<string | null>(null);
 
@@ -385,9 +572,9 @@ export const NativeForm: Story = {
           setSubmitted(JSON.stringify({ fruit: data.get('fruit'), tags: data.getAll('tags') }));
         }}
       >
-        <Field className="w-full">
+        <Field>
           <Field.Label>과일</Field.Label>
-          <Select name="fruit" required>
+          <Select name="fruit" placeholder="과일 선택" required>
             {fruits.map(([value, label]) => (
               <Select.Item key={value} value={value}>
                 {label}
@@ -395,7 +582,7 @@ export const NativeForm: Story = {
             ))}
           </Select>
         </Field>
-        <Field className="w-full">
+        <Field>
           <Field.Label>태그</Field.Label>
           <Select name="tags" selectionMode="multiple" defaultValue={['apple']}>
             {fruits.map(([value, label]) => (
@@ -438,12 +625,12 @@ export const NativeForm: Story = {
       '{"fruit":"banana","tags":["apple"]}',
     );
     await userEvent.click(canvas.getByRole('button', { name: '초기화' }));
-    await waitFor(() => expect(fruit).toHaveTextContent('선택하세요'));
+    await waitFor(() => expect(fruit).toHaveTextContent('과일 선택'));
     await expect(form.checkValidity()).toBe(false);
   },
 };
 
-export const ReactHookForm: Story = {
+export const ValidateWithReactHookForm: Story = {
   render: function Render() {
     const methods = useForm<{ fruit: string | null }>({ defaultValues: { fruit: null } });
     const [result, setResult] = useState('');
@@ -455,22 +642,23 @@ export const ReactHookForm: Story = {
           noValidate
           onSubmit={methods.handleSubmit((data) => setResult(`저장: ${data.fruit}`))}
         >
-          <FormField
-            name="fruit"
-            controlMode="value"
-            registerOptions={{ required: '과일을 고르세요.' }}
-            className="w-full"
-          >
-            <FormField.Label>과일</FormField.Label>
-            <Select>
-              {fruits.map(([value, label]) => (
-                <Select.Item key={value} value={value}>
-                  {label}
-                </Select.Item>
-              ))}
-            </Select>
-            <FormField.Error />
-          </FormField>
+          <div className="w-full">
+            <FormField
+              name="fruit"
+              controlMode="value"
+              registerOptions={{ required: '과일을 고르세요.' }}
+            >
+              <FormField.Label>과일</FormField.Label>
+              <Select>
+                {fruits.map(([value, label]) => (
+                  <Select.Item key={value} value={value}>
+                    {label}
+                  </Select.Item>
+                ))}
+              </Select>
+              <FormField.Error />
+            </FormField>
+          </div>
           <Button type="submit">저장</Button>
           <output aria-label="저장 결과">{result}</output>
         </form>
@@ -497,7 +685,7 @@ export const ReactHookForm: Story = {
   },
 };
 
-export const ControlledOpen: Story = {
+export const OpenFromOutside: Story = {
   render: function Render() {
     const [open, setOpen] = useState(false);
 
@@ -531,7 +719,6 @@ export const ControlledOpen: Story = {
     await userEvent.click(canvas.getByRole('button', { name: '바깥에서 열기' }));
     await waitFor(() => expect(canvas.getByRole('listbox')).toBeVisible());
     await expect(canvas.getByLabelText('열림 상태')).toHaveTextContent('열림');
-    canvas.getByRole('combobox', { name: '과일' }).focus();
     await userEvent.keyboard('{Escape}');
     await expect(canvas.getByLabelText('열림 상태')).toHaveTextContent('닫힘');
   },
@@ -539,11 +726,12 @@ export const ControlledOpen: Story = {
 
 const statuses = [
   ['todo', '할 일', cn('bg-(--ids-color-text-neutral)')],
-  ['doing', '진행 중', cn('bg-info')],
-  ['done', '완료', cn('bg-success')],
+  ['doing', '진행 중', cn('bg-info-solid')],
+  ['done', '완료', cn('bg-success-solid')],
 ] as const;
 
-export const CustomItems: Story = {
+export const DrawCustomOptions: Story = {
+  tags: ['custom-design'],
   args: {
     defaultValue: 'doing',
     children: statuses.map(([value, label, dot]) => (
@@ -565,7 +753,7 @@ export const CustomItems: Story = {
     docs: {
       description: {
         story:
-          'Item 의 className 과 children 은 { selected, highlighted, disabled } 상태를 받는 함수도 됩니다. ItemIndicator 를 직접 두면 기본 체크 대신 그것을 그립니다. label 은 트리거에 보일 글자입니다.',
+          'IDS 위에 새로 그린 디자인입니다(`custom-design`). Item 의 className 과 children 은 { selected, highlighted, disabled } 상태를 받는 함수도 됩니다. ItemIndicator 를 직접 두면 기본 체크 대신 그것을 그립니다. label 은 트리거에 보일 글자입니다.',
       },
     },
   },
@@ -578,11 +766,10 @@ export const CustomItems: Story = {
   },
 };
 
-export const Drawer: Story = {
+export const KeepAPopoverOnPhones: Story = {
   args: {
-    mobileVariant: 'drawer',
     children: (
-      <>
+      <Select.Content narrow="popover">
         <Select.Item value="apple">사과</Select.Item>
         <Select.Item value="banana" disabled>
           바나나
@@ -590,15 +777,102 @@ export const Drawer: Story = {
         <Select.Item value="cherry">체리</Select.Item>
         <Select.Item value="grape">포도</Select.Item>
         <Select.Item value="mango">망고</Select.Item>
-      </>
+      </Select.Content>
     ),
   },
   parameters: {
     docs: {
       description: {
         story:
-          '640px 보다 좁은 화면에서 mobileVariant="drawer" 는 모달 하단 시트로 엽니다. 배경이 어두워지고 클릭을 받지 않으며, 포커스는 시트 안에 머물고, 페이지 스크롤이 잠깁니다. 넓은 화면에서는 팝오버와 같습니다.',
+          'Select 는 640px 보다 좁은 화면에서 모달 하단 시트로 엽니다. 짧은 목록을 트리거 옆에 그대로 두려면 옵션을 모두 Select.Content 안에 두고 narrow="popover" 를 줍니다. 넓은 화면에서는 둘 다 팝오버입니다.',
       },
     },
+  },
+};
+
+export const Keyboard: Story = {
+  tags: ['verification'],
+  args: {
+    children: (
+      <Select.Content narrow="popover">
+        <Select.Item value="apple">사과</Select.Item>
+        <Select.Item value="banana" disabled>
+          바나나
+        </Select.Item>
+        <Select.Item value="cherry">체리</Select.Item>
+        <Select.Item value="grape">포도</Select.Item>
+        <Select.Item value="mango">망고</Select.Item>
+      </Select.Content>
+    ),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '팝오버(narrow="popover")에서는 포커스가 트리거에 남고 aria-activedescendant 가 옵션을 가리킵니다. ↑↓ Home End PageUp PageDown 으로 움직이고, 글자를 치면 그 글자로 시작하는 옵션으로 갑니다. 같은 글자를 반복하면 그 글자의 옵션을 차례로 돕니다. 비활성 옵션은 건너뜁니다.',
+      },
+    },
+  },
+  play: async ({ canvasElement, canvas, userEvent, args }) => {
+    const button = trigger(canvasElement);
+    button.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await waitFor(() => expect(canvas.getByRole('listbox')).toBeVisible());
+    await expect(button).toHaveFocus();
+    const active = () => document.getElementById(button.getAttribute('aria-activedescendant')!);
+    await expect(active()).toHaveTextContent('사과');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(active()).toHaveTextContent('체리');
+    await userEvent.keyboard('{End}');
+    await expect(active()).toHaveTextContent('망고');
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(active()).toHaveTextContent('포도');
+    await userEvent.keyboard('{Home}');
+    await expect(active()).toHaveTextContent('사과');
+    await userEvent.keyboard('망');
+    await expect(active()).toHaveTextContent('망고');
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onValueChange).toHaveBeenLastCalledWith('mango');
+    await expect(canvas.queryByRole('listbox')).toBeNull();
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveTextContent('망고');
+  },
+};
+
+const countries = Array.from({ length: 40 }, (_, index) => `도시 ${index + 1}`);
+
+export const LongList: Story = {
+  tags: ['verification'],
+  args: {
+    defaultValue: '도시 32',
+    children: countries.map((city) => (
+      <Select.Item key={city} value={city}>
+        {city}
+      </Select.Item>
+    )),
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '열면 선택한 옵션이 목록 가운데로 스크롤됩니다. 이후 키보드 이동은 필요한 만큼만 스크롤하고, 문서는 스크롤하지 않습니다. 아래 공간이 모자라면 위로 뒤집혀 열리고, 화면 안에서 높이가 줄어듭니다.',
+      },
+    },
+  },
+  play: async ({ canvasElement, canvas, userEvent }) => {
+    await userEvent.click(trigger(canvasElement));
+    const option = canvas.getByRole('option', { name: '도시 32' });
+    const popup = option.closest<HTMLElement>('[data-field-popup]')!;
+    await waitFor(() => {
+      const box = popup.getBoundingClientRect(),
+        rect = option.getBoundingClientRect();
+      expect(rect.top).toBeGreaterThanOrEqual(box.top);
+      expect(rect.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+    await expect(option).toHaveAttribute('data-highlighted');
+    await userEvent.keyboard('{PageDown}');
+    await expect(canvas.getByRole('option', { name: '도시 40' })).toHaveAttribute(
+      'data-highlighted',
+    );
   },
 };

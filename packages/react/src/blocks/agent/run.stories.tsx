@@ -13,8 +13,8 @@ import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { Accordion } from '../../components/data/accordion';
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { Table } from '../../components/data/table';
@@ -92,7 +92,9 @@ export const PC: Story = {
             </Breadcrumb.Item>
           </Breadcrumb>
           <Spacer />
-          <Badge content="실행 중" variant="soft" colorScheme="info" />
+          <Chip variant="soft" colorScheme="info">
+            실행 중
+          </Chip>
           <Button variant="outline" size="tiny" onClick={() => toast('실행을 멈췄어요')}>
             <StopIcon />
             멈추기
@@ -132,7 +134,9 @@ export const PC: Story = {
                   <Accordion.Item value="course-search">
                     <Accordion.Trigger>
                       학사 시스템에서 2학기 개설 과목을 찾았어요{' '}
-                      <Badge content="38과목" variant="soft" colorScheme="success" />
+                      <Chip variant="soft" colorScheme="success">
+                        38과목
+                      </Chip>
                     </Accordion.Trigger>
                     <Accordion.Content>
                       <Table aria-label="학사 시스템 찾기에 넘긴 값" size="tiny">
@@ -195,10 +199,8 @@ export const PC: Story = {
                   </Alert>
                 )}
               </li>
-              <li>
-                <Marker pending className="px-2">
-                  시간표 3안을 만드는 중이에요 · 2:05
-                </Marker>
+              <li className="px-2">
+                <Marker aria-busy>시간표 3안을 만드는 중이에요 · 2:05</Marker>
               </li>
             </ol>
 
@@ -235,16 +237,18 @@ export const PC: Story = {
                   </Table.Body>
                 </Table>
               </Card.Content>
-              <Card.Footer className="border-t">
-                <Item variant="outline" size="tiny" className="w-auto">
-                  <Item.Media variant="soft">
-                    <DocumentTextIcon />
-                  </Item.Media>
-                  <Item.Content>
-                    <Item.Title>시간표_1안.pdf</Item.Title>
-                    <Item.Description>12학점 · 화요일 오전 비움</Item.Description>
-                  </Item.Content>
-                </Item>
+              <Card.Footer>
+                <div>
+                  <Item variant="outline" size="tiny">
+                    <Item.Media variant="soft">
+                      <DocumentTextIcon />
+                    </Item.Media>
+                    <Item.Content>
+                      <Item.Title>시간표_1안.pdf</Item.Title>
+                      <Item.Description>12학점 · 화요일 오전 비움</Item.Description>
+                    </Item.Content>
+                  </Item>
+                </div>
               </Card.Footer>
             </Card>
 
@@ -329,11 +333,9 @@ export const PC: Story = {
                       <Item.Title>{tool.name}</Item.Title>
                     </Item.Content>
                     <Item.Actions>
-                      <Badge
-                        content={tool.approval ? '물어보고 써요' : '바로 써요'}
-                        variant="soft"
-                        colorScheme={tool.approval ? 'warning' : 'neutral'}
-                      />
+                      <Chip variant="soft" colorScheme={tool.approval ? 'warning' : 'neutral'}>
+                        {tool.approval ? '물어보고 써요' : '바로 써요'}
+                      </Chip>
                     </Item.Actions>
                   </Item>
                 ))}

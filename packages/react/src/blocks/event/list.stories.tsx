@@ -4,9 +4,9 @@ import { ChevronLeftIcon, ChevronRightIcon } from '@heroicons/react/24/outline';
 
 import { IconButton } from '../../components/action/icon-button';
 import { Toggle } from '../../components/action/toggle';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Empty } from '../../components/data/empty';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
@@ -115,7 +115,7 @@ export const PC: Story = {
           <IconButton variant="outline" aria-label="11월" icon={<ChevronRightIcon />} />
         </div>
 
-        <div role="group" aria-label="분류" className="flex flex-wrap gap-2">
+        <ChipGroup aria-label="분류">
           <Chip selected={kind === null} onSelectedChange={() => setKind(null)}>
             전체
           </Chip>
@@ -124,7 +124,7 @@ export const PC: Story = {
               {KIND_LABEL[value]}
             </Chip>
           ))}
-        </div>
+        </ChipGroup>
 
         {shown.length === 0 ? (
           <Empty>
@@ -141,7 +141,7 @@ export const PC: Story = {
                   <Item.Content>
                     <Item.Title>
                       {event.title}
-                      {event.full && <Badge content="마감" variant="soft" />}
+                      {event.full && <Chip variant="soft">마감</Chip>}
                     </Item.Title>
                     <Item.Description>
                       10월 {event.day}일 ({event.weekday}) {event.time} · {event.place}

@@ -1,4 +1,4 @@
-import { sliderSurface } from '../../../internal/surfaces/slider-surface';
+import { sliderSurface } from '../../../internal/surfaces/lib/slider-surface';
 import { tv } from '../../../utils';
 
 import type { SliderOrientation } from '.';
@@ -10,22 +10,22 @@ export const sliderStyle = tv({
       'group/slider relative grid select-none outline-none',
       'data-disabled:cursor-not-allowed data-disabled:opacity-50',
     ],
-    track: [sliderSurface.edge, 'relative rounded-full bg-neutral-subtle'],
+    track: [sliderSurface.edge, 'relative rounded-full bg-neutral-soft'],
     range: [
       sliderSurface.edge,
-      'absolute rounded-full bg-primary group-data-invalid/slider:bg-danger',
+      'absolute rounded-full bg-primary-solid group-data-invalid/slider:bg-danger-solid',
     ],
     thumb: [
       sliderSurface.thumb,
       'group/thumb absolute block size-(--slider-thumb)',
-      'bg-primary group-data-invalid/slider:bg-danger',
+      'bg-primary-solid group-data-invalid/slider:bg-danger-solid',
       'transition-shadow duration-(--ids-motion-fast) motion-reduce:transition-none focus-ring',
     ],
     valueLabel: [
       'pointer-events-none absolute rounded-indicator px-1.5 py-0.5 whitespace-nowrap',
-      'bg-neutral-bold text-caption-c1-medium text-on-neutral-bold tabular-nums',
+      'bg-neutral-solid text-caption-c1-medium text-on-neutral-solid tabular-nums',
       'opacity-0 transition-opacity duration-(--ids-motion-fast) motion-reduce:transition-none',
-      'group-focus-visible/thumb:opacity-100 group-data-dragging/thumb:opacity-100 data-visible:opacity-100',
+      'group-focus-visible/thumb:opacity-100 group-data-dragging/thumb:opacity-100',
     ],
     marks: 'relative text-caption-c2-regular text-neutral',
     mark: 'absolute flex items-center gap-1 whitespace-nowrap',

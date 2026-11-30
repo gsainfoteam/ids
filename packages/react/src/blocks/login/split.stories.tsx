@@ -4,8 +4,8 @@ import { AcademicCapIcon, CubeTransparentIcon, MegaphoneIcon } from '@heroicons/
 
 import { Button } from '../../components/action/button';
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Item } from '../../components/data/item';
 import { Progress } from '../../components/feedback/progress';
 import { Spinner } from '../../components/feedback/spinner';
@@ -47,8 +47,8 @@ export const PC: Story = {
     return (
       <main className="grid min-h-dvh break-keep lg:grid-cols-2">
         <div className="flex flex-col gap-10 p-6 md:p-10">
-          <div className="text-subtitle-s2-semibold flex items-center gap-2">
-            <Avatar name="인포팀" shape="square" size="tiny" aria-hidden>
+          <div className="text-body-b2-semibold flex items-center gap-2">
+            <Avatar name="인포팀" size="tiny" aria-hidden>
               <Avatar.Fallback>
                 <CubeTransparentIcon />
               </Avatar.Fallback>
@@ -78,7 +78,7 @@ export const PC: Story = {
                   <Field.Label>비밀번호</Field.Label>
                   <PasswordField name="password" autoComplete="current-password" required />
                 </Field>
-                <Button type="submit" disabled={signingIn} className="w-full">
+                <Button type="submit" disabled={signingIn}>
                   {signingIn && <Spinner />}
                   {signingIn ? '로그인하는 중' : '로그인'}
                 </Button>
@@ -86,7 +86,7 @@ export const PC: Story = {
 
               <Divider>또는</Divider>
 
-              <Button variant="outline" className="w-full">
+              <Button variant="outline">
                 <AcademicCapIcon />
                 GIST 계정으로 계속하기
               </Button>
@@ -100,15 +100,17 @@ export const PC: Story = {
         </div>
 
         <div aria-hidden className="hidden p-3 lg:flex">
-          <Card variant="soft" className="flex-1 justify-center">
-            <div className="mx-auto flex w-full max-w-sm flex-col gap-10">
+          <Card variant="soft">
+            <div className="m-auto flex w-full max-w-sm flex-col gap-10">
               <div className="flex flex-col gap-3">
                 <Card>
                   <Card.Header>
                     <Card.Description>다음 셔틀 · 학생회관</Card.Description>
                     <Card.Title>8분 뒤 광주송정역행</Card.Title>
                     <Card.Action>
-                      <Badge content="12:20" variant="soft" colorScheme="primary" />
+                      <Chip variant="soft" colorScheme="primary">
+                        12:20
+                      </Chip>
                     </Card.Action>
                   </Card.Header>
                   <Card.Content>
@@ -126,7 +128,9 @@ export const PC: Story = {
                       <Item.Description>총학생회 · 오늘 18:00까지</Item.Description>
                     </Item.Content>
                     <Item.Actions>
-                      <Badge content="새 글" variant="soft" colorScheme="danger" />
+                      <Chip variant="soft" colorScheme="danger">
+                        새 글
+                      </Chip>
                     </Item.Actions>
                   </Item>
                 </Card>

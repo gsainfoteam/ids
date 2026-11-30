@@ -5,7 +5,7 @@ import { createContext, use, type ComponentProps, type CSSProperties, type React
 import { switchStyle } from './style';
 import { invariant } from '../../../utils';
 import { Slot } from '../../utility/slot';
-import { useCheckbox } from '../checkbox/use-checkbox';
+import { useInternalCheckbox } from '../checkbox/hooks/use-checkbox';
 import { useFieldSize } from '../field/context';
 
 import type { Switch } from '.';
@@ -34,7 +34,6 @@ export type SwitchProps = NativeInputProps & {
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
-  invalid?: boolean;
   size?: IdsSize;
   className?: StateProp<string | undefined>;
   style?: StateProp<CSSProperties | undefined>;
@@ -56,7 +55,6 @@ export function SwitchRoot({
   checked: checkedProp,
   defaultChecked,
   onCheckedChange,
-  invalid,
   size,
   className,
   style,
@@ -81,7 +79,7 @@ export function SwitchRoot({
     'Switch takes either `checked` or `defaultChecked`, not both.',
   );
   const resolvedSize = useFieldSize(size) ?? 'standard';
-  const { checked, interaction, inputRef, handlers } = useCheckbox({
+  const { checked, interaction, inputRef, handlers } = useInternalCheckbox({
     checked: checkedProp,
     defaultChecked,
     onCheckedChange,
@@ -101,7 +99,7 @@ export function SwitchRoot({
     onPointerCancel,
   });
 
-  const ariaInvalid = inputProps['aria-invalid'] ?? invalid;
+  const ariaInvalid = inputProps['aria-invalid'];
   const state: SwitchState = {
     checked: checked === true,
     disabled: Boolean(inputProps.disabled),

@@ -85,9 +85,9 @@ class Card extends StatelessWidget {
     final pad = ids.dimension(_paddings[size]!);
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final base = switch (variant) {
-      CardVariant.outline => ids.componentColors.bgPanel,
-      CardVariant.soft => colors.bgNeutralSubtle,
-      CardVariant.ghost => colors.bgNeutralSubtlest.withValues(alpha: 0),
+      CardVariant.outline => colors.bgSurface,
+      CardVariant.soft => colors.bgBlock,
+      CardVariant.ghost => colors.bgBase.withValues(alpha: 0),
     };
     ShapeBorder outline(BorderSide side) =>
         ids.shape(radius: ids.radius.container, side: side);
@@ -99,7 +99,7 @@ class Card extends StatelessWidget {
         color: SurfaceLayer.over(base, colors, state),
         shape: outline(FocusRing.around(colors, state)),
         shadows: variant == CardVariant.outline
-            ? ids.componentShadows.shadowPanel
+            ? ids.componentShadows.shadowSurface
             : const [],
       ),
       foregroundDecoration: variant == CardVariant.outline
@@ -108,7 +108,10 @@ class Card extends StatelessWidget {
             )
           : null,
       child: DefaultTextStyle.merge(
-        style: ids.textStyle(_textStyles[size]!, color: colors.textNeutralBold),
+        style: ids.textStyle(
+          _textStyles[size]!,
+          color: colors.textNeutralStrong,
+        ),
         child: _CardBody(
           gap: pad,
           growing: {
@@ -185,7 +188,7 @@ class CardTitle extends StatelessWidget {
   final Widget child;
 
   static const _styles = {
-    IdsSize.standard: IdsTypography.subtitleS2Semibold,
+    IdsSize.standard: IdsTypography.bodyB2Semibold,
     IdsSize.tiny: IdsTypography.bodyB3Semibold,
   };
 
@@ -198,7 +201,7 @@ class CardTitle extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: ids.textStyle(
           _styles[_CardScope.sizeOf(context, 'CardTitle')]!,
-          color: ids.colors.textNeutralBold,
+          color: ids.colors.textNeutralStrong,
         ),
         child: child,
       ),

@@ -2,25 +2,32 @@
 
 import { CalendarDaysIcon } from '@heroicons/react/24/outline';
 
-import { describeDates, isEmptyDates, sameDates, serializeDates } from './date-value';
-import { dateInputHint, parseDateText } from './parse';
+import { DateFieldContext } from './context';
+import { describeDates, isEmptyDates, sameDates, serializeDates } from './lib/date-value';
+import { dateInputHint, parseDateText } from './lib/parse';
+import { DateFieldCalendar, type DateFieldCalendarProps } from './parts/calendar';
 import { resolveLocale } from '../../../internal/date-locale';
-import { TemporalField, type TemporalFieldProps } from '../../../internal/temporal-field';
+import {
+  pickerPart,
+  TemporalField,
+  type TemporalFieldProps,
+} from '../../../internal/temporal-field';
 import {
   dateOptions,
   formatter,
   type TemporalFormat,
-} from '../../../internal/temporal-field/format';
-import { useProviderLocale, useTranslate } from '../../../internal/translate';
-import { Calendar, CalendarPickContext, type CalendarOptions } from '../../data/calendar';
+} from '../../../internal/temporal-field/lib/format';
+import { useInternalProviderLocale, useInternalTranslate } from '../../../internal/translate';
 import {
   emptyValue,
   isBlocked,
+  validateDate,
   validateValue,
   type CalendarValue,
+  type DateLimits,
   type DateSelection,
-} from '../../data/calendar/date';
-import { toUtcDate } from '../../data/calendar/day-picker-bridge';
+} from '../../data/calendar/lib/date';
+import { toUtcDate } from '../../data/calendar/lib/day-picker-bridge';
 import { useFieldSize } from '../field/context';
 
 import type { CalendarDate } from '@internationalized/date';
@@ -35,14 +42,16 @@ export type DateFieldProps = Omit<
   TemporalFieldProps<CalendarValue>,
   'value' | 'defaultValue' | 'onValueChange' | 'disabled'
 > &
-  Omit<CalendarOptions, 'autoFocus' | 'size' | 'readOnly' | 'dir'> &
+  DateLimits &
   DateSelection & {
     format?: DateFieldFormat;
   };
 
+const PICKER_PARTS = new Set<unknown>([DateFieldCalendar]);
+
 export function DateFieldRoot(props: DateFieldProps) {
-  const t = useTranslate();
-  const providerLocale = useProviderLocale();
+  const t = useInternalTranslate();
+  const providerLocale = useInternalProviderLocale();
 
   const {
     selectionMode = 'single',
@@ -53,98 +62,58 @@ export function DateFieldRoot(props: DateFieldProps) {
     min,
     max,
     disabled,
-    monthsToShow = 1,
-    locale,
-    weekStartsOn,
-    captionLayout,
-    month,
-    defaultMonth,
-    onMonthChange,
-    today,
-    showOutsideDays,
-    fixedWeeks,
-    showWeekNumber,
-    numerals,
-    modifiers,
-    modifiersClassNames,
-    renderDay,
-    footer,
     ...rest
   } = props;
 
   const empty = emptyValue(selectionMode);
   if (value !== undefined) validateValue(value, selectionMode);
   if (defaultValue !== undefined) validateValue(defaultValue, selectionMode);
+  [min, max].forEach((limit) => validateDate(limit, 'DateField'));
 
-  const dateLocale = resolveLocale(locale ?? providerLocale);
+  const dateLocale = resolveLocale(providerLocale);
   const formatDate = formatter(format, dateLocale, {
     defaults: dateOptions,
     toDate: toUtcDate,
     timeZone: 'UTC',
   });
   const cell = (useFieldSize(rest.size) ?? 'standard') === 'tiny' ? 32 : 36;
-  const shown = Math.min(monthsToShow, MONTHS_SIDE_BY_SIDE);
-  const range = selectionMode === 'range';
+  const calendar = pickerPart<DateFieldCalendarProps>(rest.children, DateFieldCalendar);
+  const shown = Math.min(calendar?.props.monthsToShow ?? 1, MONTHS_SIDE_BY_SIDE);
   return (
-    <TemporalField<CalendarValue>
-      {...rest}
-      value={value}
-      defaultValue={defaultValue ?? empty}
-      onValueChange={onValueChange as ((value: CalendarValue) => void) | undefined}
-      disabled={disabled === true}
-      config={{
-        kind: 'date',
-        empty,
-        isEmpty: isEmptyDates,
-        isSame: sameDates,
-        display: (next) => describeDates(next, selectionMode, formatDate),
-        serialize: (next) => serializeDates(next, selectionMode),
-        messages: {
-          placeholder: t(range ? 'dateField.rangePlaceholder' : 'dateField.placeholder'),
-          title: t(range ? 'dateField.rangeTitle' : 'dateField.title'),
-          clear: t('dateField.clear'),
-          close: t('dateField.close'),
-          open: t('dateField.open'),
-        },
-        icon: CalendarDaysIcon,
-        preferredWidth: cell * 7 * shown + MONTH_GAP * (shown - 1) + POPUP_PADDING_AND_BORDER,
-        initialFocusSelector: '[data-calendar-day][tabindex="0"]',
-        parse:
-          selectionMode === 'single'
-            ? (text) => {
-                const date = parseDateText(text, dateLocale);
-                return date && !isBlocked(date, { min, max, disabled }) ? date : undefined;
-              }
-            : undefined,
-        inputHint: dateInputHint(dateLocale),
-        picker: ({ value: current, change, close, size }) => (
-          <CalendarPickContext value={selectionMode === 'single' ? () => close(true) : null}>
-            <Calendar
-              {...({ selectionMode, value: current, onValueChange: change } as Calendar.Props)}
-              min={min}
-              max={max}
-              disabled={disabled === true ? undefined : disabled}
-              monthsToShow={monthsToShow}
-              locale={dateLocale}
-              weekStartsOn={weekStartsOn}
-              captionLayout={captionLayout}
-              month={month}
-              defaultMonth={defaultMonth}
-              onMonthChange={onMonthChange}
-              today={today}
-              showOutsideDays={showOutsideDays}
-              fixedWeeks={fixedWeeks}
-              showWeekNumber={showWeekNumber}
-              numerals={numerals}
-              modifiers={modifiers}
-              modifiersClassNames={modifiersClassNames}
-              renderDay={renderDay}
-              footer={footer}
-              size={size}
-            />
-          </CalendarPickContext>
-        ),
-      }}
-    />
+    <DateFieldContext value={{ selectionMode, min, max, disabled }}>
+      <TemporalField<CalendarValue>
+        {...rest}
+        value={value}
+        defaultValue={defaultValue ?? empty}
+        onValueChange={onValueChange as ((value: CalendarValue) => void) | undefined}
+        disabled={disabled === true}
+        config={{
+          kind: 'date',
+          empty,
+          isEmpty: isEmptyDates,
+          isSame: sameDates,
+          display: (next) => describeDates(next, selectionMode, formatDate),
+          serialize: (next) => serializeDates(next, selectionMode),
+          messages: {
+            clear: t('common.clear'),
+            close: t('common.close'),
+            open: t('dateField.open'),
+          },
+          icon: CalendarDaysIcon,
+          preferredWidth: cell * 7 * shown + MONTH_GAP * (shown - 1) + POPUP_PADDING_AND_BORDER,
+          initialFocusSelector: '[data-calendar-day][tabindex="0"]',
+          parse:
+            selectionMode === 'single'
+              ? (text) => {
+                  const date = parseDateText(text, dateLocale);
+                  return date && !isBlocked(date, { min, max, disabled }) ? date : undefined;
+                }
+              : undefined,
+          inputHint: dateInputHint(dateLocale),
+          pickerParts: PICKER_PARTS,
+          picker: () => calendar ?? <DateFieldCalendar />,
+        }}
+      />
+    </DateFieldContext>
   );
 }

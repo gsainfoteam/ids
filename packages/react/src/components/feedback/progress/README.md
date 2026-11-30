@@ -1,6 +1,6 @@
 # Progress
 
-진행률을 아는 작업의 진행 상태를 막대나 원으로 보여 줍니다. 진행률을 모르는 짧은 대기는 `Spinner` 를 씁니다.
+진행률을 아는 작업의 진행 상태를 막대로 보여 줍니다. 원으로 그리려면 `CircularProgress` 를, 진행률을 모르는 짧은 대기는 `Spinner` 를 씁니다.
 
 - **이름과 값이 자동으로 연결됩니다.** `Progress.Label` 이 progressbar의 이름이 되고, `aria-valuenow` / `aria-valuemax` / `aria-valuetext` 가 붙습니다.
 - **화면과 스크린 리더가 같은 말을 합니다.** `getValueLabel` 로 만든 문장이 `aria-valuetext` 와 `Progress.Value` 의 기본 내용에 함께 쓰입니다.
@@ -24,10 +24,10 @@ import { Progress } from '@gsainfoteam/ids-react';
 <Progress value={65} />                       // 0~100
 <Progress value={uploaded} max={total} />     // max 기본 100
 <Progress />                                  // value가 없으면 진행률 없이 움직인다
-<Progress value={40} indeterminate />         // value가 있어도 진행률 없이
+<Progress value={null} />                     // null 도 진행률 없이. 알 수 없게 된 진행을 이렇게 넘긴다
 ```
 
-- 값이 `max` 에 닿으면 `data-complete` 가 붙습니다. 색은 저절로 바뀌지 않으니 `colorScheme` 을 직접 넘깁니다.
+- 값이 `max` 에 닿으면 `complete` 상태가 됩니다. 색은 저절로 바뀌지 않으니 `colorScheme` 을 직접 넘깁니다.
 - `max` 가 0 이하이거나 값이 숫자가 아니면 진행률 없이 그립니다.
 
 ## 값 문장
@@ -57,6 +57,13 @@ import { Progress } from '@gsainfoteam/ids-react';
   <Progress.Value />                            {/* Track 뒤: 막대 아래 */}
 </Progress>
 
+```
+
+- Track과 Indicator는 생략하면 기본 모양이 들어갑니다. Track이 없으면 다른 자식은 모두 막대 위에 놓입니다.
+- `Progress.Label`, `Progress.Value`, `Progress.Indicator` 는 `asChild` 로 다른 요소를 그릴 수 있습니다.
+- 막대의 두께와 채움 색을 바꾸는 것은 IDS 밖의 새 디자인입니다. 그때만 Track 과 Indicator 에 `className` 을 줍니다.
+
+```tsx custom-design
 <Progress value={72} aria-label="진행률">
   <Progress.Track className="h-3">
     <Progress.Indicator className="bg-linear-to-r from-info to-success" />
@@ -64,34 +71,19 @@ import { Progress } from '@gsainfoteam/ids-react';
 </Progress>
 ```
 
-- Track과 Indicator는 생략하면 기본 모양이 들어갑니다. Track이 없으면 다른 자식은 모두 막대 위에 놓입니다.
-- `Progress.Label`, `Progress.Value`, `Progress.Indicator` 는 `asChild` 로 다른 요소를 그릴 수 있습니다.
-
-## 원형
-
-```tsx
-<Progress shape="circular" value={65}>
-  <Progress.Value />                     {/* 가운데 */}
-</Progress>
-
-<Progress shape="circular" value={40}>
-  <ArrowDownTrayIcon />                  {/* 가운데 아이콘 */}
-  <Progress.Label>다운로드 중</Progress.Label>   {/* 원 옆 */}
-</Progress>
-```
-
-- `Progress.Label` 은 원 옆에, 나머지 자식은 원 가운데에 놓입니다.
-- Track과 Indicator를 넘기면 원의 트랙과 호에 `className` 이 적용됩니다.
-- `tiny`(24px)는 가운데에 글자가 들어가기 좁습니다. 아이콘이나 빈 원으로 씁니다.
-
 ## 크기와 색
 
 ```tsx
-<Progress size="tiny" />            // standard(8px 막대, 40px 원) / tiny(4px, 24px)
+<Progress size="tiny" />            // standard(8px 막대) / tiny(4px)
 <Progress colorScheme="success" />  // primary(기본) / neutral / info / success / warning / danger
 ```
 
 ## 상태
+
+앱은 상태를 런타임 값으로 읽습니다. DOM 의 `data-*` 속성은 IDS 내부 스타일용이라 문서에 두지 않고 지키겠다고 약속하지도 않습니다.
+
+- 값은 앱이 넘긴 `value`, `max` 입니다. `size`, `colorScheme` 도 넘긴 값입니다.
+- `Progress.Value` 의 `children` 은 아래 `Progress.State` 를 받는 함수가 될 수 있습니다.
 
 | 상태                             | 뜻                                         |
 | -------------------------------- | ------------------------------------------ |
@@ -99,33 +91,30 @@ import { Progress } from '@gsainfoteam/ids-react';
 | `max`                            | 쓰인 `max`                                 |
 | `percent`                        | 0~100. 진행률이 없으면 `null`              |
 | `valueLabel`                     | 값 문장. `aria-valuetext` 와 같다          |
-| `indeterminate`                  | 진행률 없이 그린다                         |
+| `indeterminate`                  | 진행률 없이 그린다(`value` 가 `null`)      |
 | `complete`                       | 값이 `max` 에 닿았다                       |
-| `shape` / `size` / `colorScheme` | 넘긴 값                                    |
+| `size` / `colorScheme`           | 넘긴 값                                    |
 
-```tsx
+- 새 디자인(`custom-design`)에서만 루트와 파트의 `className` 에 `Progress.State` 를 받는 함수를 줍니다. 루트는 `style` 도 같습니다.
+
+```tsx custom-design
 <Progress value={value} className={(state) => (state.complete ? 'opacity-60' : undefined)} />
 ```
-
-- 루트에 `data-progress`, `data-shape`, `data-size`, `data-indeterminate`, `data-complete` 가 붙습니다.
-- 파트에는 `data-progress-label`, `data-progress-value`, `data-progress-track`, `data-progress-indicator` 가 붙습니다.
 
 ## 속성
 
 | 속성                                         | 기본 / 동작                                                             |
 | -------------------------------------------- | ----------------------------------------------------------------------- |
-| `value`                                      | 진행 값. 없으면 진행률 없이 그린다                                      |
+| `value`                                      | 진행 값. 없거나 `null` 이면 진행률 없이 그린다                          |
 | `max`                                        | `100`                                                                   |
-| `indeterminate`                              | `false`                                                                 |
-| `shape`                                      | `linear`(기본) / `circular`                                             |
 | `size`                                       | `standard`(기본) / `tiny`                                               |
 | `colorScheme`                                | `primary`(기본) / `neutral` / `info` / `success` / `warning` / `danger` |
 | `getValueLabel`                              | `(value, max) => string`. 값 문장                                       |
 | `aria-label` / `aria-labelledby`             | progressbar의 이름. `Progress.Label` 보다 우선                          |
 | `id` / `aria-describedby` / `aria-valuetext` | progressbar로 간다                                                      |
-| `className` / `style`                        | 루트로 간다. 상태를 받는 함수도 된다                                    |
+| `className` / `style`                        | 루트로 간다. 새 디자인에서만 쓴다                                       |
 
 ## 알아둘 것
 
-- 막대형에서 `role="progressbar"` 는 루트가 아니라 트랙에 붙습니다. `id` 와 `aria-*` 도 트랙으로 갑니다.
+- `role="progressbar"` 는 루트가 아니라 트랙에 붙습니다. `id` 와 `aria-*` 도 트랙으로 갑니다.
 - 이름이 없으면(`Progress.Label` 도 `aria-label` 도 없으면) 개발 모드에서 경고가 나옵니다.

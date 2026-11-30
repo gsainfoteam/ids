@@ -5,7 +5,7 @@ import { expect, onTestFinished, test, vi } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { IdsProvider, Image, ImageGroup, overlay } from '../src';
+import { AspectRatio, IdsProvider, Image, ImageGroup, overlay } from '../src';
 import { skipWithoutCdp } from './engines';
 import { testTheme } from './theme';
 
@@ -30,15 +30,13 @@ function Gallery({
   return (
     <IdsProvider theme={testTheme} mode={mode}>
       <div style={{ width: 300 }}>
-        <ImageGroup aria-label="Photos" layout="grid" columns={3} {...props}>
+        <ImageGroup aria-label="Photos" layout="grid" {...props}>
           {PHOTOS.map((photo) => (
-            <Image
-              key={photo.alt}
-              src={photo.src}
-              alt={photo.alt}
-              caption={photo.caption}
-              ratio={1}
-            />
+            <AspectRatio key={photo.alt} ratio={1}>
+              <Image src={photo.src} alt={photo.alt}>
+                <Image.Caption>{photo.caption}</Image.Caption>
+              </Image>
+            </AspectRatio>
           ))}
           {viewer}
         </ImageGroup>
@@ -197,8 +195,8 @@ test('with loop the arrows wrap around, and in a right-to-left page they are mir
 test('previous and next step through the images and turn disabled at the ends', async () => {
   await render(<Gallery />);
   await openAt('First');
-  const previous = page.getByRole('button', { name: '이전 사진' });
-  const next = page.getByRole('button', { name: '다음 사진' });
+  const previous = page.getByRole('button', { name: '이전' });
+  const next = page.getByRole('button', { name: '다음' });
 
   await expect.element(previous).toBeDisabled();
   await userEvent.click(next);
@@ -231,7 +229,7 @@ test('keys and buttons zoom the image, arrows pan it while zoomed, and a new ima
   await userEvent.click(zoomIn);
   await expect.poll(() => scaleOf(currentBox())).toBe(2);
 
-  await userEvent.click(page.getByRole('button', { name: '다음 사진' }));
+  await userEvent.click(page.getByRole('button', { name: '다음' }));
   await expect.poll(counter).toHaveTextContent('3 / 3');
   expect(onZoomChange).toHaveBeenLastCalledWith(1);
   await expect.poll(() => scaleOf(currentBox())).toBe(1);
@@ -252,8 +250,8 @@ test('the default viewer is a caption and one toolbar, with thumbnails left to c
     control.getAttribute('aria-label'),
   );
   expect(names).toEqual([
-    '이전 사진',
-    '다음 사진',
+    '이전',
+    '다음',
     '축소',
     '100%, 화면에 맞추기',
     '확대',
@@ -473,11 +471,40 @@ test('a composed viewer draws only the parts it lists', async () => {
   await expect.element(page.getByRole('button', { name: '확대' })).not.toBeInTheDocument();
 });
 
+test('preview with a src shows that picture in the viewer and downloads it', async () => {
+  await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ width: 200 }}>
+        <Image src={PHOTOS[0]!.src} alt="Lake at dawn" preview={{ src: PHOTOS[1]!.src }} />
+      </div>
+    </IdsProvider>,
+  );
+  await openAt('Lake at dawn');
+
+  await expect
+    .element(page.getByRole('link', { name: '내려받기' }))
+    .toHaveAttribute('href', PHOTOS[1]!.src);
+});
+
+test('defaultZoom is the scale an uncontrolled viewer opens at', async () => {
+  await onADesktop();
+  await render(<Gallery defaultZoom={2} />);
+  await openAt('Second');
+
+  await expect
+    .element(page.getByRole('button', { name: '200%, 화면에 맞추기' }))
+    .toHaveTextContent('200%');
+});
+
 test('one image with preview opens a viewer of that image alone', async () => {
   await render(
     <IdsProvider theme={testTheme}>
       <div style={{ width: 200 }}>
-        <Image src={PHOTOS[0]!.src} alt="Lake at dawn" caption="Only one" preview ratio={1} />
+        <AspectRatio ratio={1}>
+          <Image src={PHOTOS[0]!.src} alt="Lake at dawn" preview>
+            <Image.Caption>Only one</Image.Caption>
+          </Image>
+        </AspectRatio>
       </div>
     </IdsProvider>,
   );
@@ -517,16 +544,31 @@ test('a standalone viewer takes items, and overlay.open opens one and removes it
   await expect.poll(() => document.querySelector('[data-overlay-item]')).toBeNull();
 });
 
-test('an image that cannot load shows a notice in its place', async () => {
+test('an image that cannot load shows an icon named by its alt in its place', async () => {
   await render(
     <IdsProvider theme={testTheme}>
       <Image.Viewer items={[{ src: 'data:image/png;base64,broken', alt: 'Broken' }]} defaultOpen />
     </IdsProvider>,
   );
 
+  await expect.element(page.getByRole('img', { name: 'Broken' })).toBeVisible();
+  expect(document.querySelector('[data-image-viewer-notice]')?.textContent).toBe('');
+  expect(document.querySelector('[data-image-viewer-picture]')).toBeNull();
+});
+
+test('Image.Viewer.Fallback writes the text beside the icon of an image that cannot load', async () => {
+  await render(
+    <IdsProvider theme={testTheme}>
+      <Image.Viewer items={[{ src: 'data:image/png;base64,broken', alt: 'Broken' }]} defaultOpen>
+        <Image.Viewer.Fallback>사진을 불러오지 못했습니다</Image.Viewer.Fallback>
+        <Image.Viewer.Toolbar />
+      </Image.Viewer>
+    </IdsProvider>,
+  );
+
   await expect.element(page.getByText('사진을 불러오지 못했습니다')).toBeVisible();
   await expect.element(page.getByRole('img', { name: 'Broken' })).toBeVisible();
-  expect(document.querySelector('[data-image-viewer-picture]')).toBeNull();
+  await expect.element(page.getByRole('button', { name: '닫기' })).toBeVisible();
 });
 
 test('state passed to a viewer inside a group warns in development, since the group owns it', async () => {

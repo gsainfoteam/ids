@@ -3,6 +3,7 @@ export {
   ThemeContext,
   checkIdsTheme,
   createIdsPalette,
+  createIdsRamp,
   defineIdsTheme,
   useTheme,
 } from './components/utility/ids-provider';
@@ -12,7 +13,10 @@ export type {
   IdsCornerShape,
   IdsNeutral,
   IdsPalette,
-  IdsPaletteStep,
+  IdsRamp,
+  IdsRampStep,
+  IdsScale,
+  IdsScaleStep,
   IdsStatus,
   IdsStatusColors,
   IdsStatusFamily,
@@ -48,11 +52,15 @@ export { IdsError, invariant } from './utils/invariant';
 export { Slot } from './components/utility/slot';
 export { Card } from './components/data/card';
 export { Chip } from './components/data/chip';
+export { ChipGroup } from './components/data/chip-group';
 export { Badge } from './components/data/badge';
 export { Bubble } from './components/data/bubble';
+export { Message } from './components/data/message';
+export { MessageGroup } from './components/data/message-group';
 export { Alert } from './components/feedback/alert';
 export { Dialog } from './components/overlay/dialog';
 export { Drawer } from './components/overlay/drawer';
+export { useDrawer } from './components/overlay/drawer/hooks/use-drawer';
 export { Menu } from './components/overlay/menu';
 export { Popover } from './components/overlay/popover';
 export { Tooltip, TooltipDelayGroup } from './components/overlay/tooltip';
@@ -84,7 +92,7 @@ export { ImageGroup, type ImageGroupLayout } from './components/data/image-group
 export { QRCode } from './components/data/qr-code';
 export { CodeBlock } from './components/data/code-block';
 export { Marquee } from './components/data/marquee';
-export type { MarqueeOrientation, MarqueeSpeed } from './components/data/marquee';
+export type { MarqueeDirection, MarqueeSpeed, MarqueeVariant } from './components/data/marquee';
 export { Table } from './components/data/table';
 export type {
   TableProps,
@@ -93,15 +101,27 @@ export type {
   TableSection,
   TableVariant,
 } from './components/data/table';
-export { DataTable } from './components/data/data-table';
+export { DataTable, useDataTable } from './components/data/data-table';
 export type {
   DataTableProps,
   DataTableColumnDef,
   DataTableColumnMeta,
   DataTableFeatures,
+  DataTableInstance,
+  DataTableVariant,
+  DataTableSortingOptions,
+  DataTableSelectionOptions,
+  DataTablePaginationOptions,
+  DataTableColumnSizingOptions,
+  UseDataTableOptions,
 } from './components/data/data-table';
-export { Carousel } from './components/data/carousel';
-export type { CarouselProps, CarouselState } from './components/data/carousel';
+export { Carousel, useCarousel } from './components/data/carousel';
+export type {
+  CarouselInstance,
+  CarouselOptions,
+  CarouselProps,
+  CarouselState,
+} from './components/data/carousel';
 
 export { Button } from './components/action/button';
 export { IconButton } from './components/action/icon-button';
@@ -113,8 +133,10 @@ export { Checkbox } from './components/form/checkbox';
 export { Switch } from './components/form/switch';
 export { Radio } from './components/form/radio';
 export { RadioGroup } from './components/form/radio-group';
+export { SegmentedControl } from './components/form/segmented-control';
 export { CheckboxGroup } from './components/form/checkbox-group';
-export { Slider } from './components/form/slider';
+export { Slider, useSlider } from './components/form/slider';
+export type { SliderInstance, UseSliderOptions } from './components/form/slider';
 export { TextField } from './components/form/text-field';
 export { NumberField } from './components/form/number-field';
 export type { NumberFieldProps, NumberFieldVariant } from './components/form/number-field';
@@ -123,6 +145,7 @@ export type { TextAreaProps, TextAreaVariant } from './components/form/text-area
 
 export { Spinner } from './components/feedback/spinner';
 export { Progress } from './components/feedback/progress';
+export { CircularProgress } from './components/feedback/circular-progress';
 export { Skeleton } from './components/feedback/skeleton';
 export { Marker } from './components/feedback/marker';
 export { Label } from './components/typography/label';
@@ -138,8 +161,13 @@ export { Spacer } from './components/layout/spacer';
 export { AspectRatio } from './components/layout/aspect-ratio';
 export { ScrollArea } from './components/layout/scroll-area';
 export { MessageScroller } from './components/layout/message-scroller';
-export { Resizable } from './components/layout/resizable';
-export type { ResizableProps } from './components/layout/resizable';
+export { Resizable, useResizable } from './components/layout/resizable';
+export type {
+  ResizableAxisOptions,
+  ResizableInstance,
+  ResizableProps,
+  UseResizableOptions,
+} from './components/layout/resizable';
 export { Splitter } from './components/layout/splitter';
 export type {
   SplitterProps,
@@ -154,18 +182,35 @@ export type {
   TabsProps,
   TabsState,
   TabsRenderProps,
-  TabsAppearance,
+  TabsVariant,
   TabsOrientation,
   TabsActivationMode,
 } from './components/navigation/tabs';
 export { Stepper } from './components/navigation/stepper';
-export type { StepperOrientation, StepperStatus } from './components/navigation/stepper';
-export { Sidebar } from './components/navigation/sidebar';
-export type { SidebarCollapsibleMode, SidebarVariant } from './components/navigation/sidebar';
+export type {
+  StepperItemStatus,
+  StepperOrientation,
+  StepperStatus,
+} from './components/navigation/stepper';
+export { Timeline, type TimelineStatus } from './components/data/timeline';
+export { Sidebar, useSidebar } from './components/navigation/sidebar';
+export type {
+  SidebarCollapse,
+  SidebarCollapsibleMode,
+  SidebarInstance,
+  SidebarOptions,
+  SidebarVariant,
+} from './components/navigation/sidebar';
 
 export type { IdsMode, IdsSize, IdsVariant } from './tokens/types';
 export type { IdsMessageKey, IdsMessageValues } from './internal/messages';
-export type { IdsTranslate } from './internal/translate';
+export { defineIdsLocale } from './internal/locale';
+export type {
+  IdsLocale,
+  IdsMessageArguments,
+  IdsMessages,
+  IdsPartialMessages,
+} from './internal/locale';
 
 export { Field } from './components/form/field';
 export { FieldGroup } from './components/form/field-group';
@@ -183,25 +228,35 @@ export { PasswordField } from './components/form/password-field';
 export type { PasswordFieldProps, PasswordFieldVariant } from './components/form/password-field';
 
 export { OTPField } from './components/form/otp-field';
-export type { OTPFieldProps, OTPFieldVariant, OTPFieldPattern } from './components/form/otp-field';
+export type {
+  OTPFieldProps,
+  OTPFieldVariant,
+  OTPFieldPattern,
+  OTPFieldMask,
+} from './components/form/otp-field';
 
 export { Select } from './components/form/select';
 export type { SelectProps, SelectVariant } from './components/form/select';
 
-export { PromptInput } from './components/form/prompt-input';
+export { PromptInput, usePromptInput } from './components/form/prompt-input';
 
 export { Questionnaire } from './components/form/questionnaire';
 export type {
+  QuestionnaireAdvance,
   QuestionnaireAnswer,
   QuestionnaireAnswers,
-  QuestionnaireAppearance,
+  QuestionnaireVariant,
   QuestionnaireOrientation,
   QuestionnaireProps,
   QuestionnaireSelectionMode,
 } from './components/form/questionnaire';
 export type {
+  PromptInputAttachmentsOptions,
+  PromptInputInstance,
   PromptInputMessage,
+  PromptInputOptions,
   PromptInputProps,
+  PromptInputToolsOptions,
   PromptInputStatus,
   PromptInputVariant,
 } from './components/form/prompt-input';
@@ -219,16 +274,33 @@ export type {
 export { ColorField } from './components/form/color-field';
 export type { ColorFieldProps, ColorFormat } from './components/form/color-field';
 
-export { ChipField } from './components/form/chip-field';
-export type { ChipFieldProps } from './components/form/chip-field';
+export { ChipField, useChipField } from './components/form/chip-field';
+export type {
+  ChipFieldProps,
+  ChipFieldCreateOptions,
+  ChipFieldInstance,
+  UseChipFieldOptions,
+} from './components/form/chip-field';
 
-export { FileField } from './components/form/file-field';
-export type { FileFieldProps, FileFieldRejection } from './components/form/file-field';
+export { FileField, useFileField } from './components/form/file-field';
+export type {
+  FileFieldInstance,
+  FileFieldLimitsOptions,
+  FileFieldOptions,
+  FileFieldProps,
+  FileFieldRejection,
+} from './components/form/file-field';
+export { FileDropzone } from './components/form/file-dropzone';
+export type { FileDropzoneProps } from './components/form/file-dropzone';
 
-export { Calendar } from './components/data/calendar';
+export { Calendar, useCalendar } from './components/data/calendar';
 export type {
   CalendarProps,
-  CalendarOptions,
+  CalendarInstance,
+  CalendarAvailabilityOptions,
+  CalendarDisplayOptions,
+  CalendarMonthOptions,
+  UseCalendarOptions,
   CalendarState,
   CalendarDayState,
   DateMatcher,
@@ -245,6 +317,21 @@ export type {
   TimePrecision,
   HourCycle,
 } from './components/data/time-picker';
+
+export { Scheduler, useScheduler } from './components/data/scheduler';
+export type {
+  SchedulerProps,
+  SchedulerInstance,
+  SchedulerViewsOptions,
+  SchedulerNavigationOptions,
+  SchedulerEditingOptions,
+  UseSchedulerOptions,
+  SchedulerView,
+  SchedulerEventData,
+  SchedulerColorScheme,
+  SchedulerEventChange,
+  SchedulerSlot,
+} from './components/data/scheduler';
 
 export { TimeField } from './components/form/time-field';
 export type { TimeFieldProps } from './components/form/time-field';

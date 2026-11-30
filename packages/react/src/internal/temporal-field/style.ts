@@ -1,11 +1,11 @@
 import { tv } from '../../utils';
-import { fieldAction, fieldSurface, type FieldSurfaceVariant } from '../surfaces/field-surface';
+import { fieldAction, fieldSurface, type FieldSurfaceVariant } from '../surfaces/lib/field-surface';
 
 import type { IdsSize } from '../../tokens/types';
 
 export const temporalFieldStyle = tv({
   slots: {
-    root: ['relative inline-flex w-full min-w-0 items-center', fieldSurface.base],
+    root: ['relative flex w-full min-w-0 items-center', fieldSurface.base],
     trigger: [
       'flex h-full min-w-0 flex-1 cursor-pointer touch-manipulation items-center self-stretch',
       'bg-transparent text-start outline-none disabled:cursor-not-allowed',
@@ -21,7 +21,6 @@ export const temporalFieldStyle = tv({
     content: 'flex justify-center',
     panel: 'flex flex-col gap-4 sm:flex-row',
     panelTime: 'flex min-w-0 flex-col gap-2 sm:w-52',
-    panelHint: 'text-caption-c1-regular text-neutral',
   },
   variants: {
     variant: {

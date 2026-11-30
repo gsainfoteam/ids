@@ -1,15 +1,18 @@
 import {
+  ArrowPathIcon,
   CheckCircleIcon,
+  ClockIcon,
   EllipsisHorizontalIcon,
   ExclamationTriangleIcon,
   PlusIcon,
   QueueListIcon,
+  StopIcon,
 } from '@heroicons/react/24/outline';
 
 import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { Alert } from '../../components/feedback/alert';
@@ -128,7 +131,7 @@ export const PC: Story = {
         <Alert.Description>승인할 때까지 그 작업은 멈춰 있어요.</Alert.Description>
       </Alert>
 
-      <Tabs defaultValue="running" className="flex flex-col gap-6">
+      <Tabs defaultValue="running">
         <Tabs.List aria-label="작업 상태">
           {STATES.map((state) => (
             <Tabs.Trigger key={state.value} value={state.value}>
@@ -145,7 +148,7 @@ export const PC: Story = {
                   <Item key={job.id}>
                     <Item.Media variant="soft">
                       {job.state === 'running' ? (
-                        <Spinner size="tiny" decorative />
+                        <Spinner size="tiny" aria-hidden />
                       ) : job.failed ? (
                         <ExclamationTriangleIcon />
                       ) : job.state === 'done' ? (
@@ -157,7 +160,11 @@ export const PC: Story = {
                     <Item.Content>
                       <Item.Title>
                         {job.title}
-                        {job.failed && <Badge content="멈춤" variant="soft" colorScheme="danger" />}
+                        {job.failed && (
+                          <Chip variant="soft" colorScheme="danger">
+                            멈춤
+                          </Chip>
+                        )}
                       </Item.Title>
                       <Item.Description>
                         {job.agent} · {job.detail}
@@ -186,11 +193,20 @@ export const PC: Story = {
                           />
                         </Menu.Trigger>
                         <Menu.Content>
-                          <Menu.Item>실행 기록 보기</Menu.Item>
+                          <Menu.Item>
+                            <ClockIcon />
+                            실행 기록 보기
+                          </Menu.Item>
                           {job.state === 'done' ? (
-                            <Menu.Item>다시 실행</Menu.Item>
+                            <Menu.Item>
+                              <ArrowPathIcon />
+                              다시 실행
+                            </Menu.Item>
                           ) : (
-                            <Menu.Item>멈추기</Menu.Item>
+                            <Menu.Item>
+                              <StopIcon />
+                              멈추기
+                            </Menu.Item>
                           )}
                         </Menu.Content>
                       </Menu>

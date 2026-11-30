@@ -6,33 +6,39 @@ import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
 } from 'react';
 
-import { ColorFieldClear } from './clear';
-import { ColorFieldContent } from './content';
 import { ColorFieldContext } from './context';
-import { isType } from './is-type';
+import { useInternalColorField } from './hooks/use-color-field';
+import { isType } from './lib/is-type';
+import { ColorFieldClear } from './parts/clear';
+import { ColorFieldContent, type ColorFieldContentProps } from './parts/content';
+import { ColorFieldTrigger } from './parts/trigger';
 import { colorFieldStyle } from './style';
-import { ColorFieldTrigger } from './trigger';
-import { useColorField } from './use-color-field';
-import { FieldPopup, FieldPopupHeader, useDrawerPresentation } from '../../../internal/field-popup';
-import { FormValue } from '../../../internal/form-value';
-import { resolveState } from '../../../internal/state-props';
-import { useTranslate } from '../../../internal/translate';
 import {
+  FieldPopup,
+  FieldPopupHeader,
+  useInternalDrawerPresentation,
+} from '../../../internal/field-popup';
+import { resolveState } from '../../../internal/lib/state-props';
+import { FormValue } from '../../../internal/parts/form-value';
+import { useInternalTranslate } from '../../../internal/translate';
+import {
+  containsElementOfType,
   flattenFragments,
   invariant,
   isNodeFromAnyWindow,
   mergeProps,
   mergeRefs,
 } from '../../../utils';
+import { ColorPickerAlphaSlider } from '../../data/color-picker/parts/alpha-slider';
 import { useFieldSize } from '../field/context';
 
-import type { FieldTriggerVariant } from '../../../internal/surfaces/field-surface';
+import type { FieldTriggerVariant } from '../../../internal/surfaces/lib/field-surface';
 import type { IdsSize } from '../../../tokens/types';
-import type { ColorPickerSwatchOption } from '../../data/color-picker';
-import type { ColorFormat } from '../../data/color-picker/color';
+import type { ColorFormat } from '../../data/color-picker/lib/color';
 
 export type ColorFieldVariant = FieldTriggerVariant;
 
@@ -53,22 +59,20 @@ export type ColorFieldProps = Omit<
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   format?: ColorFormat;
-  alpha?: boolean;
-  swatches?: ColorPickerSwatchOption[];
   variant?: ColorFieldVariant;
   size?: IdsSize;
-  invalid?: boolean;
   readOnly?: boolean;
   required?: boolean;
   placeholder?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  mobileVariant?: 'popover' | 'drawer';
   className?: string | ((state: ColorFieldState) => string | undefined);
   style?: CSSProperties;
   children?: ReactNode;
 };
+
+const ALPHA_SLIDER = new Set<unknown>([ColorPickerAlphaSlider]);
 
 const FIRST_CONTROL = [
   '[data-color-picker] input:not([type=radio]):not([tabindex="-1"])',
@@ -81,19 +85,15 @@ export function ColorFieldRoot({
   defaultValue,
   onValueChange,
   format = 'hex',
-  alpha = false,
-  swatches,
   variant = 'outline',
   size,
-  invalid,
   readOnly = false,
   required = false,
   disabled = false,
-  placeholder: placeholderProp,
+  placeholder,
   open,
   defaultOpen,
   onOpenChange,
-  mobileVariant,
   name,
   form,
   className,
@@ -103,10 +103,21 @@ export function ColorFieldRoot({
   onBlur,
   ...native
 }: ColorFieldProps) {
-  const t = useTranslate();
-  const placeholder = placeholderProp ?? t('colorField.placeholder');
+  const t = useInternalTranslate();
 
-  const { rootRef, triggerRef, ...field } = useColorField({
+  const nodes = flattenFragments(children);
+  const triggers = nodes.filter(isType(ColorFieldTrigger));
+  const clears = nodes.filter(isType(ColorFieldClear));
+  const contents = nodes.filter(isType(ColorFieldContent));
+  invariant(
+    triggers.length <= 1 && contents.length <= 1 && clears.length <= 1,
+    'ColorField accepts one Trigger, Content and Clear.',
+  );
+  const content = contents[0] as ReactElement<ColorFieldContentProps> | undefined;
+  const alpha = containsElementOfType(content?.props.children, ALPHA_SLIDER);
+  const narrow = content?.props.narrow;
+
+  const { rootRef, triggerRef, ...field } = useInternalColorField({
     value,
     defaultValue,
     onValueChange,
@@ -119,12 +130,12 @@ export function ColorFieldRoot({
     readOnly,
   });
   const { state: s, actions } = field;
-  const drawer = useDrawerPresentation(mobileVariant);
+  const drawer = useInternalDrawerPresentation(narrow);
   const popupId = `ids-color-${useId()}`;
   const resolvedSize = useFieldSize(size) ?? 'standard';
   const styles = colorFieldStyle({ variant, size: resolvedSize });
 
-  const ariaInvalid = native['aria-invalid'] ?? invalid ?? (s.invalid || undefined);
+  const ariaInvalid = native['aria-invalid'] ?? (s.invalid || undefined);
   const isInvalid = ariaInvalid === true || ariaInvalid === 'true';
   const state: ColorFieldState = {
     open: s.open,
@@ -172,15 +183,6 @@ export function ColorFieldRoot({
     },
   });
 
-  const nodes = flattenFragments(children);
-  const triggers = nodes.filter(isType(ColorFieldTrigger));
-  const clears = nodes.filter(isType(ColorFieldClear));
-  const contents = nodes.filter(isType(ColorFieldContent));
-  invariant(
-    triggers.length <= 1 && contents.length <= 1 && clears.length <= 1,
-    'ColorField accepts one Trigger, Content and Clear.',
-  );
-
   return (
     <ColorFieldContext
       value={{
@@ -194,7 +196,6 @@ export function ColorFieldRoot({
           onValueChange: actions.change,
           format,
           alpha,
-          swatches,
           size: resolvedSize,
           disabled,
           readOnly,
@@ -232,14 +233,13 @@ export function ColorFieldRoot({
         <FieldPopup
           anchor={rootRef}
           onClose={actions.close}
-          mobileVariant={mobileVariant}
+          narrow={narrow}
           preferredWidth={resolvedSize === 'tiny' ? 248 : 280}
           initialFocusSelector={FIRST_CONTROL}
           role="dialog"
           id={popupId}
           aria-labelledby={native['aria-labelledby']}
           aria-label={native['aria-labelledby'] ? undefined : native['aria-label']}
-          label={t('colorField.dialog')}
           data-color-field-popup={popupId}
           className={styles.popup()}
           onBlur={(event) => {
@@ -253,11 +253,7 @@ export function ColorFieldRoot({
           }}
         >
           {drawer && (
-            <FieldPopupHeader
-              title={t('colorField.dialog')}
-              closeLabel={t('colorField.close')}
-              onClose={() => actions.close(true)}
-            />
+            <FieldPopupHeader closeLabel={t('common.close')} onClose={() => actions.close(true)} />
           )}
           {contents.length ? contents : <ColorFieldContent />}
         </FieldPopup>

@@ -1,5 +1,5 @@
-import { listStyles } from '../../../internal/list-styles';
-import { fieldAction, fieldTrigger } from '../../../internal/surfaces/field-surface';
+import { listStyles } from '../../../internal/lib/list-styles';
+import { fieldAction, fieldTrigger } from '../../../internal/surfaces/lib/field-surface';
 import { tv } from '../../../utils';
 
 import type { SelectVariant } from '.';
@@ -22,7 +22,7 @@ export const selectStyle = tv({
     item: listStyles.option,
     indicator: listStyles.indicator,
     group: 'flex flex-col',
-    groupHeading: listStyles.heading,
+    groupLabel: listStyles.heading,
     separator: listStyles.separator,
     empty: [listStyles.empty, 'not-data-empty:sr-only'],
   },

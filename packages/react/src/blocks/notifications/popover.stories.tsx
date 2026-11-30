@@ -6,9 +6,11 @@ import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { Avatar } from '../../components/data/avatar';
 import { Badge } from '../../components/data/badge';
+import { Card } from '../../components/data/card';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { Skeleton } from '../../components/feedback/skeleton';
+import { AspectRatio } from '../../components/layout/aspect-ratio';
 import { Divider } from '../../components/layout/divider';
 import { Popover } from '../../components/overlay/popover';
 
@@ -41,8 +43,8 @@ export const PC: Story = {
     return (
       <div className="flex min-h-dvh flex-col break-keep">
         <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="text-subtitle-s2-semibold flex items-center gap-2">
-            <Avatar name="인포팀" shape="square" size="tiny" aria-hidden>
+          <div className="text-body-b2-semibold flex items-center gap-2">
+            <Avatar name="인포팀" size="tiny" aria-hidden>
               <Avatar.Fallback>
                 <CubeTransparentIcon />
               </Avatar.Fallback>
@@ -51,48 +53,58 @@ export const PC: Story = {
           </div>
           <div className="flex items-center gap-3">
             <Popover defaultOpen>
-              <Badge content={unread.length} aria-label={`읽지 않은 알림 ${unread.length}개`}>
+              <Badge>
                 <Popover.Trigger asChild>
                   <IconButton variant="outline" aria-label="알림" icon={<BellIcon />} />
                 </Popover.Trigger>
+                {unread.length > 0 && (
+                  <Badge.Indicator
+                    count={unread.length}
+                    aria-label={`읽지 않은 알림 ${unread.length}개`}
+                  />
+                )}
               </Badge>
-              <Popover.Content className="flex w-80 flex-col gap-3 sm:w-96">
-                <div className="flex items-center justify-between gap-3">
-                  <Popover.Title>알림</Popover.Title>
-                  <Button
-                    variant="outline"
-                    size="tiny"
-                    disabled={unread.length === 0}
-                    onClick={() => setUnread([])}
-                  >
-                    모두 읽음
+              <Popover.Content>
+                <div className="flex w-80 flex-col gap-3 sm:w-96">
+                  <div className="flex items-center justify-between gap-3">
+                    <Popover.Title>알림</Popover.Title>
+                    <Button
+                      variant="outline"
+                      size="tiny"
+                      disabled={unread.length === 0}
+                      onClick={() => setUnread([])}
+                    >
+                      모두 읽음
+                    </Button>
+                  </div>
+                  <ItemGroup size="tiny" aria-label="최근 알림">
+                    {RECENT.map((notification) => (
+                      <Item
+                        key={notification.id}
+                        selected={unread.includes(notification.id)}
+                        onClick={() =>
+                          setUnread(unread.filter((other) => other !== notification.id))
+                        }
+                      >
+                        <Item.Media variant={notification.who ? undefined : 'soft'}>
+                          {notification.who ? (
+                            <Avatar name={notification.who} size="tiny" />
+                          ) : (
+                            <MegaphoneIcon />
+                          )}
+                        </Item.Media>
+                        <Item.Content>
+                          <Item.Title>{notification.text}</Item.Title>
+                          <Item.Description>{notification.time}</Item.Description>
+                        </Item.Content>
+                      </Item>
+                    ))}
+                  </ItemGroup>
+                  <Divider />
+                  <Button asChild variant="soft" size="tiny">
+                    <a href="#notifications">알림 모두 보기</a>
                   </Button>
                 </div>
-                <ItemGroup size="tiny" aria-label="최근 알림">
-                  {RECENT.map((notification) => (
-                    <Item
-                      key={notification.id}
-                      selected={unread.includes(notification.id)}
-                      onClick={() => setUnread(unread.filter((other) => other !== notification.id))}
-                    >
-                      <Item.Media variant={notification.who ? undefined : 'soft'}>
-                        {notification.who ? (
-                          <Avatar name={notification.who} size="tiny" />
-                        ) : (
-                          <MegaphoneIcon />
-                        )}
-                      </Item.Media>
-                      <Item.Content>
-                        <Item.Title>{notification.text}</Item.Title>
-                        <Item.Description>{notification.time}</Item.Description>
-                      </Item.Content>
-                    </Item>
-                  ))}
-                </ItemGroup>
-                <Divider />
-                <Button asChild variant="soft" size="tiny" className="w-full">
-                  <a href="#notifications">알림 모두 보기</a>
-                </Button>
               </Popover.Content>
             </Popover>
             <Avatar name="김지수" size="tiny" />
@@ -101,12 +113,39 @@ export const PC: Story = {
         <Divider />
 
         <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-10 sm:px-6">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton shape="text" lines={3} />
+          <div className="flex">
+            <Skeleton>
+              <h1 className="text-headline-h3-bold">이번 학기 공지</h1>
+            </Skeleton>
+          </div>
+          <Skeleton>
+            <p className="text-body-b3-regular">
+              수강 신청은 9월 1일 오전 10시에 열립니다. 신청 전에 졸업 요건과 선수 과목을 확인하고,
+              시간표가 겹치지 않는지 미리 살펴 두세요.
+            </p>
+          </Skeleton>
           <div className="grid gap-4 sm:grid-cols-3">
-            <Skeleton className="aspect-video" />
-            <Skeleton className="aspect-video" />
-            <Skeleton className="aspect-video" />
+            <AspectRatio ratio={16 / 9}>
+              <Skeleton asChild>
+                <Card>
+                  <Card.Title>수강 신청</Card.Title>
+                </Card>
+              </Skeleton>
+            </AspectRatio>
+            <AspectRatio ratio={16 / 9}>
+              <Skeleton asChild>
+                <Card>
+                  <Card.Title>장학금 안내</Card.Title>
+                </Card>
+              </Skeleton>
+            </AspectRatio>
+            <AspectRatio ratio={16 / 9}>
+              <Skeleton asChild>
+                <Card>
+                  <Card.Title>동아리 모집</Card.Title>
+                </Card>
+              </Skeleton>
+            </AspectRatio>
           </div>
         </main>
       </div>

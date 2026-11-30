@@ -1,11 +1,11 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-import { ProgressIndicator, type ProgressIndicatorProps } from './indicator';
-import { ProgressLabel, type ProgressLabelProps } from './label';
+import { ProgressIndicator, type ProgressIndicatorProps } from './parts/indicator';
+import { ProgressLabel, type ProgressLabelProps } from './parts/label';
+import { ProgressTrack, type ProgressTrackProps } from './parts/track';
+import { ProgressValue, type ProgressValueProps } from './parts/value';
 import { ProgressRoot } from './root';
 import { progressStyle } from './style';
-import { ProgressTrack, type ProgressTrackProps } from './track';
-import { ProgressValue, type ProgressValueProps } from './value';
 
 import type { IdsSize } from '../../../tokens/types';
 
@@ -14,7 +14,6 @@ export function Progress(props: Progress.Props) {
 }
 
 export namespace Progress {
-  export type Shape = 'linear' | 'circular';
   export type ColorScheme =
     | 'primary'
     | 'secondary'
@@ -32,7 +31,6 @@ export namespace Progress {
     valueLabel: string | undefined;
     indeterminate: boolean;
     complete: boolean;
-    shape: Shape;
     size: IdsSize;
     colorScheme: ColorScheme;
   };
@@ -43,8 +41,6 @@ export namespace Progress {
   > & {
     value?: number | null;
     max?: number;
-    indeterminate?: boolean;
-    shape?: Shape;
     size?: IdsSize;
     colorScheme?: ColorScheme;
     getValueLabel?: (value: number, max: number) => string;

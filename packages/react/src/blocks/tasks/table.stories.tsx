@@ -9,8 +9,8 @@ import {
 
 import { Button } from '../../components/action/button';
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
-import { DataTable } from '../../components/data/data-table';
+import { Chip } from '../../components/data/chip';
+import { DataTable, useDataTable } from '../../components/data/data-table';
 import { Empty } from '../../components/data/empty';
 import { toast } from '../../components/feedback/toast';
 import { Select } from '../../components/form/select';
@@ -181,7 +181,7 @@ const COLUMNS = column.columns([
     size: 320,
     cell: ({ row, getValue }) => (
       <>
-        <Badge content={row.original.label} variant="outline" /> {getValue()}
+        <Chip variant="outline">{row.original.label}</Chip> {getValue()}
       </>
     ),
   }),
@@ -189,11 +189,9 @@ const COLUMNS = column.columns([
     header: '상태',
     size: 112,
     cell: ({ getValue }) => (
-      <Badge
-        content={STATUS[getValue()].label}
-        variant="soft"
-        colorScheme={STATUS[getValue()].colorScheme}
-      />
+      <Chip variant="soft" colorScheme={STATUS[getValue()].colorScheme}>
+        {STATUS[getValue()].label}
+      </Chip>
     ),
   }),
   column.accessor('priority', {
@@ -219,7 +217,7 @@ export const PC: Story = {
     const [query, setQuery] = useState('');
     const [status, setStatus] = useState<Status | 'all'>('all');
     const [priority, setPriority] = useState<Priority | 'all'>('all');
-    const [selection, setSelection] = useState<DataTable.RowSelection>({});
+    const [selection, setSelection] = useState<DataTable.RowSelectionState>({});
 
     const shown = useMemo(
       () =>
@@ -231,6 +229,15 @@ export const PC: Story = {
         ),
       [tasks, status, priority, query],
     );
+    const table = useDataTable({
+      columns: COLUMNS,
+      data: shown,
+      getRowId: (task) => task.id,
+      getRowLabel: (task) => task.title,
+      sorting: { defaultValue: [{ id: 'due', desc: true }] },
+      selection: {},
+      pagination: { defaultValue: { pageIndex: 0, pageSize: 8 } },
+    });
     const selectedIds = Object.keys(selection).filter((id) => selection[id]);
     const filtering = query !== '' || status !== 'all' || priority !== 'all';
 
@@ -258,43 +265,48 @@ export const PC: Story = {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <TextField
-            type="search"
-            aria-label="할 일 찾기"
-            placeholder="번호나 제목으로 찾기"
-            value={query}
-            onValueChange={setQuery}
-            className="w-full sm:w-64"
-          >
-            <MagnifyingGlassIcon />
-            <TextField.Input />
-          </TextField>
-          <Select
-            aria-label="상태"
-            value={status}
-            onValueChange={(next) => setStatus(next !== null && isStatus(next) ? next : 'all')}
-            className="w-36"
-          >
-            <Select.Item value="all">모든 상태</Select.Item>
-            {(Object.keys(STATUS) as Status[]).map((value) => (
-              <Select.Item key={value} value={value}>
-                {STATUS[value].label}
-              </Select.Item>
-            ))}
-          </Select>
-          <Select
-            aria-label="우선순위"
-            value={priority}
-            onValueChange={(next) => setPriority(next !== null && isPriority(next) ? next : 'all')}
-            className="w-36"
-          >
-            <Select.Item value="all">모든 우선순위</Select.Item>
-            {(Object.keys(PRIORITY) as Priority[]).map((value) => (
-              <Select.Item key={value} value={value}>
-                {PRIORITY[value]}
-              </Select.Item>
-            ))}
-          </Select>
+          <div className="w-full sm:w-64">
+            <TextField
+              type="search"
+              aria-label="할 일 찾기"
+              placeholder="번호나 제목으로 찾기"
+              value={query}
+              onValueChange={setQuery}
+            >
+              <MagnifyingGlassIcon />
+              <TextField.Input />
+            </TextField>
+          </div>
+          <div className="w-36">
+            <Select
+              aria-label="상태"
+              value={status}
+              onValueChange={(next) => setStatus(next !== null && isStatus(next) ? next : 'all')}
+            >
+              <Select.Item value="all">모든 상태</Select.Item>
+              {(Object.keys(STATUS) as Status[]).map((value) => (
+                <Select.Item key={value} value={value}>
+                  {STATUS[value].label}
+                </Select.Item>
+              ))}
+            </Select>
+          </div>
+          <div className="w-36">
+            <Select
+              aria-label="우선순위"
+              value={priority}
+              onValueChange={(next) =>
+                setPriority(next !== null && isPriority(next) ? next : 'all')
+              }
+            >
+              <Select.Item value="all">모든 우선순위</Select.Item>
+              {(Object.keys(PRIORITY) as Priority[]).map((value) => (
+                <Select.Item key={value} value={value}>
+                  {PRIORITY[value]}
+                </Select.Item>
+              ))}
+            </Select>
+          </div>
           {filtering && (
             <Button
               variant="outline"
@@ -309,27 +321,17 @@ export const PC: Story = {
             </Button>
           )}
           {selectedIds.length > 0 && (
-            <Button variant="soft" className="ms-auto" onClick={markSelectedDone}>
-              <CheckCircleIcon />
-              고른 {selectedIds.length}개 끝내기
-            </Button>
+            <div className="ms-auto">
+              <Button variant="soft" onClick={markSelectedDone}>
+                <CheckCircleIcon />
+                고른 {selectedIds.length}개 끝내기
+              </Button>
+            </div>
           )}
         </div>
 
-        <DataTable
-          aria-label="할 일"
-          columns={COLUMNS}
-          data={shown}
-          getRowId={(task) => task.id}
-          enableRowSelection
-          getRowLabel={(task) => task.title}
-          rowSelection={selection}
-          onRowSelectionChange={setSelection}
-          enablePagination
-          defaultPagination={{ pageIndex: 0, pageSize: 8 }}
-          defaultSorting={[{ id: 'due', desc: true }]}
-          highlightOnHover
-          empty={
+        <DataTable table={table} value={selection} onValueChange={setSelection} aria-label="할 일">
+          <DataTable.Empty>
             <Empty variant="soft" size="tiny">
               <Empty.Media>
                 <MagnifyingGlassIcon />
@@ -337,8 +339,8 @@ export const PC: Story = {
               <Empty.Title>맞는 할 일이 없어요</Empty.Title>
               <Empty.Description>필터를 지우거나 다른 낱말로 찾아 보세요.</Empty.Description>
             </Empty>
-          }
-        />
+          </DataTable.Empty>
+        </DataTable>
       </main>
     );
   },

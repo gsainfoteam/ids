@@ -1,11 +1,11 @@
-import { slidesLayout, type SlidesOrientation } from '../../../internal/slides/layout';
+import { slidesLayout, type SlidesOrientation } from '../../../internal/slides/lib/layout';
 import { tv } from '../../../utils';
 
 import type { IdsSize } from '../../../tokens/types';
 
 export const carouselStyle = tv({
   slots: {
-    root: 'flex min-w-0 flex-col',
+    root: 'flex w-full min-w-0 flex-col',
     content: [slidesLayout.viewport, 'relative isolate focus-ring'],
     track: '',
     slide: slidesLayout.slide,
@@ -23,12 +23,12 @@ export const carouselStyle = tv({
       'rounded-full focus-ring',
     ],
     dot: [
-      'block rounded-full bg-neutral',
+      'block rounded-full bg-(--ids-color-border-neutral-strong)',
       'transition-[width,background-color] duration-(--ids-motion-fast) ease-out',
       'motion-reduce:transition-none',
       'group-data-hovered/indicator:bg-(--ids-color-text-neutral)',
       'group-data-active/indicator:bg-(--ids-color-text-neutral)',
-      'data-current:bg-primary',
+      'data-current:bg-primary-solid',
     ],
     pause: '',
     announcer: 'sr-only',
@@ -42,6 +42,8 @@ export const carouselStyle = tv({
         step: 'rtl:[&_svg]:-scale-x-100',
       },
       vertical: {
+        root: 'h-full min-h-0',
+        content: 'min-h-0 flex-auto',
         track: slidesLayout.track.vertical,
         edgePrev: 'top-2 left-1/2 -translate-x-1/2',
         edgeNext: 'bottom-2 left-1/2 -translate-x-1/2',

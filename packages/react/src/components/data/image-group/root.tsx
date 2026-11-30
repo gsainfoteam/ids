@@ -1,19 +1,13 @@
 'use client';
 
-import {
-  isValidElement,
-  useCallback,
-  useLayoutEffect,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { isValidElement, type ReactNode } from 'react';
 
+import { useInternalImageGroupDocumentOrder } from './hooks/use-image-group-document-order';
 import { imageGroupStyle } from './style';
-import { flattenFragments, invariant, mergeRefs } from '../../../utils';
+import { flattenFragments } from '../../../utils';
 import { ImageGroupContext } from '../image/context';
-import { useImageGroup } from '../image/use-image-group';
-import { ImageViewer } from '../image/viewer';
+import { useInternalImageGroup } from '../image/hooks/use-image-group';
+import { ImageViewer } from '../image/parts/viewer';
 
 import type { ImageGroup } from '.';
 
@@ -23,7 +17,6 @@ type ImageGroupRootProps = ImageGroup.Props & { viewer?: ReactNode };
 
 export function ImageGroupRoot({
   layout = 'row',
-  columns = 3,
   value,
   defaultValue,
   onValueChange,
@@ -31,6 +24,7 @@ export function ImageGroupRoot({
   defaultOpen,
   onOpenChange,
   zoom,
+  defaultZoom,
   onZoomChange,
   loop,
   className,
@@ -40,12 +34,7 @@ export function ImageGroupRoot({
   viewer,
   ...rest
 }: ImageGroupRootProps) {
-  invariant(
-    Number.isInteger(columns) && columns > 0,
-    'ImageGroup: columns must be a positive whole number.',
-  );
-
-  const group = useImageGroup({
+  const group = useInternalImageGroup({
     value,
     defaultValue,
     onValueChange,
@@ -53,27 +42,13 @@ export function ImageGroupRoot({
     defaultOpen,
     onOpenChange,
     zoom,
+    defaultZoom,
     onZoomChange,
     loop,
   });
-  const [list, setList] = useState<HTMLUListElement | null>(null);
-  const attachList = useCallback(
-    (node: HTMLUListElement | null) => mergeRefs(setList, ref)(node),
-    [ref],
-  );
-  const { followTheDocumentOrder } = group;
-
-  useLayoutEffect(() => {
-    if (!list) return;
-
-    const observer = new MutationObserver(followTheDocumentOrder);
-    observer.observe(list, { childList: true });
-
-    return () => observer.disconnect();
-  }, [list, followTheDocumentOrder]);
+  const attachList = useInternalImageGroupDocumentOrder(group.followTheDocumentOrder, ref);
 
   const styles = imageGroupStyle({ layout });
-  const columnCount = layout === 'grid' ? ({ '--image-columns': columns } as CSSProperties) : null;
 
   const images = flattenFragments(children);
 
@@ -86,7 +61,7 @@ export function ImageGroupRoot({
         data-image-group=""
         data-layout={layout}
         className={styles.root({ className })}
-        style={{ ...columnCount, ...style }}
+        style={style}
       >
         {images.map((child, index) => {
           if (isValidElement(child) && child.type === 'li') return child;

@@ -1,40 +1,22 @@
 'use client';
 
-import {
-  cloneElement,
-  createElement,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { cloneElement, isValidElement, useId, type ReactElement, type ReactNode } from 'react';
 
-import { DEFAULT_SERIES, seriesColor, seriesVariables, uncoloredKeys } from './config';
 import { ChartContext } from './context';
-import { ChartDescription } from './description';
-import {
-  fadedSeriesOf,
-  paintSeries,
-  RECHARTS_CHARTS,
-  RECHARTS_LEGEND,
-  RECHARTS_TOOLTIP,
-  tableOf,
-  type GraphProps,
-} from './graph';
-import { ChartLegend } from './legend';
+import { useInternalChartFrame } from './hooks/use-chart-frame';
+import { useInternalChartWarnings } from './hooks/use-chart-warnings';
+import { seriesColor, seriesVariables, uncoloredKeys } from './lib/config';
+import { fadedSeriesOf, paintSeries, RECHARTS_CHARTS, tableOf, type GraphProps } from './lib/graph';
+import { ChartDescription } from './parts/description';
+import { ChartTable } from './parts/table';
+import { ChartTitle } from './parts/title';
 import { chartStyle } from './style';
-import { ChartTable } from './table';
-import { ChartTitle } from './title';
-import { ChartTooltip } from './tooltip';
-import { useChartSize } from './use-chart-size';
-import { useKeysOverARestingPointer } from './use-keys-over-a-resting-pointer';
-import { DEFAULT_LOCALE } from '../../../internal/messages';
-import { useProviderLocale, useTranslate } from '../../../internal/translate';
-import { containsElementOfType, elementTypeOf, flattenFragments } from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
-import { AspectRatio } from '../../layout/aspect-ratio';
+import {
+  hasAccessibleName,
+  useInternalUnnamedWarning,
+} from '../../../internal/lib/accessible-name';
+import { useInternalProviderLocale } from '../../../internal/translate';
+import { elementTypeOf, flattenFragments } from '../../../utils';
 
 import type { Chart } from '.';
 
@@ -47,8 +29,6 @@ type GraphElement = ReactElement<
   }
 >;
 
-const TOOLTIPS: ReadonlySet<unknown> = new Set([ChartTooltip, RECHARTS_TOOLTIP]);
-const LEGENDS: ReadonlySet<unknown> = new Set([ChartLegend, RECHARTS_LEGEND]);
 const CAPTION_PARTS: ReadonlySet<unknown> = new Set([ChartTitle, ChartDescription]);
 const PARTS: ReadonlySet<unknown> = new Set([...CAPTION_PARTS, ChartTable]);
 
@@ -56,12 +36,6 @@ const isElementOf =
   (type: unknown) =>
   (node: ReactNode): node is ReactElement<{ id?: string }> =>
     isValidElement(node) && elementTypeOf(node) === type;
-
-const WRAPPED_CHART_WARNING =
-  '[IDS] Chart: its chart child is not a Recharts chart, so Chart cannot add the default Tooltip, Legend and screen reader table. Place the Recharts chart as a direct child, or place Chart.Tooltip, Chart.Legend and Chart.Table yourself.';
-
-const tooManySeriesWarning = (count: number) =>
-  `[IDS] Chart: ${count} series have no color, but the default colors are only ${DEFAULT_SERIES.join(', ')}, so the rest draw in neutral. Give the 4th and later series a color in the config.`;
 
 const FADE_START_OPACITY = 0.4;
 const FADE_END_OPACITY = 0;
@@ -95,42 +69,22 @@ function fadeDefinitions(keys: string[], fadeIdOf: (key: string) => string, side
   );
 }
 
-function withDefaults(
+function paintedChildren(
   graph: GraphElement,
   config: Chart.Config,
   fadeIdOf: (key: string) => string,
-  { tooltip, legend }: { tooltip: boolean; legend: boolean },
 ) {
   const own = graph.props.children;
   return [
     fadeDefinitions(fadedSeriesOf(own, config), fadeIdOf, graph.props.layout === 'vertical'),
     paintSeries(own, config, fadeIdOf),
-    tooltip && !containsElementOfType(own, TOOLTIPS)
-      ? createElement(ChartTooltip, { key: 'ids-chart-tooltip' })
-      : null,
-    legend && !containsElementOfType(own, LEGENDS)
-      ? createElement(ChartLegend, { key: 'ids-chart-legend' })
-      : null,
   ];
 }
 
-export function ChartRoot({
-  config,
-  ratio = 16 / 9,
-  tooltip = true,
-  legend = true,
-  locale,
-  className,
-  style,
-  children,
-  ...props
-}: Chart.Props) {
-  const t = useTranslate();
-  const providerLocale = useProviderLocale();
+export function ChartRoot({ config, className, style, children, ...props }: Chart.Props) {
+  const providerLocale = useInternalProviderLocale();
   const id = useId();
-  const frameRef = useRef<HTMLDivElement>(null);
-  const size = useChartSize(frameRef);
-  const keysOverARestingPointer = useKeysOverARestingPointer(frameRef);
+  const { frameRef, size, keysOverARestingPointer } = useInternalChartFrame();
   const styles = chartStyle();
 
   const elements = flattenFragments(children);
@@ -150,18 +104,16 @@ export function ChartRoot({
   const titleId = title ? (title.props.id ?? `${id}title`) : undefined;
   const descriptionId = description ? (description.props.id ?? `${id}description`) : undefined;
   const table = recognised ? tableOf(graph.props, config) : undefined;
+  const graphName = {
+    'aria-label': graph?.props['aria-label'],
+    'aria-labelledby': graph?.props['aria-labelledby'] ?? titleId,
+  };
 
   const wrapsAnUnknownChart = graph !== undefined && !recognised && !hasOwnTable;
   const uncoloredSeries = uncoloredKeys(config).length;
+  useInternalUnnamedWarning('Chart', graph !== undefined && !hasAccessibleName(graphName));
 
-  useEffect(() => {
-    if (isDevelopment && wrapsAnUnknownChart) console.warn(WRAPPED_CHART_WARNING);
-  }, [wrapsAnUnknownChart]);
-
-  useEffect(() => {
-    if (isDevelopment && uncoloredSeries > DEFAULT_SERIES.length)
-      console.warn(tooManySeriesWarning(uncoloredSeries));
-  }, [uncoloredSeries]);
+  useInternalChartWarnings({ wrapsAnUnknownChart, uncoloredSeries });
 
   const drawn =
     graph && size
@@ -171,13 +123,10 @@ export function ChartRoot({
             width: size.width,
             height: size.height,
             role: graph.props.role ?? 'img',
-            'aria-labelledby': graph.props['aria-labelledby'] ?? titleId,
-            'aria-label': titleId
-              ? graph.props['aria-label']
-              : (graph.props['aria-label'] ?? t('chart.label')),
+            ...graphName,
             'aria-describedby': graph.props['aria-describedby'] ?? descriptionId,
           } as Partial<GraphElement['props']>,
-          ...(recognised ? [withDefaults(graph, config, fadeIdOf, { tooltip, legend })] : []),
+          ...(recognised ? [paintedChildren(graph, config, fadeIdOf)] : []),
         )
       : null;
 
@@ -186,7 +135,7 @@ export function ChartRoot({
       value={{
         config,
         styles,
-        locale: locale ?? providerLocale ?? DEFAULT_LOCALE,
+        locale: providerLocale,
         titleId,
         descriptionId,
         table,
@@ -200,15 +149,14 @@ export function ChartRoot({
         style={{ ...seriesVariables(config), ...style }}
       >
         {caption.length > 0 && <figcaption className={styles.caption()}>{caption}</figcaption>}
-        <AspectRatio
+        <div
           ref={frameRef}
-          ratio={ratio}
           data-chart-frame=""
           className={styles.frame()}
           {...keysOverARestingPointer}
         >
           {drawn}
-        </AspectRatio>
+        </div>
         {rest}
         {!hasOwnTable && table && (
           <div className={styles.srTable()}>

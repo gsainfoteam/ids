@@ -4,6 +4,7 @@ import { createContext, use } from 'react';
 
 import { invariant } from '../../../utils';
 
+import type { BubbleAlign } from '.';
 import type { bubbleStyle } from './style';
 
 type Context = {
@@ -13,8 +14,10 @@ type Context = {
 
 export const BubbleContext = createContext<Context | null>(null);
 
-export function useBubbleContext(part: string) {
+export function useInternalBubbleContext(part: string) {
   const context = use(BubbleContext);
   invariant(context, `\`<${part}>\` must be used inside \`<Bubble>\`.`);
   return context;
 }
+
+export const BubbleAlignContext = createContext<BubbleAlign | undefined>(undefined);

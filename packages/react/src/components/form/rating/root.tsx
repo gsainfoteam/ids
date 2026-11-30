@@ -1,22 +1,21 @@
 'use client';
 
-import {
-  isValidElement,
-  useId,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { useId, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
 import { StarIcon } from '@heroicons/react/24/solid';
 
-import { RatingItem, type RatingItemProps } from './item';
-import { resolve, type StateProp } from './state-prop';
+import { useInternalRating } from './hooks/use-rating';
+import { ratingItemsIn } from './lib/rating-items';
+import { isCheckedScore } from './lib/score';
+import { resolve, type StateProp } from './lib/state-prop';
 import { ratingStyle, type RatingOptionPlacement } from './style';
-import { isCheckedScore, useRating } from './use-rating';
-import { useTranslate } from '../../../internal/translate';
-import { elementTypeOf, flattenFragments, invariant } from '../../../utils';
+import {
+  hasAccessibleName,
+  useInternalUnnamedWarning,
+} from '../../../internal/lib/accessible-name';
+import { FormValue } from '../../../internal/parts/form-value';
+import { useInternalTranslate } from '../../../internal/translate';
+import { invariant } from '../../../utils';
 import { useFieldSize } from '../field/context';
 
 import type { IdsSize } from '../../../tokens/types';
@@ -50,12 +49,9 @@ export type RatingProps = Omit<
   max?: number;
   step?: 1 | 0.5;
   size?: IdsSize;
-  selectionMode?: 'single' | 'none';
   disabled?: boolean;
   readOnly?: boolean;
-  invalid?: boolean;
   required?: boolean;
-  requiredMessage?: string;
   name?: string;
   form?: string;
   getValueLabel?: (value: number, max: number) => string;
@@ -72,12 +68,9 @@ export function RatingRoot({
   max = 5,
   step = 1,
   size,
-  selectionMode = 'single',
   disabled = false,
   readOnly = false,
-  invalid,
   required = false,
-  requiredMessage: requiredMessageProp,
   name,
   form,
   getValueLabel: getValueLabelProp,
@@ -92,42 +85,22 @@ export function RatingRoot({
   'aria-label': ariaLabel,
   'aria-labelledby': ariaLabelledby,
   'aria-describedby': ariaDescribedby,
-  'aria-invalid': ariaInvalidProp,
+  'aria-invalid': ariaInvalid,
   'aria-required': ariaRequired,
   ...rest
 }: RatingProps) {
-  const t = useTranslate();
+  const t = useInternalTranslate();
   const getValueLabel =
     getValueLabelProp ?? ((value: number, max: number) => t('rating.valueLabel', { value, max }));
-  const requiredMessage = requiredMessageProp ?? t('rating.required');
 
   invariant(Number.isInteger(max) && max > 0, 'Rating: max must be a positive integer.');
   invariant(step === 1 || step === 0.5, 'Rating: step must be 1 or 0.5.');
 
-  let template: ReactElement<RatingItemProps> | undefined;
-  const indexed = new Map<number, ReactElement<RatingItemProps>>();
-  for (const child of flattenFragments(children)) {
-    invariant(
-      isValidElement<RatingItemProps>(child) && elementTypeOf(child) === RatingItem,
-      'Rating children must be Rating.Item elements.',
-    );
-    const { index } = child.props;
-    if (index === undefined) {
-      invariant(template === undefined, 'Rating takes one Rating.Item without an index.');
-      template = child;
-      continue;
-    }
-    invariant(
-      Number.isInteger(index) && index >= 0 && index < max && !indexed.has(index),
-      'Rating.Item index must be unique and between 0 and max - 1.',
-    );
-    indexed.set(index, child);
-  }
+  const { template, indexed } = ratingItemsIn(children, max);
 
-  const displayOnly = selectionMode === 'none';
-  const interactive = !displayOnly && !disabled && !readOnly;
+  const interactive = !readOnly && !disabled;
   const resolvedSize = useFieldSize(size) ?? 'standard';
-  const rating = useRating({
+  const rating = useInternalRating({
     value,
     defaultValue,
     onValueChange,
@@ -135,11 +108,19 @@ export function RatingRoot({
     max,
     step,
     interactive,
-    missingMessage: required && interactive ? requiredMessage : null,
+    missingMessage: null,
     ref,
   });
-  const { current, hover, displayed, rootRef, preview, choose, forwardRootFocusToChecked } = rating;
-  const ariaInvalid = ariaInvalidProp ?? invalid;
+  const {
+    current,
+    hover,
+    displayed,
+    rootRef,
+    anchorRef,
+    preview,
+    choose,
+    forwardRootFocusToChecked,
+  } = rating;
   const state: RatingState = {
     value: current,
     previewValue: hover,
@@ -155,6 +136,10 @@ export function RatingRoot({
   const scoreId = `${id ?? generatedId}-score`;
   const groupName = name ?? generatedId;
   const formOwner = name === undefined && form === undefined ? NO_FORM_OWNER : form;
+  useInternalUnnamedWarning(
+    'Rating',
+    !readOnly && !hasAccessibleName({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby }),
+  );
 
   const option = (score: number, placement: RatingOptionPlacement) => (
     <input
@@ -188,22 +173,13 @@ export function RatingRoot({
       {...rest}
       ref={rootRef}
       id={id}
-      role={displayOnly ? 'img' : 'radiogroup'}
-      tabIndex={displayOnly ? undefined : -1}
-      aria-label={
-        displayOnly
-          ? ariaLabel
-            ? `${ariaLabel}: ${scoreLabel}`
-            : scoreLabel
-          : (ariaLabel ?? (ariaLabelledby ? undefined : t('rating.label')))
-      }
-      aria-labelledby={
-        displayOnly && ariaLabelledby ? `${ariaLabelledby} ${scoreId}` : ariaLabelledby
-      }
-      aria-required={displayOnly ? undefined : (ariaRequired ?? (required || undefined))}
-      aria-readonly={!displayOnly && readOnly ? true : undefined}
+      role={readOnly ? 'img' : 'radiogroup'}
+      tabIndex={readOnly ? undefined : -1}
+      aria-label={readOnly ? (ariaLabel ? `${ariaLabel}: ${scoreLabel}` : scoreLabel) : ariaLabel}
+      aria-labelledby={readOnly && ariaLabelledby ? `${ariaLabelledby} ${scoreId}` : ariaLabelledby}
+      aria-required={readOnly ? undefined : (ariaRequired ?? (required || undefined))}
       aria-disabled={disabled || undefined}
-      aria-invalid={displayOnly ? undefined : ariaInvalid}
+      aria-invalid={readOnly ? undefined : ariaInvalid}
       data-rating=""
       data-size={resolvedSize}
       data-disabled={disabled ? '' : undefined}
@@ -227,7 +203,7 @@ export function RatingRoot({
         onFocus?.(event);
       }}
     >
-      {!displayOnly && option(0, 'zero')}
+      {!readOnly && option(0, 'zero')}
       {Array.from({ length: max }, (_, index) => {
         const item = (indexed.get(index) ?? template)?.props;
         const fill = Math.min(1, Math.max(0, displayed - index));
@@ -255,7 +231,7 @@ export function RatingRoot({
                 {graphic}
               </span>
             </span>
-            {!displayOnly &&
+            {!readOnly &&
               (step === 0.5 ? (
                 <>
                   {option(index + 0.5, 'start')}
@@ -267,10 +243,19 @@ export function RatingRoot({
           </span>
         );
       })}
-      {displayOnly && (
+      {readOnly && (
         <span id={scoreId} className="sr-only">
           {scoreLabel}
         </span>
+      )}
+      {readOnly && current > 0 && (
+        <FormValue
+          name={name}
+          form={form}
+          value={String(current)}
+          disabled={disabled}
+          anchor={anchorRef}
+        />
       )}
     </div>
   );

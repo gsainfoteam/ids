@@ -1,11 +1,11 @@
-import { fieldSurface } from '../../../internal/surfaces/field-surface';
+import { fieldSurface } from '../../../internal/surfaces/lib/field-surface';
 import { tv } from '../../../utils';
 
 import type { IdsSize } from '../../../tokens/types';
 
 export type QuestionnaireOrientation = 'vertical' | 'horizontal';
 
-export type QuestionnaireAppearance = 'card' | 'toggle';
+export type QuestionnaireVariant = 'card' | 'toggle';
 
 export const questionnaireStyle = tv({
   slots: {
@@ -14,29 +14,30 @@ export const questionnaireStyle = tv({
     progressTrack: 'w-16',
     progressValue: 'ms-0 text-caption-c1-medium text-neutral',
     question: 'flex min-w-0 flex-col gap-4',
-    legend: 'p-0 text-neutral-bold',
+    legend: 'p-0 text-neutral-strong',
     description: 'text-neutral',
     options: 'flex gap-2',
-    toggles: 'flex-wrap [&>[data-toggle-group-item]]:flex-initial',
+    toggles: 'flex flex-wrap gap-2',
     option: [
       fieldSurface.variant.outline,
       'cursor-pointer items-start rounded-standard',
       'transition-[background-color,box-shadow,--ids-state-opacity] duration-(--ids-motion-fast) motion-reduce:transition-none',
       'state-layer not-has-disabled:hover:state-hover not-has-disabled:active:state-press',
-      'has-checked:bg-neutral-subtle has-checked:inset-ring-primary',
+      'has-checked:bg-neutral-soft has-checked:inset-ring-primary-strong',
       'has-disabled:cursor-not-allowed has-disabled:opacity-50',
     ],
     indicator: 'flex h-[1lh] shrink-0 items-center',
     toggle: [
-      'data-pressed:bg-primary-subtle data-pressed:text-on-primary-subtle data-pressed:inset-ring-primary',
+      'data-pressed:bg-primary-soft data-pressed:text-on-primary-soft data-pressed:inset-ring-primary-strong',
     ],
     other: 'w-full',
-    navigation: 'w-full flex-wrap justify-end',
+    navigation: 'w-full',
+    navigationItems: 'flex w-full flex-wrap justify-end gap-2',
     previous: 'me-auto',
   },
   variants: {
     orientation: {
-      vertical: { options: 'flex-col' },
+      vertical: { options: 'flex-col', toggles: 'flex-col' },
       horizontal: { options: 'w-full flex-row flex-wrap', option: 'w-auto', other: 'basis-full' },
     } satisfies Record<QuestionnaireOrientation, object>,
     size: {

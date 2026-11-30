@@ -5,12 +5,11 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import { Showcase, holdTheNextCall } from '~story-kit';
 
-import { cn } from '../../../utils';
 import { Chip } from '../../data/chip';
 import { Menu } from '../../overlay/menu';
 import { Select } from '../select';
 
-import { PromptInput } from '.';
+import { PromptInput, usePromptInput } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -39,11 +38,11 @@ const meta = {
     disabled: { control: 'boolean' },
   },
   args: {
+    'aria-label': '메시지',
     variant: 'outline',
     size: 'standard',
     status: 'idle',
     disabled: false,
-    className: cn('w-96'),
     onSend: fn(),
     onStop: fn(),
     onValueChange: fn(),
@@ -62,78 +61,118 @@ const button = (canvasElement: HTMLElement, name: string) =>
 const picker = (canvasElement: HTMLElement) =>
   canvasElement.querySelector<HTMLInputElement>('input[type=file]')!;
 
-export const Playground: Story = {};
-
-export const Gallery: Story = {
-  render: () => (
-    <Showcase>
-      <Showcase.Section title="Variant × Size">
-        <Showcase.Matrix
-          rows={sizes}
-          columns={variants}
-          render={(size, variant) => (
-            <PromptInput size={size} variant={variant} className="w-72">
-              <PromptInput.Input aria-label={`${variant} ${size}`} />
-              <PromptInput.Attach />
-            </PromptInput>
-          )}
-        />
-      </Showcase.Section>
-
-      <Showcase.Section
-        title="Status"
-        description="보내는 동안에는 보내기 버튼이 멈추기 버튼이 됩니다. onStop 이 없으면 스피너를 보이고 눌리지 않습니다."
-      >
-        <Showcase.Row label="idle">
-          <PromptInput defaultValue="오늘 학식 뭐야?" className="w-72">
-            <PromptInput.Input aria-label="idle" />
-          </PromptInput>
-        </Showcase.Row>
-        <Showcase.Row label="submitting">
-          <PromptInput status="submitting" className="w-72">
-            <PromptInput.Input aria-label="submitting" />
-          </PromptInput>
-        </Showcase.Row>
-        <Showcase.Row label="streaming">
-          <PromptInput status="streaming" onStop={() => {}} className="w-72">
-            <PromptInput.Input aria-label="streaming" />
-          </PromptInput>
-        </Showcase.Row>
-      </Showcase.Section>
-
-      <Showcase.Section title="States">
-        <Showcase.Row label="attachments">
-          <PromptInput defaultFiles={[REPORT, NOTES]} className="w-72">
-            <PromptInput.Input aria-label="첨부" />
-            <PromptInput.Attach />
-          </PromptInput>
-        </Showcase.Row>
-        <Showcase.Row label="tools">
-          <PromptInput defaultTools={['search']} className="w-72">
-            <PromptInput.Input aria-label="도구" />
-            <PromptInput.ActionMenu />
-            <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
-              웹 검색
-            </PromptInput.Tool>
-          </PromptInput>
-        </Showcase.Row>
-        <Showcase.Row label="disabled">
-          <PromptInput disabled defaultValue="보낼 수 없음" className="w-72">
-            <PromptInput.Input aria-label="비활성" />
-            <PromptInput.Attach />
-          </PromptInput>
-        </Showcase.Row>
-      </Showcase.Section>
-    </Showcase>
-  ),
+export const Playground: Story = {
+  decorators: [
+    (Story) => (
+      <div className="w-96">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
-export const EnterToSend: Story = {
+export const Usage: Story = {
+  render: function Render() {
+    const [sent, setSent] = useState('');
+
+    return (
+      <div className="grid w-96 gap-3">
+        <PromptInput aria-label="메시지" onSend={(message) => setSent(message.text)} />
+        <output aria-label="보낸 메시지">{sent}</output>
+      </div>
+    );
+  },
+};
+
+export const Gallery: Story = {
+  render: function Render() {
+    const withFiles = usePromptInput({ attachments: { defaultValue: [REPORT, NOTES] } });
+    const withTools = usePromptInput({ tools: { defaultValue: ['search'] } });
+
+    return (
+      <Showcase>
+        <Showcase.Section title="Variant × Size">
+          <Showcase.Matrix
+            rows={sizes}
+            columns={variants}
+            render={(size, variant) => (
+              <div className="w-72">
+                <PromptInput aria-label={`${variant} ${size}`} size={size} variant={variant}>
+                  <PromptInput.Input />
+                  <PromptInput.Attach />
+                </PromptInput>
+              </div>
+            )}
+          />
+        </Showcase.Section>
+
+        <Showcase.Section
+          title="Status"
+          description="보내는 동안에는 보내기 버튼이 멈추기 버튼이 됩니다. onStop 이 없으면 스피너를 보이고 눌리지 않습니다."
+        >
+          <Showcase.Row label="idle">
+            <div className="w-72">
+              <PromptInput aria-label="idle" defaultValue="오늘 학식 뭐야?">
+                <PromptInput.Input />
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+          <Showcase.Row label="submitting">
+            <div className="w-72">
+              <PromptInput aria-label="submitting" status="submitting">
+                <PromptInput.Input />
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+          <Showcase.Row label="streaming">
+            <div className="w-72">
+              <PromptInput aria-label="streaming" status="streaming" onStop={() => {}}>
+                <PromptInput.Input />
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+        </Showcase.Section>
+
+        <Showcase.Section title="States">
+          <Showcase.Row label="attachments">
+            <div className="w-72">
+              <PromptInput aria-label="첨부" promptInput={withFiles}>
+                <PromptInput.Input />
+                <PromptInput.Attach />
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+          <Showcase.Row label="tools">
+            <div className="w-72">
+              <PromptInput aria-label="도구" promptInput={withTools}>
+                <PromptInput.Input />
+                <PromptInput.ActionMenu />
+                <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
+                  웹 검색
+                </PromptInput.Tool>
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+          <Showcase.Row label="disabled">
+            <div className="w-72">
+              <PromptInput aria-label="비활성" disabled defaultValue="보낼 수 없음">
+                <PromptInput.Input />
+                <PromptInput.Attach />
+              </PromptInput>
+            </div>
+          </Showcase.Row>
+        </Showcase.Section>
+      </Showcase>
+    );
+  },
+};
+
+export const SendAMessage: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          'Enter 는 보내고 Shift+Enter 는 줄을 바꿉니다. 한글처럼 조합 중인 글자를 확정하는 Enter 는 보내지 않습니다. 보내면 입력이 비워지고, 비어 있으면 Enter 도 보내기 버튼도 보내지 않습니다.',
+          'onSend 는 { text, files, tools } 를 받습니다. Enter 는 보내고 Shift+Enter 는 줄을 바꿉니다. 한글처럼 조합 중인 글자를 확정하는 Enter 는 보내지 않습니다. 보내면 입력이 비워지고, 비어 있으면 Enter 도 보내기 버튼도 보내지 않습니다.',
       },
     },
   },
@@ -159,19 +198,26 @@ export const EnterToSend: Story = {
   },
 };
 
-export const Attachments: Story = {
-  args: { accept: 'image/*,.pdf,.txt', maxCount: 3 },
-  render: (args) => (
-    <PromptInput {...args}>
-      <PromptInput.Input placeholder="파일에 대해 물어보세요" />
-      <PromptInput.Attach />
-    </PromptInput>
-  ),
+export const AttachFiles: Story = {
+  render: function Render(args) {
+    const promptInput = usePromptInput({
+      attachments: { accept: 'image/*,.pdf,.txt', maxCount: 3 },
+    });
+
+    return (
+      <div className="w-96">
+        <PromptInput {...args} promptInput={promptInput}>
+          <PromptInput.Input placeholder="파일에 대해 물어보세요" />
+          <PromptInput.Attach />
+        </PromptInput>
+      </div>
+    );
+  },
   parameters: {
     docs: {
       description: {
         story:
-          'PromptInput.Attach 는 파일을 고르는 버튼입니다. 입력창에 파일을 끌어다 놓거나 붙여넣어도 첨부되고, 첨부한 파일은 위 바에 FileField 목록으로 보입니다. 글 없이 파일만 보내도 됩니다.',
+          'PromptInput.Attach 는 파일을 고르는 버튼입니다. 받을 파일은 usePromptInput 의 attachments(accept, maxSize, maxCount, onReject)로 정하고, 결과를 promptInput 으로 넘깁니다. 입력창에 파일을 끌어다 놓거나 붙여넣어도 첨부되고, 첨부한 파일은 위 바에 FileField 목록으로 보입니다. 글 없이 파일만 보내도 됩니다.',
       },
     },
   },
@@ -192,7 +238,7 @@ export const Attachments: Story = {
   },
 };
 
-export const Streaming: Story = {
+export const StopAStreamingReply: Story = {
   args: {
     onSend: fn(() => new Promise<void>((resolve) => setTimeout(resolve, A_REPLY_TAKES))),
   },
@@ -200,19 +246,21 @@ export const Streaming: Story = {
     const [status, setStatus] = useState<PromptInput.Status>('idle');
 
     return (
-      <PromptInput
-        className={args.className}
-        status={status}
-        onSend={async (message) => {
-          setStatus('streaming');
-          await args.onSend?.(message);
-          setStatus('idle');
-        }}
-        onStop={() => {
-          args.onStop?.();
-          setStatus('idle');
-        }}
-      />
+      <div className="w-96">
+        <PromptInput
+          aria-label="메시지"
+          status={status}
+          onSend={async (message) => {
+            setStatus('streaming');
+            await args.onSend?.(message);
+            setStatus('idle');
+          }}
+          onStop={() => {
+            args.onStop?.();
+            setStatus('idle');
+          }}
+        />
+      </div>
     );
   },
   parameters: {
@@ -244,25 +292,29 @@ export const Streaming: Story = {
   },
 };
 
-export const Tools: Story = {
+export const AddToolsToTheBar: Story = {
   render: (args) => (
-    <PromptInput {...args}>
-      <PromptInput.Input placeholder="학사 일정, 장학금, 셔틀버스… 무엇이든 물어보세요" />
-      <PromptInput.ActionMenu>
-        <PromptInput.AddAttachments />
-        <Menu.Item>
-          <CameraIcon />
-          사진 찍기
-        </Menu.Item>
-      </PromptInput.ActionMenu>
-      <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
-        웹 검색
-      </PromptInput.Tool>
-      <Select size="tiny" variant="soft" defaultValue="fast" aria-label="모델" className="w-auto">
-        <Select.Item value="fast">빠른 답</Select.Item>
-        <Select.Item value="deep">깊은 생각</Select.Item>
-      </Select>
-    </PromptInput>
+    <div className="w-96">
+      <PromptInput {...args}>
+        <PromptInput.Input placeholder="학사 일정, 장학금, 셔틀버스… 무엇이든 물어보세요" />
+        <PromptInput.ActionMenu>
+          <PromptInput.AddAttachments />
+          <Menu.Item>
+            <CameraIcon />
+            사진 찍기
+          </Menu.Item>
+        </PromptInput.ActionMenu>
+        <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
+          웹 검색
+        </PromptInput.Tool>
+        <div>
+          <Select size="tiny" variant="soft" defaultValue="fast" aria-label="모델">
+            <Select.Item value="fast">빠른 답</Select.Item>
+            <Select.Item value="deep">깊은 생각</Select.Item>
+          </Select>
+        </div>
+      </PromptInput>
+    </div>
   ),
   parameters: {
     docs: {
@@ -274,10 +326,7 @@ export const Tools: Story = {
   },
   play: async ({ canvasElement, userEvent, args }) => {
     await userEvent.click(button(canvasElement, '웹 검색'));
-    await expect(button(canvasElement, '웹 검색')).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    await expect(button(canvasElement, '웹 검색')).toHaveAttribute('aria-pressed', 'true');
 
     await userEvent.type(textbox(canvasElement), '장학금 신청 기간{Enter}');
     await expect(args.onSend).toHaveBeenCalledOnce();
@@ -289,12 +338,12 @@ export const Tools: Story = {
   },
 };
 
-export const Suggestions: Story = {
+export const FillTheInputFromSuggestions: Story = {
   render: function Render(args) {
     const [draft, setDraft] = useState('');
 
     return (
-      <div className="flex w-96 flex-col gap-3">
+      <div className="grid w-96 gap-3">
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((suggestion) => (
             <Chip key={suggestion} onClick={() => setDraft(suggestion)}>
@@ -302,7 +351,12 @@ export const Suggestions: Story = {
             </Chip>
           ))}
         </div>
-        <PromptInput value={draft} onValueChange={setDraft} onSend={args.onSend} />
+        <PromptInput
+          aria-label="메시지"
+          value={draft}
+          onValueChange={setDraft}
+          onSend={args.onSend}
+        />
       </div>
     );
   },

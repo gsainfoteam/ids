@@ -1,12 +1,12 @@
 'use client';
 
-import { PasswordFieldCapsLock } from './caps-lock';
 import { PasswordFieldContext } from './context';
-import { PasswordFieldInput } from './input';
+import { useInternalPasswordField } from './hooks/use-password-field';
+import { PasswordFieldCapsLock } from './parts/caps-lock';
+import { PasswordFieldInput } from './parts/input';
+import { PasswordFieldVisibilityToggle } from './parts/visibility-toggle';
 import { passwordFieldStyle } from './style';
-import { usePasswordField } from './use-password-field';
-import { PasswordFieldVisibilityToggle } from './visibility-toggle';
-import { type FieldSurfaceVariant } from '../../../internal/surfaces/field-surface';
+import { type FieldSurfaceVariant } from '../../../internal/surfaces/lib/field-surface';
 import {
   Adornments,
   TextControlClear,
@@ -14,6 +14,7 @@ import {
   countOf,
   splitAroundInput,
   stateAttributes,
+  writesNoneOf,
   type TextControlState,
 } from '../../../internal/text-control';
 import { invariant } from '../../../utils';
@@ -34,13 +35,10 @@ export function PasswordFieldRoot({
   variant = 'outline',
   size,
   disabled,
-  invalid,
   onValueChange,
   visible,
   defaultVisible = false,
   onVisibleChange,
-  hideVisibilityToggle = false,
-  hideCapsLock = false,
   className,
   style,
   children,
@@ -53,19 +51,21 @@ export function PasswordFieldRoot({
     () => <PasswordFieldInput />,
     'PasswordField',
   );
-  const toggles = countOf(items, PasswordFieldVisibilityToggle);
-  const capsLocks = countOf(items, PasswordFieldCapsLock);
   invariant(
-    toggles <= 1,
+    countOf(items, PasswordFieldVisibilityToggle) <= 1,
     '`<PasswordField>` accepts at most one `<PasswordFieldVisibilityToggle />`.',
   );
-  invariant(capsLocks <= 1, '`<PasswordField>` accepts at most one `<PasswordFieldCapsLock />`.');
+  invariant(
+    countOf(items, PasswordFieldCapsLock) <= 1,
+    '`<PasswordField>` accepts at most one `<PasswordFieldCapsLock />`.',
+  );
+  const own = [PasswordFieldVisibilityToggle, PasswordFieldCapsLock, TextControlClear];
+  const drawsDefaultParts = writesNoneOf(items, [PasswordFieldInput, ...own]);
 
-  const field = usePasswordField({
+  const field = useInternalPasswordField({
     rootProps,
     input: input.props,
     disabled,
-    invalid,
     onValueChange,
     visible,
     defaultVisible,
@@ -74,7 +74,6 @@ export function PasswordFieldRoot({
   });
   const state: PasswordFieldState = { size: resolvedSize, variant, ...field.state };
   const styles = passwordFieldStyle({ variant, size: resolvedSize });
-  const own = [PasswordFieldVisibilityToggle, PasswordFieldCapsLock, TextControlClear];
 
   return (
     <PasswordFieldContext
@@ -110,8 +109,12 @@ export function PasswordFieldRoot({
             marker="password-field"
             className={styles.adornment()}
           />
-          {!hideCapsLock && capsLocks === 0 && <PasswordFieldCapsLock />}
-          {!hideVisibilityToggle && toggles === 0 && <PasswordFieldVisibilityToggle />}
+          {drawsDefaultParts && (
+            <>
+              <PasswordFieldCapsLock />
+              <PasswordFieldVisibilityToggle />
+            </>
+          )}
         </div>
       </TextControlContext>
     </PasswordFieldContext>

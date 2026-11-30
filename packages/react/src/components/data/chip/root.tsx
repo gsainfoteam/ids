@@ -1,29 +1,23 @@
 'use client';
 
-import { isValidElement, useCallback, useState, type ReactNode } from 'react';
+import { isValidElement, type ReactNode } from 'react';
 
-import { ChipClose } from './close';
 import { ChipContext } from './context';
-import { ChipLabel } from './label';
+import { useInternalChip } from './hooks/use-chip';
+import { useInternalChipInteraction } from './hooks/use-chip-interaction';
+import { ChipClose } from './parts/close';
+import { ChipLabel } from './parts/label';
 import { chipStyle } from './style';
-import { useChip } from './use-chip';
-import { interactiveDataProps, useInteractive } from '../../../hooks/use-interactive';
-import { resolveState } from '../../../internal/state-props';
-import { elementTypeOf, flattenFragments, mergeRefs } from '../../../utils';
+import { interactiveDataProps } from '../../../hooks/use-interactive';
+import { resolveState } from '../../../internal/lib/state-props';
+import { elementTypeOf, flattenFragments } from '../../../utils';
 import { Slot } from '../../utility/slot';
 
 import type { Chip } from '.';
 
 export type ChipVariant = 'solid' | 'soft' | 'outline';
 export type ChipColorScheme =
-  | 'neutral'
-  | 'primary'
-  | 'secondary'
-  | 'tertiary'
-  | 'success'
-  | 'warning'
-  | 'danger'
-  | 'info';
+  'neutral' | 'primary' | 'secondary' | 'tertiary' | 'success' | 'warning' | 'danger' | 'info';
 
 function flag(on: boolean) {
   return on ? '' : undefined;
@@ -54,7 +48,7 @@ function arrange(content: ReactNode, removable: boolean) {
 export function ChipRoot({
   variant = 'soft',
   colorScheme = 'neutral',
-  size = 'standard',
+  size: sizeProp,
   selected,
   defaultSelected,
   onSelectedChange,
@@ -78,7 +72,7 @@ export function ChipRoot({
   onInteractionChange,
   ...rest
 }: Chip.Props) {
-  const chip = useChip({
+  const chip = useInternalChip({
     selected,
     defaultSelected,
     onSelectedChange,
@@ -86,36 +80,26 @@ export function ChipRoot({
     hasClick: onClick !== undefined,
     disabled,
   });
+  const size = sizeProp ?? chip.groupSize ?? 'standard';
   const rootIsButton = chip.interactive && !asChild;
-  const [innerFocusVisible, setInnerFocusVisible] = useState(false);
-  const { state: interaction, handlers } = useInteractive<HTMLElement>({
-    disabled,
-    onInteractionChange,
-    onKeyDown: (event) => {
-      onKeyDown?.(event);
-      if (!event.defaultPrevented && rootIsButton && event.target === event.currentTarget)
-        chip.removeOnKey(event);
-    },
-    onKeyUp,
-    onFocus: (event) => {
-      onFocus?.(event);
-      if (event.target !== event.currentTarget)
-        setInnerFocusVisible((event.target as Element).matches(':focus-visible'));
-    },
-    onBlur: (event) => {
-      onBlur?.(event);
-      setInnerFocusVisible(false);
-    },
-    onPointerEnter,
-    onPointerLeave,
-    onPointerDown,
-    onPointerUp,
-    onPointerCancel,
-  });
-  const mergedRef = useCallback(
-    (node: HTMLElement | null) => mergeRefs(chip.rootRef, ref)(node),
-    [chip.rootRef, ref],
-  );
+  const { interaction, handlers, innerFocusVisible, mergedRef, toggleOnClick } =
+    useInternalChipInteraction({
+      chip,
+      rootIsButton,
+      disabled,
+      ref,
+      onClick,
+      onInteractionChange,
+      onKeyDown,
+      onKeyUp,
+      onFocus,
+      onBlur,
+      onPointerEnter,
+      onPointerLeave,
+      onPointerDown,
+      onPointerUp,
+      onPointerCancel,
+    });
 
   const state: Chip.State = {
     ...interaction,
@@ -124,8 +108,9 @@ export function ChipRoot({
     removable: chip.removable,
     interactive: chip.interactive,
   };
-  const styles = chipStyle({ variant, colorScheme, size, interactive: chip.interactive });
   const content = resolveState(children, state);
+  const dot = !asChild && !chip.removable && flattenFragments(content).length === 0;
+  const styles = chipStyle({ variant, colorScheme, size, dot, interactive: chip.interactive });
   const Root = asChild ? Slot : rootIsButton ? 'button' : 'span';
 
   return (
@@ -146,18 +131,16 @@ export function ChipRoot({
         {...(rootIsButton ? { type: 'button' as const, disabled } : {})}
         {...(chip.selectable ? { 'aria-pressed': chip.selected } : {})}
         {...(!rootIsButton && disabled ? { 'aria-disabled': true } : {})}
+        {...(dot && !rootIsButton && rest['aria-label'] !== undefined ? { role: 'img' } : {})}
         {...rest}
         {...handlers}
         ref={mergedRef}
-        onClick={(event) => {
-          onClick?.(event);
-          if (event.defaultPrevented || disabled) return;
-          if (chip.selectable) chip.toggle();
-        }}
+        onClick={toggleOnClick}
         data-chip=""
         data-variant={variant}
         data-color-scheme={colorScheme}
         data-size={size}
+        data-dot={flag(dot)}
         data-selected={flag(chip.selected)}
         data-removable={flag(chip.removable)}
         data-interactive={flag(chip.interactive)}

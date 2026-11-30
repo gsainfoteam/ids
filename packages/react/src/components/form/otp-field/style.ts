@@ -1,4 +1,4 @@
-import { fieldSurface } from '../../../internal/surfaces/field-surface';
+import { fieldSurface } from '../../../internal/surfaces/lib/field-surface';
 import { cn, tv } from '../../../utils';
 
 import type { OTPFieldVariant } from '.';
@@ -8,7 +8,7 @@ const noIosFocusZoom = cn('text-base');
 
 export const otpFieldStyle = tv({
   slots: {
-    root: 'group/otp relative inline-flex items-center gap-2 data-disabled:opacity-50',
+    root: 'group/otp relative flex w-full min-w-0 items-center gap-2 data-disabled:opacity-50',
     input: [
       'absolute inset-0 z-10 size-full cursor-text appearance-none border-0 bg-transparent p-0',
       'font-mono',
@@ -29,8 +29,7 @@ export const otpFieldStyle = tv({
     maskDot: 'size-2 rounded-full bg-current',
     separator: 'flex items-center text-neutral [&_svg]:size-4',
     caret: 'pointer-events-none absolute inset-0 flex items-center justify-center',
-    caretLine:
-      'h-1/2 w-px animate-caret-blink bg-neutral-bold motion-reduce:animate-none',
+    caretLine: 'h-1/2 w-px animate-caret-blink bg-neutral-solid motion-reduce:animate-none',
   },
   variants: {
     variant: {

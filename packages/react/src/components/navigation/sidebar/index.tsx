@@ -1,23 +1,26 @@
 import { type ComponentProps, type ReactNode } from 'react';
 
-import { SidebarFooter, type SidebarFooterProps } from './footer';
+import { SidebarFooter, type SidebarFooterProps } from './parts/footer';
+import { SidebarGroup, type SidebarGroupCollapse, type SidebarGroupProps } from './parts/group';
+import { SidebarGroupLabel, type SidebarGroupLabelProps } from './parts/group-label';
 import {
-  SidebarGroup,
+  SidebarGroupTree,
   type SidebarGroupItemState,
-  type SidebarGroupItemsProps,
-  type SidebarGroupProps,
-} from './group';
-import { SidebarHeader, type SidebarHeaderProps } from './header';
-import { SidebarInset, type SidebarInsetProps } from './inset';
-import { SidebarItem, type SidebarItemProps } from './item';
-import { SidebarProvider, type SidebarProviderProps } from './provider';
+  type SidebarGroupTreeProps,
+  type SidebarGroupTreeSortable,
+} from './parts/group-tree';
+import { SidebarHeader, type SidebarHeaderProps } from './parts/header';
+import { SidebarInset, type SidebarInsetProps } from './parts/inset';
+import { SidebarItem, type SidebarItemProps } from './parts/item';
+import { SidebarProvider, type SidebarProviderProps } from './parts/provider';
+import { SidebarTrigger, type SidebarTriggerProps } from './parts/trigger';
 import { SidebarRoot } from './root';
 import { sidebarStyle, type SidebarCollapsibleMode, type SidebarVariant } from './style';
-import { SidebarTrigger, type SidebarTriggerProps } from './trigger';
 import { findElementOfType } from '../../../utils';
 
-import type { SidebarMove, SidebarPlace, SidebarTreeItem } from './tree';
-import type { Hotkey } from '@tanstack/react-hotkeys';
+import type { SidebarInstance } from './hooks/use-sidebar';
+import type { SidebarMove, SidebarPlace, SidebarTreeItem } from './lib/tree';
+import type { AccessibleName } from '../../../internal/lib/accessible-name';
 
 export function Sidebar(props: Sidebar.Props) {
   return <SidebarRoot {...props} />;
@@ -28,18 +31,15 @@ const SIDEBARS = new Set<unknown>([Sidebar, SidebarRoot]);
 export namespace Sidebar {
   export type Variant = SidebarVariant;
   export type CollapsibleMode = SidebarCollapsibleMode;
+  export type Instance = SidebarInstance;
 
-  export type Props = Omit<ComponentProps<'aside'>, 'children'> & {
-    value?: string;
-    variant?: Variant;
-    collapsible?: boolean | CollapsibleMode;
-    collapsed?: boolean;
-    defaultCollapsed?: boolean;
-    onCollapsedChange?: (collapsed: boolean) => void;
-    shortcut?: Hotkey | false;
-    persist?: string;
-    children?: ReactNode;
-  };
+  export type Props = Omit<ComponentProps<'aside'>, 'children'> &
+    AccessibleName & {
+      value?: string;
+      variant?: Variant;
+      sidebar?: Instance;
+      children?: ReactNode;
+    };
 
   export const Header = SidebarHeader;
   export namespace Header {
@@ -48,13 +48,31 @@ export namespace Sidebar {
 
   export type TreeItem<T> = SidebarTreeItem<T>;
 
-  export const Group = SidebarGroup;
+  export function Group(props: Group.Props) {
+    return <SidebarGroup {...props} />;
+  }
+
+  Group.displayName = 'Sidebar.Group';
+
   export namespace Group {
     export type Props = SidebarGroupProps;
-    export type ItemsProps<T extends TreeItem<T>> = SidebarGroupItemsProps<T>;
+    export type Collapse = SidebarGroupCollapse;
+    export type LabelProps = SidebarGroupLabelProps;
+    export type TreeProps<T extends TreeItem<T>> = SidebarGroupTreeProps<T>;
     export type ItemState = SidebarGroupItemState;
+    export type Sortable<T> = SidebarGroupTreeSortable<T>;
     export type Move<T> = SidebarMove<T>;
     export type Place<T> = SidebarPlace<T>;
+
+    export const Label = SidebarGroupLabel;
+    export namespace Label {
+      export type Props = SidebarGroupLabelProps;
+    }
+
+    export const Tree = SidebarGroupTree;
+    export namespace Tree {
+      export type Props<T extends TreeItem<T>> = SidebarGroupTreeProps<T>;
+    }
   }
 
   export const Item = SidebarItem;
@@ -97,3 +115,5 @@ export namespace Sidebar {
 }
 
 export type { SidebarCollapsibleMode, SidebarVariant } from './style';
+export { useSidebar } from './hooks/use-sidebar';
+export type { SidebarCollapse, SidebarInstance, SidebarOptions } from './hooks/use-sidebar';

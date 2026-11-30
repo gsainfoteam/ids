@@ -5,8 +5,9 @@ import { expect, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { Empty, IdsProvider, Link } from '../src';
+import { defineIdsLocale, Empty, IdsProvider, Link } from '../src';
 import { testTheme } from './theme';
+import { en } from '../src/locales/en';
 
 type RouterState = { isActive: boolean };
 type RouterLinkProps = Omit<ComponentProps<'a'>, 'children' | 'className' | 'style'> & {
@@ -77,12 +78,15 @@ test('the rel the app gives wins, and other targets get no hint', async () => {
   expect(same.element().querySelector('[data-link-new-tab]')).toBeNull();
 });
 
-test('the hint follows the IdsProvider translate', async () => {
+test('the hint follows the IdsProvider locale', async () => {
+  const hint = defineIdsLocale({
+    language: 'en',
+    tag: 'en-US',
+    messages: { link: { newTab: '(opens in a new tab)' } },
+    base: en,
+  });
   const screen = await render(
-    <IdsProvider
-      theme={testTheme}
-      translate={(key) => (key === 'link.newTab' ? '(opens in a new tab)' : undefined)}
-    >
+    <IdsProvider theme={testTheme} locale={hint}>
       <Link href="https://www.gist.ac.kr" target="_blank">
         GIST
       </Link>
@@ -181,6 +185,27 @@ test('neutral follows the surrounding text color', async () => {
   );
   const link = screen.getByRole('link').element() as HTMLElement;
   expect(getComputedStyle(link).color).toBe('rgb(1, 2, 3)');
+});
+
+test('a neutral link to the current page takes the primary color, and keeps it on hover', async () => {
+  const screen = await render(
+    <IdsProvider theme={testTheme}>
+      <p style={{ color: 'rgb(1, 2, 3)' }}>
+        <Link href="#a" data-testid="primary">
+          Primary
+        </Link>
+        <Link href="#b" colorScheme="neutral" underline="none" aria-current="page">
+          Current
+        </Link>
+      </p>
+    </IdsProvider>,
+  );
+  const primary = getComputedStyle(screen.getByTestId('primary').element()).color;
+  const current = screen.getByRole('link', { name: 'Current' });
+
+  expect(getComputedStyle(current.element()).color).toBe(primary);
+  await userEvent.hover(current);
+  expect(getComputedStyle(current.element()).color).toBe(primary);
 });
 
 test('inside Empty.Description a Link keeps its own underline offset', async () => {

@@ -1,6 +1,7 @@
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ComponentProps } from 'react';
 
-import { type KbdKeys, type KbdLabels, type KbdPlatform } from './keys';
+import { type KbdKeys, type KbdLabels, type KbdPlatform } from './lib/keys';
+import { KbdSeparator, type KbdSeparatorProps } from './parts/separator';
 import { KbdRoot } from './root';
 import { kbdStyle } from './style';
 
@@ -26,10 +27,16 @@ export namespace Kbd {
     size?: IdsSize;
     platform?: Platform;
     labels?: Labels;
-    separator?: ReactNode;
     className?: string | ((state: State) => string | undefined);
   };
 
+  export type SeparatorProps = KbdSeparatorProps;
+
+  export const Separator = KbdSeparator;
+  export namespace Separator {
+    export type Props = KbdSeparatorProps;
+  }
+
   export const Style = kbdStyle;
 }
-export type { KbdKeys, KbdLabel, KbdLabels, KbdPlatform } from './keys';
+export type { KbdKeys, KbdLabel, KbdLabels, KbdPlatform } from './lib/keys';

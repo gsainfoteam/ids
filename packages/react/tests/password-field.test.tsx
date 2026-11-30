@@ -199,7 +199,7 @@ test('disabled/invalid overrides and hidden auto toggle while explicit compositi
   const screen = await render(
     <Field disabled invalid={false}>
       <Field.Label>Password</Field.Label>
-      <PasswordField name="password" invalid defaultValue="secret" />
+      <PasswordField name="password" aria-invalid defaultValue="secret" />
     </Field>,
   );
   const input = screen.getByLabelText('Password');
@@ -211,11 +211,13 @@ test('disabled/invalid overrides and hidden auto toggle while explicit compositi
   await expect.element(input).toHaveAttribute('type', 'password');
 
   await screen.rerender(
-    <PasswordField aria-label="Password" name="password" hideVisibilityToggle />,
+    <PasswordField aria-label="Password" name="password">
+      <PasswordField.Input />
+    </PasswordField>,
   );
   await expect.element(toggle).not.toBeInTheDocument();
   await screen.rerender(
-    <PasswordField aria-label="Password" name="password" hideVisibilityToggle>
+    <PasswordField aria-label="Password" name="password">
       <>
         <PasswordField.Input />
         <PasswordField.VisibilityToggle />
@@ -376,6 +378,7 @@ test('Input values win over root values, but root and Input handlers both run', 
       onChange={() => changes.push('root')}
     >
       <PasswordField.Input name="new-password" onChange={() => changes.push('input')} />
+      <PasswordField.VisibilityToggle />
     </PasswordField>,
   );
   const input = screen.getByLabelText('Password');
@@ -412,7 +415,10 @@ test('sentinel inside a Fragment splits leading and trailing; the toggle stays u
     </PasswordField>,
   );
   const input = screen.getByLabelText('Password');
-  expect(layoutOf(shellOf(input))).toEqual(['Lead', 'INPUT', 'BUTTON', 'Trail', 'CAPS']);
+  expect(
+    layoutOf(shellOf(input)),
+    'a written part leaves out the default Caps Lock indicator',
+  ).toEqual(['Lead', 'INPUT', 'BUTTON', 'Trail']);
   await userEvent.click(screen.getByRole('button', { name: SHOW }));
   await expect.element(input).toHaveAttribute('type', 'text');
 });
@@ -476,7 +482,12 @@ test('the Caps Lock indicator follows the modifier state while the input has foc
     .spyOn(KeyboardEvent.prototype, 'getModifierState')
     .mockImplementation((key) => key === 'CapsLock' && capsLockOn);
   try {
-    const screen = await render(<PasswordField aria-label="Password" name="password" />);
+    const screen = await render(
+      <PasswordField aria-label="Password" name="password">
+        <PasswordField.Input />
+        <PasswordField.CapsLock label="Caps Lock이 켜져 있습니다." />
+      </PasswordField>,
+    );
     const input = screen.getByLabelText('Password');
     const indicator = screen.getByTitle('Caps Lock이 켜져 있습니다.');
     const status = screen.getByRole('status');
@@ -503,7 +514,10 @@ test('the Caps Lock indicator follows the modifier state while the input has foc
       .not.toBeInTheDocument();
 
     await screen.rerender(
-      <PasswordField key="hidden" aria-label="Password" name="password" hideCapsLock />,
+      <PasswordField key="hidden" aria-label="Password" name="password">
+        <PasswordField.Input />
+        <PasswordField.VisibilityToggle />
+      </PasswordField>,
     );
     await expect.element(status).not.toBeInTheDocument();
     await screen.rerender(
@@ -572,7 +586,7 @@ test('onValueChange, the shell state and a Clear part with Escape', async () => 
     <PasswordField
       aria-label="Password"
       name="password"
-      invalid
+      aria-invalid
       onValueChange={(value) => values.push(value)}
     >
       <PasswordField.Input />
@@ -606,4 +620,21 @@ test('typing hints default off, and the toggle icon can follow the state', async
   expect(icon().dataset.icon).toBe('closed');
   await userEvent.click(screen.getByRole('button', { name: SHOW }));
   expect(icon().dataset.icon).toBe('open');
+});
+
+test('the default Caps Lock indicator has no text of its own', async () => {
+  const modifierState = vi
+    .spyOn(KeyboardEvent.prototype, 'getModifierState')
+    .mockImplementation((key) => key === 'CapsLock');
+  try {
+    const screen = await render(<PasswordField aria-label="Password" name="password" />);
+    node(screen.getByLabelText('Password')).focus();
+    await userEvent.keyboard('a');
+    const indicator = () => screen.container.querySelector('[data-password-field-caps-lock]');
+    await expect.poll(indicator).not.toBeNull();
+    expect(indicator()!.hasAttribute('title')).toBe(false);
+    await expect.element(screen.getByRole('status')).toBeEmptyDOMElement();
+  } finally {
+    modifierState.mockRestore();
+  }
 });

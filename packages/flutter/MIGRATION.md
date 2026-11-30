@@ -29,18 +29,18 @@ git show ed74578:packages/flutter/example/lib/components/card_usecase.dart
 
 - **이름.** 컴포넌트에는 `Ids` prefix를 붙이지 않는다. 생성 토큰 타입과 `IdsProvider`·`IdsScope`·`IdsTheme` 같은 테마 타입에만 붙인다. Flutter SDK·Material과 이름이 겹치면 사용하는 쪽이 `as ids`로 import한다.
 - **상태.** `Interactive`가 상태를 감지하고, 컴포넌트는 hover·press를 state layer로 표현한다. 배경 위에 전경색(React의 `currentColor`)을 `IdsStateOpacity.hover`(0.06), `.press`(0.1)로 덮는다. React `state-layer`와 같은 계산이다. StateMask 위젯은 만들지 않는다. `Interactive`는 상태만 내보내고, state layer·focus ring·disabled는 control surface 값이 정한다. React의 `useInteractive` / `control-surface.ts`와 같은 분리다. Flutter에는 `:focus-visible`이 없으므로 `TextField`도 `Interactive`를 쓴다.
-- **토큰.** 색, 모서리, 치수, 글자는 `IdsProvider.of(context)`에서 읽는다. 색은 `colors`의 역할(`bgNeutralSubtle` `textNeutral` `borderNeutral` …), 모서리는 `shape(radius: radius.x)`(테마가 round면 둥근 사각형, squircle이면 `RoundedSuperellipseBorder`. 반지름 숫자는 둘이 같다), 치수는 `dimension(값)`, 글자는 `textStyle(IdsTypography.x, color:)`다. React가 spacing 눈금으로 쓰는 값은 `dimension`을 거쳐 테마 `scale`을 따르고, px로 쓰는 값(테두리, 링 두께)은 거치지 않는다. 컴포넌트 치수는 각 컴포넌트 안의 상수로 둔다. 상태 알파는 core의 `tokens/state.json`에 있고 `pnpm codegen`이 `IdsStateOpacity`로 쓴다. 손으로 적지 않는다.
-- **enum.** 여러 컴포넌트가 공유하는 축(`IdsSize` `IdsVariant`, React가 `internal/`이나 `tokens/`에 둔 타입)은 `packages/core/tokens/enums.json`에서 생성한다. 컴포넌트 하나만 쓰는 축(React가 그 컴포넌트 폴더에 둔 타입)은 그 컴포넌트 파일의 enum으로 두고, 값은 React와 같게 한다. Flutter가 새 값을 정하지 않는다.
-- **`colorScheme`.** 컴포넌트 색은 `colorScheme` prop이고 값은 `primary` `secondary` `tertiary` `neutral` `danger` `success` `warning` `info`다. 이름이 `colors`의 계열 이름과 같아서 역할을 `colors['bg-$name']`로 읽는다. 공유 축이므로 처음 쓰는 컴포넌트에서 `enums.json`에 올린다.
+- **토큰.** 색, 모서리, 치수, 글자는 `IdsProvider.of(context)`에서 읽는다. 색은 `colors`의 역할(`bgNeutralSoft` `textNeutral` `borderNeutral` …), 모서리는 `shape(radius: radius.x)`(테마가 round면 둥근 사각형, squircle이면 `RoundedSuperellipseBorder`. 반지름 숫자는 둘이 같다), 치수는 `dimension(값)`, 글자는 `textStyle(IdsTypography.x, color:)`다. React가 spacing 눈금으로 쓰는 값은 `dimension`을 거쳐 테마 `scale`을 따르고, px로 쓰는 값(테두리, 링 두께)은 거치지 않는다. 컴포넌트 치수는 각 컴포넌트 안의 상수로 둔다. 상태 알파는 core의 `tokens/state.tokens.json`에 있고 `pnpm codegen`이 `IdsStateOpacity`로 쓴다. 손으로 적지 않는다.
+- **enum.** 여러 컴포넌트가 공유하는 축(`IdsSize` `IdsVariant`, React가 `internal/`이나 `tokens/`에 둔 타입)은 `packages/core/config/enums.json`에서 생성한다. 이 표의 이름은 소문자 한 단어여야 한다. 컴포넌트 하나만 쓰는 축(React가 그 컴포넌트 폴더에 둔 타입)은 그 컴포넌트 파일의 enum으로 두고, 값은 React와 같게 한다. Flutter가 새 값을 정하지 않는다.
+- **`colorScheme`.** 컴포넌트 색은 `colorScheme` prop이고 값은 `primary` `secondary` `tertiary` `neutral` `danger` `success` `warning` `info`다. React처럼 컴포넌트 파일의 enum(`BadgeColorScheme`)으로 둔다. 이름이 `colors`의 계열 이름과 같아서 역할을 `colors['bg-$name-solid']`, `colors['bg-$name-soft']`로 읽는다. neutral의 `text-scheme`은 `textNeutralStrong`이다.
 - **아이콘.** 기본 아이콘(Avatar fallback, Empty media 등)은 Material Icons를 쓴다.
 - **`Group`** 은 내부 전용이다. React처럼 export하지 않고 `ButtonGroup`·`ToggleGroup`이 공유한다.
 - **`Text`** 가 없는 동안 텍스트는 `IdsProvider.of(context).textStyle(IdsTypography.bodyB3Medium, color: ...)`를 `DefaultTextStyle`로 쓴다. 이름은 CSS의 `text-body-b3-medium`과 같다.
 
 ## widgetbook
 
-- usecase는 Storybook(React `index.stories.tsx`)과 같게 만든다. 스토리 이름·순서·문구·크기를 그대로 옮기고, 컴포넌트 하나가 한 페이지다.
+- usecase는 [CLAUDE.md](CLAUDE.md)의 Widgetbook 규칙을 따르고, 스토리 이름·순서·문구는 Storybook(React `index.stories.tsx`)과 같게 한다.
 - 링크는 `onPressed`로 옮긴다. `asChild`처럼 Flutter에 없는 동작만 보여 주는 스토리는 뺀다.
-- Flutter에 아직 없는 IDS 컴포넌트는 `example/lib/components/story_kit.dart`의 `StandIn*`(Material 위젯)으로 대신한다. usecase 파일은 Material 컨트롤을 직접 쓰지 않는다.
+- Flutter에 아직 없는 IDS 컴포넌트는 `example/lib/catalog/stand_ins.dart`의 `StandIn*`(Material 위젯)으로 대신한다. usecase 파일은 Material 컨트롤을 직접 쓰지 않는다.
 - 그 컴포넌트를 옮기는 PR에서 `StandIn*`을 지우고 usecase를 IDS 컴포넌트로 바꾼다.
 - `StandIn*`이 없는 컴포넌트가 필요한 스토리와 Gallery 칸은 빼 두고, 그 컴포넌트를 옮길 때 채운다.
 
@@ -75,23 +75,30 @@ git show ed74578:packages/flutter/example/lib/components/card_usecase.dart
 
 ## 색 역할 이름 변경
 
-React와 같은 문법(`{bg|text|border}-{계열}[-{세기}]`, 세기 `subtlest` < `subtler` < `subtle` < (없음) < `bold`)으로 바뀌었다. `IdsColors` 필드는 `lib/tokens/ids_color_roles.dart`가 `packages/core/color-roles.json`에서 만든다.
+React와 같은 문법으로 바뀌었다. 배경은 쓰임새(`bgBase`, `bgSurface`, `bgBlock`, `bgXSoft`, `bgXSolid`), 선과 글자는 세기(`borderX`, `borderXStrong`, `textX`, `textXStrong`), 배경 위 글자는 `textOn{배경}`이다. `IdsColors` 필드는 `lib/tokens/ids_color_roles.dart`가 `packages/core/config/color-roles.json`에서 만든다.
 
 | 예전 | 지금 |
 | --- | --- |
-| `colors.surface` | `colors.bgNeutralSubtlest` |
-| `colors.onSurface` | `colors.textNeutralBold` |
-| `bgXSoft` (`bgPrimarySoft`, `bgNeutralSoft` …) | `bgXSubtle` |
-| `textOnXSoft` | `textOnXSubtle` |
-| `bgXHover`, `bgXActive` | 없음. `IdsStateOpacity`로 state layer |
-| `bgXSoftHover`, `bgXSoftActive` | 없음. 위와 같다 |
+| `colors.surface` | `colors.bgBase` |
+| `colors.onSurface` | `colors.textNeutralStrong` |
+| `bgX` / `textOnX` (`bgPrimary` …) | `bgXSolid` / `textOnXSolid` |
+| `bgXSubtle` / `textOnXSubtle` | `bgXSoft` / `textOnXSoft` |
+| `bgXSubtler` | 없음. `bgXSoft` |
+| `bgNeutralSubtlest` / `textOnNeutralSubtlest` | `bgBase` / `textOnBase` |
+| `bgNeutralSubtler`, `IdsComponentColors.bgBand` | `bgBlock` |
+| `IdsComponentColors.bgPanel`, `IdsComponentShadows.shadowPanel` | `bgSurface`, `shadowSurface` |
+| `bgNeutralBold` / `textOnNeutralBold` | `bgNeutralSolid` / `textOnNeutralSolid` |
+| `textNeutralBold` | `textNeutralStrong` |
+| 색 선 `borderX` (브랜드, 상태) | `borderXStrong`. `borderX` 는 옅은 선 |
+| `bgXHover`, `bgXActive`, `bgXSoftHover`, `bgXSoftActive` | 없음. `IdsStateOpacity`로 state layer |
 | `IdsColorRoles.baseSlots` | 없음. `IdsColorRoles.neutralOnlySlots` |
+| 50~950 `IdsPalette` | `IdsRamp`. `IdsPalette(light:, dark:)` 는 모드마다 9색 |
 
 새로 생긴 것:
 
-- 모든 계열: `bgXSubtler`. light 는 팔레트 50, dark 는 950 을 `bgNeutralSubtlest` 쪽으로 절반(OKLab) 섞은 색
-- neutral만: `bgNeutralSubtlest`, `bgNeutralBold`, `textOnNeutralBold`, `textNeutralBold`
-- `IdsStateOpacity.hover` (0.06), `IdsStateOpacity.press` (0.1)
+- 모든 계열: `textXStrong`, `borderXStrong`
+- neutral만: `bgBase`, `bgSurface`, `bgBlock`과 `textOnBase`, `textOnSurface`, `textOnBlock`
+- `IdsStateOpacity.hover`·`.press` (0.06 / 0.1), `.tintHover`·`.tintPress` (0.08 / 0.12), `.fillHover`·`.fillPress` (0.1 / 0.18), `IdsStateLayer.fillColor`
 - `IdsColorRoles.slotsOf(family)`: neutral 이 아니면 `neutralOnlySlots`를 뺀다
 
 ## 옮겨야 할 규약
@@ -151,20 +158,20 @@ focusVisible = focused
 
 ### control surface — Button / IconButton / Toggle / IconToggle 공통
 
-[control-surface.ts](../react/src/internal/surfaces/control-surface.ts) 그대로. `colorScheme`이 계열 하나(X)를 고르고 variant가 그 계열의 역할을 쓴다. 역할은 `IdsProvider.of(context).colors`의 필드다(`bgPrimarySubtle`, `textOnPrimary` …). 치수는 `Button` 때 Figma로 덮어쓴다.
+[control-surface.ts](../react/src/internal/surfaces/control-surface.ts) 그대로. `colorScheme`이 계열 하나(X)를 고르고 variant가 그 계열의 역할을 쓴다. 역할은 `IdsProvider.of(context).colors`의 필드다(`bgPrimarySoft`, `textOnPrimarySolid` …). 치수는 `Button` 때 Figma로 덮어쓴다.
 
-| `colorScheme`                       | fill / on-fill                         | soft / on-soft                         | quiet             | ring            |
-| ----------------------------------- | -------------------------------------- | -------------------------------------- | ----------------- | --------------- |
-| `primary` `secondary` `tertiary`    | `bgX` / `textOnX`                      | `bgXSubtle` / `textOnXSubtle`          | `textNeutralBold` | `borderX`       |
-| `neutral`                           | `bgNeutralBold` / `textOnNeutralBold`  | `bgNeutralSubtle` / `textOnNeutralSubtle` | `textNeutralBold` | `borderPrimary` |
-| `danger` `success` `warning` `info` | `bgX` / `textOnX`                      | `bgXSubtle` / `textOnXSubtle`          | `textX`           | `borderX`       |
+| `colorScheme`                       | fill / on-fill                          | soft / on-soft                        | quiet               | ring                  |
+| ----------------------------------- | --------------------------------------- | ------------------------------------- | ------------------- | --------------------- |
+| `primary` `secondary` `tertiary`    | `bgXSolid` / `textOnXSolid`             | `bgXSoft` / `textOnXSoft`             | `textNeutralStrong` | `borderXStrong`       |
+| `neutral`                           | `bgNeutralSolid` / `textOnNeutralSolid` | `bgNeutralSoft` / `textOnNeutralSoft` | `textNeutralStrong` | `borderNeutralStrong` |
+| `danger` `success` `warning` `info` | `bgXSolid` / `textOnXSolid`             | `bgXSoft` / `textOnXSoft`             | `textX`             | `borderXStrong`       |
 
-|           | 배경 default                                    | hover / active               | 전경    | 테두리·그림자                         |
-| --------- | ----------------------------------------------- | ---------------------------- | ------- | ------------------------------------- |
-| `solid`   | fill                                            | state layer 0.06 / 0.1       | on-fill | 그림자 `shadow-xs`                    |
-| `soft`    | soft                                            | state layer 0.06 / 0.1       | on-soft | 없음                                  |
-| `outline` | `bgNeutralSubtlest` (dark: `bgNeutralSubtler`)  | state layer 0.06 / 0.1       | quiet   | 안쪽 1px `borderNeutral`, `shadow-xs` |
-| `ghost`   | 투명                                            | state layer 0.06 / 0.1       | quiet   | 없음                                  |
+|           | 배경 default                              | hover / active                                   | 전경    | 테두리·그림자                                                  |
+| --------- | ----------------------------------------- | ------------------------------------------------ | ------- | -------------------------------------------------------------- |
+| `solid`   | fill                                      | 검정 층 `fillHover` / `fillPress` (0.1 / 0.18)    | on-fill | 그림자 `shadow-xs`                                             |
+| `soft`    | soft                                      | 색 계열은 fill 층 0.08 / 0.12, neutral 은 0.06 / 0.1 | on-soft | 없음                                                           |
+| `outline` | `IdsComponentColors.bgControlOutline`     | 상태 계열은 fill 층 0.08 / 0.12, 그 밖은 0.06 / 0.1 | quiet   | 안쪽 1px `IdsComponentColors.borderControlOutline`, `shadow-xs` |
+| `ghost`   | 투명                                      | outline 과 같다                                  | quiet   | 없음                                                           |
 
 - state layer: 배경 위에 전경색을 `IdsStateOpacity.hover`·`.press` 알파로 한 겹 더 칠한다(`Color.lerp(background, foreground, IdsStateOpacity.hover)`, `theme_roles.dart` 의 `withStateLayer`와 같은 계산). 어두운 글자 아래에서는 어두워지고 밝은 글자 아래에서는 밝아진다. 테마가 이 두 층 아래의 글자 대비까지 지키도록 역할을 고른다(`theme_roles.dart`)
 - 테마 색은 `solid`·`soft`만 쓴다. `outline`·`ghost`는 중립(`quiet`)이다

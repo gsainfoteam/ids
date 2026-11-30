@@ -10,7 +10,7 @@ import { Button } from '../../action/button';
 import { Item } from '../../data/item';
 import { Field } from '../field';
 
-import { FileField } from '.';
+import { FileField, useFileField } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -33,21 +33,19 @@ const meta = {
   component: FileField,
   tags: ['autodocs'],
   argTypes: {
-    appearance: { control: 'radio', options: ['field', 'dropzone'] },
     variant: { control: 'radio', options: variants },
     size: { control: 'radio', options: sizes },
     multiple: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    'aria-invalid': { control: 'boolean' },
     disabled: { control: 'boolean' },
     readOnly: { control: 'boolean' },
   },
   args: {
     'aria-label': '첨부 파일',
-    appearance: 'field',
+    placeholder: '파일 선택',
     variant: 'outline',
     size: 'standard',
     onValueChange: fn(),
-    onReject: fn(),
   },
   render: (args) => (
     <div className="w-80">
@@ -63,6 +61,17 @@ const picker = (canvasElement: HTMLElement) =>
   canvasElement.querySelector<HTMLInputElement>('input[type=file]')!;
 
 export const Playground: Story = {};
+
+export const Usage: Story = {
+  render: () => (
+    <div className="w-80">
+      <Field>
+        <Field.Label>이력서</Field.Label>
+        <FileField accept=".pdf" placeholder="PDF 파일 선택" />
+      </Field>
+    </div>
+  ),
+};
 
 export const Gallery: Story = {
   render: () => (
@@ -84,31 +93,10 @@ export const Gallery: Story = {
         />
       </Showcase.Section>
 
-      <Showcase.Section
-        title="Dropzone · Variant"
-        description="appearance 가 dropzone 이면 파일을 끌어다 놓는 큰 영역이 됩니다. 허용 형식과 크기 제한은 영역 안에 미리 보입니다."
-      >
-        <Showcase.Row className="items-start">
-          {variants.map((variant) => (
-            <div key={variant} className="w-64">
-              <FileField
-                appearance="dropzone"
-                variant={variant}
-                multiple
-                accept="image/*,.pdf"
-                maxSize={5 * 1024 * 1024}
-                maxCount={3}
-                aria-label={variant}
-              />
-            </div>
-          ))}
-        </Showcase.Row>
-      </Showcase.Section>
-
       <Showcase.Section title="States">
         <Showcase.Row label="empty">
           <div className="w-80">
-            <FileField aria-label="비어 있음" />
+            <FileField aria-label="비어 있음" placeholder="파일 선택" />
           </div>
         </Showcase.Row>
         <Showcase.Row label="image">
@@ -139,19 +127,9 @@ export const Gallery: Story = {
             />
           </div>
         </Showcase.Row>
-        <Showcase.Row label="dropzone + list" className="items-start">
-          <div className="w-80">
-            <FileField
-              aria-label="끌어다 놓기"
-              appearance="dropzone"
-              multiple
-              defaultValue={[photo('cover.svg', '#22c55e'), pdf()]}
-            />
-          </div>
-        </Showcase.Row>
         <Showcase.Row label="invalid">
           <div className="w-80">
-            <FileField aria-label="잘못됨" invalid />
+            <FileField aria-label="잘못됨" placeholder="파일 선택" aria-invalid />
           </div>
         </Showcase.Row>
         <Showcase.Row label="disabled">
@@ -169,9 +147,10 @@ export const Gallery: Story = {
   ),
 };
 
-export const MultipleAndLimits: Story = {
+export const AcceptSeveralFilesWithLimits: Story = {
   render: function Render() {
     const [files, setFiles] = useState<File[]>([]);
+    const fileField = useFileField({ limits: { maxSize: 20, maxCount: 2 } });
 
     return (
       <form className="grid w-96 gap-3">
@@ -182,12 +161,26 @@ export const MultipleAndLimits: Story = {
             value={files}
             onValueChange={setFiles}
             accept=".txt"
-            maxSize={20}
-            maxCount={2}
+            fileField={fileField}
             name="attachments"
-            appearance="dropzone"
+            placeholder="텍스트 파일 선택"
             data-testid="file-picker"
-          />
+          >
+            <FileField.Limits>
+              {({ maxSize, maxCount }) => `TXT · 파일당 최대 ${maxSize} B · 최대 ${maxCount}개`}
+            </FileField.Limits>
+            <FileField.Rejection>
+              {({ file, reason }) =>
+                `${file.name}: ${
+                  reason === 'type'
+                    ? '텍스트 파일만 올릴 수 있습니다.'
+                    : reason === 'size'
+                      ? '20 B보다 큽니다.'
+                      : '최대 2개까지 고를 수 있습니다.'
+                }`
+              }
+            </FileField.Rejection>
+          </FileField>
           <Field.Hint>실제 업로드는 하지 않습니다.</Field.Hint>
         </Field>
         <output aria-label="파일 결과">{files.map((file) => file.name).join(', ')}</output>
@@ -198,7 +191,7 @@ export const MultipleAndLimits: Story = {
     docs: {
       description: {
         story:
-          '여러 파일은 목록에 쌓이고, 같은 파일은 다시 넣지 않습니다. accept, maxSize, maxCount 에 걸린 파일은 이유와 함께 알리고 나머지만 받습니다. 목록에서 지우면 포커스가 다음 파일로 갑니다.',
+          '여러 파일은 목록에 쌓이고, 같은 파일은 다시 넣지 않습니다. accept 와 useFileField 의 limits(maxSize, maxCount)에 걸린 파일은 빼고 나머지만 받습니다. 결과는 fileField 로 넘깁니다. FileField.Limits 의 자식 함수는 { accept, maxSize, maxCount } 를 받아 규칙을 적고, FileField.Rejection 의 자식 함수는 거부된 파일마다 { file, reason } 을 받아 이유를 적습니다. 목록에서 지우면 포커스가 다음 파일로 갑니다.',
       },
     },
   },
@@ -222,52 +215,20 @@ export const MultipleAndLimits: Story = {
   },
 };
 
-export const PasteAndDrop: Story = {
-  args: { appearance: 'dropzone', multiple: true, accept: 'image/*' },
-  parameters: {
-    docs: {
-      description: {
-        story:
-          '필드에 포커스를 두고 붙여넣으면 클립보드의 파일(스크린샷 등)이 들어갑니다. 파일을 끌어 올리면 영역 색이 바뀌고, 놓으면 받습니다. 글자나 링크를 끌어 오는 것은 무시합니다.',
-      },
-    },
-  },
-  play: async ({ canvas, canvasElement, userEvent, args }) => {
-    const trigger = canvas.getByRole('button', { name: '첨부 파일' });
-    trigger.focus();
-    const clipboard = new DataTransfer();
-    clipboard.items.add(photo('screenshot.svg'));
-    await userEvent.paste(clipboard);
-    await expect(args.onValueChange).toHaveBeenLastCalledWith([
-      expect.objectContaining({ name: 'screenshot.svg' }),
-    ]);
-    const root = canvasElement.querySelector('[data-file-field]')!;
-    const dragged = new DataTransfer();
-    dragged.items.add(photo('dropped.svg', '#8b5cf6'));
-    root.dispatchEvent(new DragEvent('dragenter', { bubbles: true, dataTransfer: dragged }));
-    await waitFor(() => expect(trigger).toHaveAttribute('data-dragging'));
-    root.dispatchEvent(
-      new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dragged }),
-    );
-    await waitFor(() => expect(trigger).not.toHaveAttribute('data-dragging'));
-    await expect(canvas.getAllByRole('listitem')).toHaveLength(2);
-  },
-};
-
-export const NativeForm: Story = {
+export const SubmitWithANativeForm: Story = {
   render: function Render() {
     const [submitted, setSubmitted] = useState<string | null>(null);
 
     return (
       <form
-        className="flex w-80 flex-col items-start gap-4"
+        className="grid w-80 gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           const file = new FormData(event.currentTarget).get('resume');
           setSubmitted(file instanceof File ? file.name : String(file));
         }}
       >
-        <Field className="w-full">
+        <Field>
           <Field.Label>이력서</Field.Label>
           <FileField name="resume" accept=".pdf" required />
         </Field>
@@ -304,7 +265,7 @@ export const NativeForm: Story = {
   },
 };
 
-export const ReactHookForm: Story = {
+export const ValidateWithReactHookForm: Story = {
   render: function Render() {
     const methods = useForm<{ resume: File | null }>({ defaultValues: { resume: null } });
     const [result, setResult] = useState('');
@@ -312,7 +273,7 @@ export const ReactHookForm: Story = {
     return (
       <FormProvider {...methods}>
         <form
-          className="flex w-80 flex-col items-start gap-4"
+          className="grid w-80 gap-4"
           noValidate
           onSubmit={methods.handleSubmit((data) => setResult(data.resume?.name ?? ''))}
         >
@@ -320,7 +281,6 @@ export const ReactHookForm: Story = {
             name="resume"
             controlMode="value"
             registerOptions={{ required: '파일을 첨부하세요.' }}
-            className="w-full"
           >
             <FormField.Label>이력서</FormField.Label>
             <FileField accept=".pdf" />
@@ -349,11 +309,10 @@ export const ReactHookForm: Story = {
   },
 };
 
-export const CustomItems: Story = {
-  args: { multiple: true, defaultValue: [photo('a.svg'), pdf('b.pdf')] },
-  render: (args) => (
+export const ListEachFileYourWay: Story = {
+  render: () => (
     <div className="w-80">
-      <FileField {...args}>
+      <FileField aria-label="첨부 파일" multiple defaultValue={[photo('a.svg'), pdf('b.pdf')]}>
         <FileField.Trigger />
         <FileField.List>
           {(files) =>
@@ -363,7 +322,7 @@ export const CustomItems: Story = {
                   <>
                     <FileField.Preview file={file} />
                     <Item.Content>
-                      <Item.Title truncate>
+                      <Item.Title overflow="truncate">
                         {index + 1}. {file.name}
                       </Item.Title>
                     </Item.Content>

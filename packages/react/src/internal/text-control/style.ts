@@ -1,5 +1,5 @@
 import { cn, tv } from '../../utils';
-import { fieldAction, fieldSurface, type FieldSurfaceVariant } from '../surfaces/field-surface';
+import { fieldAction, fieldSurface, type FieldSurfaceVariant } from '../surfaces/lib/field-surface';
 
 import type { IdsSize } from '../../tokens/types';
 
@@ -15,11 +15,11 @@ export const insetButtons = {
 
 export const textControlStyle = tv({
   slots: {
-    root: ['inline-flex w-full min-w-0 cursor-text items-center', fieldSurface.base],
+    root: ['flex w-full min-w-0 cursor-text items-center', fieldSurface.base],
     input: [
       'h-full w-full min-w-0 flex-1 bg-transparent outline-none',
       'text-inherit placeholder:text-neutral',
-      'selection:bg-primary/30 selection:text-neutral-bold',
+      'selection:bg-primary-solid/30 selection:text-neutral-strong',
       'disabled:cursor-not-allowed',
       '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
       '[&::-ms-clear]:hidden [&::-ms-reveal]:hidden',

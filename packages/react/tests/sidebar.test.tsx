@@ -6,7 +6,7 @@ import { afterEach, expect, onTestFinished, test, vi, type Mock } from 'vitest';
 import { cdp, page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { Badge, IdsProvider, Sidebar } from '../src';
+import { Chip, IdsProvider, Sidebar, useSidebar, type SidebarOptions } from '../src';
 import { skipWithoutCdp } from './engines';
 import { MOD_AS_THE_APP_READS_IT } from './hotkeys';
 import { testTheme } from './theme';
@@ -22,17 +22,19 @@ afterEach(async () => {
 function Menu() {
   return (
     <>
-      <Sidebar.Group label="워크스페이스">
+      <Sidebar.Group>
+        <Sidebar.Group.Label>워크스페이스</Sidebar.Group.Label>
         <Sidebar.Item value="/" href="#home">
           <HomeIcon />홈
         </Sidebar.Item>
         <Sidebar.Item value="/inbox" href="#inbox">
           <InboxIcon />
           받은편지함
-          <Badge content={3} />
+          <Chip variant="solid">3</Chip>
         </Sidebar.Item>
       </Sidebar.Group>
-      <Sidebar.Group label="설정">
+      <Sidebar.Group>
+        <Sidebar.Group.Label>설정</Sidebar.Group.Label>
         <Sidebar.Item>
           <Cog6ToothIcon />
           설정
@@ -46,6 +48,12 @@ function Menu() {
       </Sidebar.Group>
     </>
   );
+}
+
+function CollapsingSidebar({ collapse, shortcut, ...props }: Sidebar.Props & SidebarOptions) {
+  const sidebar = useSidebar({ collapse, shortcut });
+
+  return <Sidebar {...props} sidebar={sidebar} />;
 }
 
 const ui = (children: ReactNode) => <IdsProvider theme={testTheme}>{children}</IdsProvider>;
@@ -80,19 +88,23 @@ test('collapsible adds a collapse button to the header that hides the labels and
   const onCollapsedChange = vi.fn();
   const screen = await render(
     ui(
-      <Sidebar value="/" collapsible onCollapsedChange={onCollapsedChange}>
+      <CollapsingSidebar
+        aria-label="사이드바"
+        value="/"
+        collapse={{ mode: 'icon', onCollapsedChange }}
+      >
         <Sidebar.Header>로고</Sidebar.Header>
         <Menu />
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
-  const toggle = screen.getByRole('button', { name: '사이드바 접기' });
+  const toggle = screen.getByRole('button', { name: '접기' });
   await expect.element(toggle).toHaveAttribute('aria-expanded', 'true');
   await userEvent.click(toggle);
 
   expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
-  const expand = screen.getByRole('button', { name: '사이드바 펼치기' });
+  const expand = screen.getByRole('button', { name: '펼치기' });
   await expect.element(expand).toHaveAttribute('aria-expanded', 'false');
   await expect.element(screen.getByRole('complementary')).toHaveAttribute('data-collapsed', '');
 
@@ -106,19 +118,19 @@ test('Mod+B collapses and expands, and persist writes the state to a cookie', as
   await page.viewport(DESKTOP.width, DESKTOP.height);
   const screen = await render(
     ui(
-      <Sidebar collapsible persist="sidebar">
+      <CollapsingSidebar aria-label="사이드바" collapse={{ mode: 'icon', persist: 'sidebar' }}>
         <Menu />
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
-  await expect.element(screen.getByRole('button', { name: '사이드바 접기' })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: '접기' })).toBeVisible();
   await pressShortcut();
-  await expect.element(screen.getByRole('button', { name: '사이드바 펼치기' })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: '펼치기' })).toBeVisible();
   expect(document.cookie).toContain('sidebar=true');
 
   await pressShortcut();
-  await expect.element(screen.getByRole('button', { name: '사이드바 접기' })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: '접기' })).toBeVisible();
   expect(document.cookie).toContain('sidebar=false');
 });
 
@@ -128,9 +140,9 @@ test('Mod+B typed in a text field stays with the field', async () => {
   const screen = await render(
     ui(
       <div className="flex">
-        <Sidebar collapsible onCollapsedChange={onCollapsedChange}>
+        <CollapsingSidebar aria-label="사이드바" collapse={{ mode: 'icon', onCollapsedChange }}>
           <Menu />
-        </Sidebar>
+        </CollapsingSidebar>
         <main>
           <input aria-label="본문" data-1p-ignore data-lpignore="true" />
         </main>
@@ -141,21 +153,21 @@ test('Mod+B typed in a text field stays with the field', async () => {
   await userEvent.click(screen.getByRole('textbox', { name: '본문' }));
   await pressShortcut();
 
-  await expect.element(screen.getByRole('button', { name: '사이드바 접기' })).toBeVisible();
+  await expect.element(screen.getByRole('button', { name: '접기' })).toBeVisible();
   expect(onCollapsedChange).not.toHaveBeenCalled();
 });
 
 test('defaultCollapsed renders the icon rail in the server HTML', () => {
   const html = renderToString(
     ui(
-      <Sidebar collapsible defaultCollapsed>
+      <CollapsingSidebar aria-label="사이드바" collapse={{ mode: 'icon', defaultCollapsed: true }}>
         <Menu />
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
   expect(html).toContain('data-collapsed=""');
-  expect(html).toContain('aria-label="사이드바 펼치기"');
+  expect(html).toContain('aria-label="펼치기"');
 });
 
 test('the inset body is a Card in the server HTML, and a plain main beside other variants', () => {
@@ -165,7 +177,7 @@ test('the inset body is a Card in the server HTML, and a plain main beside other
         renderToString(
           ui(
             <Sidebar.Provider>
-              <Sidebar variant={variant}>
+              <Sidebar aria-label="사이드바" variant={variant}>
                 <Menu />
               </Sidebar>
               <Sidebar.Inset>본문</Sidebar.Inset>
@@ -176,17 +188,17 @@ test('the inset body is a Card in the server HTML, and a plain main beside other
       )
       .querySelector('main[data-sidebar-inset]')!;
 
-  expect(insetOf('inset').className).toContain('shadow-panel');
-  expect(insetOf('sidebar').className).not.toContain('shadow-panel');
+  expect(insetOf('inset').className).toContain('shadow-surface');
+  expect(insetOf('sidebar').className).not.toContain('shadow-surface');
 });
 
 test('a nested item opens as an accordion, and as a menu in the icon rail', async () => {
   await page.viewport(DESKTOP.width, DESKTOP.height);
   const screen = await render(
     ui(
-      <Sidebar value="/settings/alerts" collapsible>
+      <CollapsingSidebar aria-label="사이드바" value="/settings/alerts" collapse={{ mode: 'icon' }}>
         <Menu />
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
@@ -198,7 +210,7 @@ test('a nested item opens as an accordion, and as a menu in the icon rail', asyn
   await userEvent.click(settings);
   await expect.element(settings).toHaveAttribute('aria-expanded', 'false');
 
-  await userEvent.click(screen.getByRole('button', { name: '사이드바 접기' }));
+  await userEvent.click(screen.getByRole('button', { name: '접기' }));
   const railSettings = screen.getByRole('button', { name: '설정' });
   await expect.element(railSettings).toHaveAttribute('data-selected', '');
   await userEvent.click(railSettings);
@@ -211,8 +223,9 @@ test('a collapsible group folds its list', async () => {
   await page.viewport(DESKTOP.width, DESKTOP.height);
   const screen = await render(
     ui(
-      <Sidebar>
-        <Sidebar.Group label="즐겨찾기" collapsible>
+      <Sidebar aria-label="사이드바">
+        <Sidebar.Group collapse={{}}>
+          <Sidebar.Group.Label>즐겨찾기</Sidebar.Group.Label>
           <Sidebar.Item href="#a">문서</Sidebar.Item>
         </Sidebar.Group>
       </Sidebar>,
@@ -228,15 +241,43 @@ test('a collapsible group folds its list', async () => {
   expect(panel.querySelector('a[href="#a"]')).not.toBeNull();
 });
 
+test('a group collapse takes the open trio, and useSidebar collapses to the icon rail by default', async () => {
+  await page.viewport(DESKTOP.width, DESKTOP.height);
+  const onOpenChange = vi.fn();
+  const screen = await render(
+    ui(
+      <CollapsingSidebar aria-label="사이드바" collapse={{}}>
+        <Sidebar.Group collapse={{ open: false, onOpenChange }}>
+          <Sidebar.Group.Label>즐겨찾기</Sidebar.Group.Label>
+          <Sidebar.Item href="#a">문서</Sidebar.Item>
+        </Sidebar.Group>
+      </CollapsingSidebar>,
+    ),
+  );
+
+  const label = screen.getByRole('button', { name: '즐겨찾기' });
+  await expect.element(label).toHaveAttribute('aria-expanded', 'false');
+  await userEvent.click(label);
+  expect(onOpenChange).toHaveBeenLastCalledWith(true);
+  await expect.element(label).toHaveAttribute('aria-expanded', 'false');
+
+  await userEvent.click(screen.getByRole('button', { name: '접기' }));
+  await expect
+    .element(screen.getByRole('complementary'))
+    .toHaveAttribute('data-collapsible', 'icon');
+});
+
 test('a group hands its section props to its section, collapsible or not', async () => {
   await page.viewport(DESKTOP.width, DESKTOP.height);
   const screen = await render(
     ui(
-      <Sidebar>
-        <Sidebar.Group label="즐겨찾기" collapsible id="favorites" data-testid="collapsible">
+      <Sidebar aria-label="사이드바">
+        <Sidebar.Group id="favorites" data-testid="collapsible" collapse={{}}>
+          <Sidebar.Group.Label>즐겨찾기</Sidebar.Group.Label>
           <Sidebar.Item href="#a">문서</Sidebar.Item>
         </Sidebar.Group>
-        <Sidebar.Group label="채널" id="channels" data-testid="fixed">
+        <Sidebar.Group id="channels" data-testid="fixed">
+          <Sidebar.Group.Label>채널</Sidebar.Group.Label>
           <Sidebar.Item href="#b">공지</Sidebar.Item>
         </Sidebar.Group>
       </Sidebar>,
@@ -258,7 +299,7 @@ test('a group hands its section props to its section, collapsible or not', async
 test('below 640px the trigger opens the sidebar in a drawer that a press on an item closes', async () => {
   const screen = await render(
     ui(
-      <Sidebar value="/">
+      <Sidebar aria-label="사이드바" value="/">
         <Menu />
       </Sidebar>,
     ),
@@ -279,10 +320,10 @@ test('with a Provider, a Trigger outside the sidebar shares its state and offcan
   const screen = await render(
     ui(
       <Sidebar.Provider>
-        <Sidebar collapsible="offcanvas" variant="inset">
+        <CollapsingSidebar aria-label="사이드바" variant="inset" collapse={{ mode: 'offcanvas' }}>
           <Sidebar.Header>로고</Sidebar.Header>
           <Menu />
-        </Sidebar>
+        </CollapsingSidebar>
         <Sidebar.Inset>
           <Sidebar.Trigger data-testid="outside" />
           본문
@@ -310,13 +351,13 @@ test('offcanvas or inset without a Provider warns in development', async () => {
 
   await render(
     ui(
-      <Sidebar collapsible="offcanvas" variant="inset">
+      <CollapsingSidebar aria-label="사이드바" variant="inset" collapse={{ mode: 'offcanvas' }}>
         <Menu />
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
-  expect(warn).toHaveBeenCalledWith(expect.stringContaining('collapsible="offcanvas"'));
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining('mode: "offcanvas"'));
   expect(warn).toHaveBeenCalledWith(expect.stringContaining('variant="inset"'));
 });
 
@@ -324,7 +365,7 @@ test('items nest to any depth, as accordions in the panel and as nested menus in
   await page.viewport(DESKTOP.width, DESKTOP.height);
   const screen = await render(
     ui(
-      <Sidebar value="frontend-issues" collapsible>
+      <CollapsingSidebar aria-label="사이드바" value="frontend-issues" collapse={{ mode: 'icon' }}>
         <Sidebar.Item value="info">
           <HomeIcon />
           인포팀
@@ -338,7 +379,7 @@ test('items nest to any depth, as accordions in the panel and as nested menus in
             </Sidebar.Item>
           </Sidebar.Item>
         </Sidebar.Item>
-      </Sidebar>,
+      </CollapsingSidebar>,
     ),
   );
 
@@ -349,7 +390,7 @@ test('items nest to any depth, as accordions in the panel and as nested menus in
     .element(screen.getByRole('button', { name: '프론트엔드' }))
     .toHaveAttribute('aria-expanded', 'true');
 
-  await userEvent.click(screen.getByRole('button', { name: '사이드바 접기' }));
+  await userEvent.click(screen.getByRole('button', { name: '접기' }));
   await userEvent.click(screen.getByRole('button', { name: '인포팀' }));
   await userEvent.click(screen.getByRole('menuitem', { name: '프론트엔드' }));
   await expect
@@ -377,27 +418,31 @@ function Docs({
   canMove,
 }: {
   onItemsChange: Mock;
-  canMove?: Sidebar.Group.ItemsProps<Doc>['canMove'];
+  canMove?: Sidebar.Group.Sortable<Doc>['canMove'];
 }) {
   const [docs, setDocs] = useState(DOCS);
 
   return (
-    <Sidebar>
-      <Sidebar.Group
-        label="문서"
-        items={docs}
-        canMove={canMove}
-        onItemsChange={(next, move) => {
-          onItemsChange(move);
-          setDocs(next);
-        }}
-      >
-        {(doc) => (
-          <Sidebar.Item value={doc.id} href={`#${doc.id}`}>
-            <DocumentTextIcon />
-            {doc.label}
-          </Sidebar.Item>
-        )}
+    <Sidebar aria-label="사이드바">
+      <Sidebar.Group>
+        <Sidebar.Group.Label>문서</Sidebar.Group.Label>
+        <Sidebar.Group.Tree
+          items={docs}
+          sortable={{
+            onItemsChange: (next, move) => {
+              onItemsChange(move);
+              setDocs(next);
+            },
+            canMove,
+          }}
+        >
+          {(doc) => (
+            <Sidebar.Item value={doc.id} href={`#${doc.id}`}>
+              <DocumentTextIcon />
+              {doc.label}
+            </Sidebar.Item>
+          )}
+        </Sidebar.Group.Tree>
       </Sidebar.Group>
     </Sidebar>
   );

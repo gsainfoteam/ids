@@ -1,39 +1,25 @@
 'use client';
 
-import {
-  isValidElement,
-  useEffect,
-  useId,
-  type ComponentProps,
-  type FocusEvent,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { useId, type ComponentProps, type FocusEvent } from 'react';
 
 import { ChevronDownIcon } from '@heroicons/react/16/solid';
-import { isNotNil } from 'es-toolkit';
 
-import { ChipContent, type ChipContentProps } from './content';
-import { ChipContext, useChip, type InputAttributes } from './context';
-import { ChipCreate } from './create';
-import { ChipEmpty } from './empty';
-import { ChipGroup, OPTION_KINDS } from './group';
-import { ChipInput, type ChipInputProps } from './input';
-import { isType } from './is-type';
-import { ChipItem } from './item';
-import { ChipLimit } from './limit';
+import { ChipContext, type InputAttributes } from './context';
+import { useInternalChipFieldItemsWarning } from './hooks/use-chip-field-items-warning';
+import { useInternalChipField } from './hooks/use-chip-field-state';
+import { chipOptionsIn, isForeignComponent, splitChildren } from './lib/chip-children';
+import { ChipAdornments } from './parts/adornments';
+import { ChipContent } from './parts/content';
+import { ChipInput } from './parts/input';
+import { ChipValues } from './parts/values';
 import { chipFieldStyle } from './style';
-import { useChipField } from './use-chip-field';
-import { FieldPopup, useDrawerPresentation } from '../../../internal/field-popup';
-import { FormValue } from '../../../internal/form-value';
-import { resolveState } from '../../../internal/state-props';
-import { type FieldTriggerVariant } from '../../../internal/surfaces/field-surface';
-import { useTranslate } from '../../../internal/translate';
-import { elementTypeOf, flattenFragments, invariant, isNodeFromAnyWindow } from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
-import { Chip } from '../../data/chip';
-import { useFieldSize } from '../field/context';
-import { collectOptions, slotChildren } from '../select/select-options';
+import { FieldPopup, useInternalDrawerPresentation } from '../../../internal/field-popup';
+import { resolveState } from '../../../internal/lib/state-props';
+import { FormValue } from '../../../internal/parts/form-value';
+import { type FieldTriggerVariant } from '../../../internal/surfaces/lib/field-surface';
+import { useInternalTranslate } from '../../../internal/translate';
+import { invariant, isNodeFromAnyWindow } from '../../../utils';
+import { useFieldSize, useFieldState } from '../field/context';
 
 import type { ChipField } from '.';
 
@@ -68,65 +54,6 @@ export type ChipFieldInputProps = Omit<
   | 'disabled'
 >;
 
-const POPUP_PARTS: unknown[] = [ChipContent, ChipItem, ChipGroup, ChipCreate, ChipEmpty, ChipLimit];
-
-function isForeignComponent(node: ReactNode): boolean {
-  return flattenFragments(node).some(
-    (child) =>
-      isValidElement<ChipContentProps>(child) &&
-      (elementTypeOf(child) === ChipContent
-        ? isForeignComponent(slotChildren(child.props.children, child.props.asChild))
-        : typeof elementTypeOf(child) === 'function' &&
-          !POPUP_PARTS.includes(elementTypeOf(child))),
-  );
-}
-
-const cancelChipFocusMove = (event: Chip.RemoveEvent) => event.preventDefault();
-
-function isPopupPart(node: ReactNode) {
-  return POPUP_PARTS.some((type) => isType(type)(node));
-}
-
-function splitChildren(children: ReactNode) {
-  const nodes = flattenFragments(children);
-  const popup = nodes.filter(isPopupPart);
-  const contents = popup.filter(isType(ChipContent));
-  invariant(contents.length <= 1, '`<ChipField>` accepts at most one `<ChipField.Content>`.');
-  invariant(
-    contents.length === 0 || popup.length === 1,
-    '`<ChipField>` takes options either inside `<ChipField.Content>` or directly, not both.',
-  );
-
-  const items = nodes.filter((node) => !isPopupPart(node));
-  const inputIndexes = items
-    .map((child, index) => (isType(ChipInput)(child) ? index : null))
-    .filter(isNotNil);
-  invariant(inputIndexes.length <= 1, '`<ChipField>` accepts at most one `<ChipField.Input />`.');
-
-  const inputIndex = inputIndexes[0];
-  const adornments =
-    inputIndex == null
-      ? { leading: items, input: <ChipInput />, trailing: [] as ReactNode[] }
-      : {
-          leading: items.slice(0, inputIndex),
-          input: items[inputIndex] as ReactElement<ChipInputProps>,
-          trailing: items.slice(inputIndex + 1),
-        };
-  return { ...adornments, popup: contents.length ? contents : <ChipContent>{popup}</ChipContent> };
-}
-
-function Adornments({ items, className }: { items: ReactNode[]; className: string }) {
-  return items.map((item, index) => (
-    <span
-      key={(isValidElement(item) && item.key) || index}
-      data-chip-field-adornment=""
-      className={className}
-    >
-      {item}
-    </span>
-  ));
-}
-
 export function ChipFieldRoot({
   value,
   defaultValue,
@@ -134,14 +61,9 @@ export function ChipFieldRoot({
   open,
   defaultOpen,
   onOpenChange,
-  creatable = false,
-  onCreate,
-  validate,
-  maxCount,
+  chipField,
   variant = 'outline',
   size,
-  invalid,
-  mobileVariant = 'drawer',
   disabled,
   required = false,
   name,
@@ -152,37 +74,32 @@ export function ChipFieldRoot({
   style,
   ...rootInputProps
 }: ChipField.Props) {
-  const t = useTranslate();
-  const removeLabel = removeLabelProp ?? ((label: string) => t('chipField.remove', { label }));
+  const t = useInternalTranslate();
+  const fieldState = useFieldState();
+  const removeLabel = removeLabelProp ?? ((label: string) => t('common.removeItem', { label }));
 
   const {
     onChange: _wouldRecordQueryAsValue,
     onBlur: onFieldBlur,
     ...inputProps
   } = rootInputProps as ChipFieldInputProps & { onChange?: unknown };
-  invariant(
-    maxCount === undefined || (Number.isInteger(maxCount) && maxCount >= 0),
-    '`<ChipField>` `maxCount` must be a non-negative integer.',
-  );
-  const options = collectOptions(children, OPTION_KINDS);
-  invariant(
-    options.every((option) => typeof option.value === 'string'),
-    '`<ChipField.Item>` `value` is required.',
-  );
-  invariant(
-    new Set(options.map((option) => option.value)).size === options.length,
-    '`<ChipField>` has a duplicate `<ChipField.Item>` value.',
-  );
-  const { leading, input, trailing, popup } = splitChildren(children);
+  const create = chipField?.create ?? null;
+  const maxCount = chipField?.maxCount;
+  const options = chipOptionsIn(children);
+  const split = splitChildren(children);
+  const { leading, trailing, narrow } = split;
+  const input = split.input ?? <ChipInput />;
+  const popup = split.contents.length ? split.contents : <ChipContent>{split.loose}</ChipContent>;
+  const creatable = create !== null;
 
   const merged = { ...inputProps, ...input.props };
   const isDisabled = !!(input.props.disabled ?? disabled);
   const isReadOnly = !!merged.readOnly;
-  const ariaInvalid = merged['aria-invalid'] ?? invalid;
+  const ariaInvalid = merged['aria-invalid'] ?? fieldState?.invalid;
   const isInvalid = ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false';
 
-  const drawer = useDrawerPresentation(mobileVariant);
-  const { rootRef, inputRef, drawerInputRef, ...field } = useChipField({
+  const drawer = useInternalDrawerPresentation(narrow);
+  const { rootRef, inputRef, drawerInputRef, ...field } = useInternalChipField({
     value,
     defaultValue,
     onValueChange,
@@ -191,8 +108,8 @@ export function ChipFieldRoot({
     onOpenChange,
     options,
     creatable,
-    onCreate,
-    validate,
+    onCreate: create?.onCreate,
+    validate: create?.validate,
     maxCount,
     disabled: isDisabled,
     readOnly: isReadOnly,
@@ -209,13 +126,7 @@ export function ChipFieldRoot({
       new Set(s.selected).size === s.selected.length,
     '`<ChipField>` `value` must contain unique strings.',
   );
-  const hidesItems = !options.length && !creatable && isForeignComponent(popup);
-  useEffect(() => {
-    if (isDevelopment && hidesItems)
-      console.warn(
-        '[IDS] ChipField found no ChipField.Item. Items are read from the children of ChipField, ChipField.Content and ChipField.Group, and from Fragments, but not from inside other components.',
-      );
-  }, [hidesItems]);
+  useInternalChipFieldItemsWarning(!options.length && !creatable && isForeignComponent(popup));
 
   const fallbackId = useId();
   const state: ChipFieldState = {
@@ -231,7 +142,6 @@ export function ChipFieldRoot({
   const styles = chipFieldStyle({ variant, size: resolvedSize });
 
   const inputDefaults: InputAttributes = {
-    placeholder: t('chipField.placeholder'),
     size: 1,
     autoComplete: 'off',
     'aria-invalid': isInvalid || undefined,
@@ -266,7 +176,7 @@ export function ChipFieldRoot({
   const labelledBy = merged['aria-labelledby'];
   const listLabel = labelledBy
     ? { 'aria-labelledby': labelledBy }
-    : { 'aria-label': merged['aria-label'] ?? t('chipField.listbox') };
+    : { 'aria-label': merged['aria-label'] ?? t('common.options') };
 
   return (
     <ChipContext
@@ -311,12 +221,12 @@ export function ChipFieldRoot({
           field.actions.setOpen(true);
         }}
       >
-        <Adornments items={leading} className={styles.adornment()} />
+        <ChipAdornments items={leading} className={styles.adornment()} />
         <div data-chip-field-values="" className={styles.values()}>
-          <Chips />
+          <ChipValues />
           {input}
         </div>
-        <Adornments items={trailing} className={styles.adornment()} />
+        <ChipAdornments items={trailing} className={styles.adornment()} />
         {options.length > 0 && (
           <ChevronDownIcon aria-hidden="true" data-chip-field-icon="" className={styles.icon()} />
         )}
@@ -333,9 +243,9 @@ export function ChipFieldRoot({
         <FieldPopup
           anchor={rootRef}
           onClose={field.actions.close}
-          mobileVariant={mobileVariant}
+          narrow={narrow}
           matchWidth
-          label={merged['aria-label'] ?? t('chipField.listbox')}
+          label={merged['aria-label'] ?? t('common.options')}
           aria-labelledby={drawer ? labelledBy : undefined}
           data-chip-field-popup={ids.listbox}
           onBlur={(event) => {
@@ -348,42 +258,4 @@ export function ChipFieldRoot({
       )}
     </ChipContext>
   );
-}
-
-function Chips() {
-  const c = useChip('Chips');
-  return c.field.state.selected.map((item) => {
-    const option = c.options.find((candidate) => candidate.value === item);
-    const label = option?.label ?? item;
-    const removable = !c.field.state.blocked && !option?.disabled;
-    return (
-      <Chip
-        key={item}
-        size={c.size}
-        disabled={option?.disabled}
-        data-chip-field-chip=""
-        className={c.styles.chip()}
-        onRemove={
-          removable
-            ? (event) => {
-                cancelChipFocusMove(event);
-                c.field.handlers.onChipRemove(item);
-              }
-            : undefined
-        }
-      >
-        {label}
-        {removable && (
-          <Chip.Close
-            tabIndex={-1}
-            aria-label={c.removeLabel(label)}
-            data-chip-field-remove={item}
-            data-field-input=""
-            className={c.styles.chipRemove()}
-            onKeyDown={(event) => c.field.handlers.onChipKeyDown(event, item)}
-          />
-        )}
-      </Chip>
-    );
-  });
 }

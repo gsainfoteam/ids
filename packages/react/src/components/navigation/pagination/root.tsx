@@ -1,10 +1,10 @@
 'use client';
 
 import { PaginationContext, type PaginationContextValue } from './context';
-import { PaginationList } from './list';
+import { useInternalPagination } from './hooks/use-pagination';
+import { PaginationList } from './parts/list';
 import { paginationStyle } from './style';
-import { usePagination } from './use-pagination';
-import { useTranslate } from '../../../internal/translate';
+import { useInternalRequiredName } from '../../../internal/lib/accessible-name';
 import { mergeEventHandlers, mergeRefs } from '../../../utils';
 
 import type { Pagination } from '.';
@@ -17,7 +17,7 @@ export function PaginationRoot({
   siblingCount = 1,
   boundaryCount = 1,
   size = 'standard',
-  variant = 'solid',
+  variant = 'soft',
   disabled = false,
   getHref,
   ref,
@@ -26,8 +26,9 @@ export function PaginationRoot({
   children,
   ...props
 }: Pagination.Props) {
-  const t = useTranslate();
-  const pagination = usePagination({
+  useInternalRequiredName('Pagination', props);
+
+  const pagination = useInternalPagination({
     page: pageProp,
     defaultPage,
     onPageChange,
@@ -53,7 +54,6 @@ export function PaginationRoot({
   return (
     <PaginationContext value={context}>
       <nav
-        aria-label={t('pagination.label')}
         {...props}
         ref={mergeRefs(pagination.rootRef, ref)}
         data-size={size}

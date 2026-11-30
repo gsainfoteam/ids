@@ -1,12 +1,12 @@
 'use client';
 
-import { use, useEffect } from 'react';
+import { use } from 'react';
 
-import { CommandMenu, CommandNestedMenu } from './command';
-import { CommandContext, ContentContext, MenuContext, useMenuContext } from './context';
-import { useMenuLevel, type MenuLevel, type MenuTriggerType } from './use-menu';
+import { CommandContext, ContentContext, MenuContext, useInternalMenuContext } from './context';
+import { useInternalMenuLevel, type MenuLevel, type MenuTriggerType } from './hooks/use-menu';
+import { useInternalMenuRootOnlyPropsWarning } from './hooks/use-menu-root-only-props-warning';
+import { CommandMenu, CommandNestedMenu } from './parts/command';
 import { FloatingNode, FloatingTree } from '../../../internal/overlay';
-import { isDevelopment } from '../../../utils/dev';
 
 import type { Menu } from '.';
 
@@ -34,7 +34,13 @@ function RootMenu({
   triggerType,
   children,
 }: RootMenuProps) {
-  const root = useMenuLevel({ open, defaultOpen, onOpenChange, parentOpen: null, triggerType });
+  const root = useInternalMenuLevel({
+    open,
+    defaultOpen,
+    onOpenChange,
+    parentOpen: null,
+    triggerType,
+  });
 
   return (
     <MenuContext value={{ level: root, root, triggerType }}>
@@ -54,8 +60,8 @@ function NestedMenu({
   parent,
   children,
 }: NestedMenuProps) {
-  const { root, triggerType } = useMenuContext('Menu');
-  const level = useMenuLevel({
+  const { root, triggerType } = useInternalMenuContext('Menu');
+  const level = useInternalMenuLevel({
     open,
     defaultOpen,
     onOpenChange,
@@ -65,12 +71,7 @@ function NestedMenu({
 
   const setsRootOnlyProps = ignoredTriggerType !== undefined || ignoredHotkey !== undefined;
 
-  useEffect(() => {
-    if (isDevelopment && setsRootOnlyProps)
-      console.warn(
-        '[IDS] Menu: triggerType and hotkey apply only to the outermost Menu. A Menu inside Menu.Content is a submenu and ignores them.',
-      );
-  }, [setsRootOnlyProps]);
+  useInternalMenuRootOnlyPropsWarning(setsRootOnlyProps);
 
   return (
     <MenuContext value={{ level, root, triggerType }}>

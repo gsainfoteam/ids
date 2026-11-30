@@ -1,10 +1,10 @@
 'use client';
 
 import { ToggleGroupContext } from './context';
+import { useInternalToggleGroup } from './hooks/use-toggle-group';
 import { toggleGroupStyle } from './style';
-import { useToggleGroup } from './use-toggle-group';
-import { FormValue } from '../../../internal/form-value';
-import { Group, useGroupNameWarning } from '../../utility/group';
+import { FormValue } from '../../../internal/parts/form-value';
+import { Group, useInternalGroupNameWarning } from '../../utility/group';
 
 import type { ToggleGroup } from '.';
 
@@ -15,7 +15,6 @@ export function ToggleGroupRoot<T extends string = string>(props: ToggleGroup.Pr
     defaultValue,
     onValueChange,
     orientation,
-    attached,
     disabled,
     loop,
     required,
@@ -24,10 +23,11 @@ export function ToggleGroupRoot<T extends string = string>(props: ToggleGroup.Pr
     ref,
     className,
     children,
+    onFocus,
     ...rest
   } = props;
-  useGroupNameWarning('ToggleGroup', props);
-  const { context, rootProps, formValue } = useToggleGroup({
+  useInternalGroupNameWarning('ToggleGroup', props);
+  const { context, rootProps, formValue, forwardRootFocusToItem } = useInternalToggleGroup({
     selectionMode,
     value,
     defaultValue,
@@ -47,9 +47,12 @@ export function ToggleGroupRoot<T extends string = string>(props: ToggleGroup.Pr
         {...rest}
         {...rootProps}
         orientation={orientation}
-        attached={attached}
         separator={rootProps.role === 'radiogroup' ? 'decorative' : 'semantic'}
-        className={toggleGroupStyle({ orientation, attached, className })}
+        className={toggleGroupStyle({ orientation, className })}
+        onFocus={(event) => {
+          forwardRootFocusToItem(event);
+          onFocus?.(event);
+        }}
       >
         {children}
         <FormValue {...formValue} />

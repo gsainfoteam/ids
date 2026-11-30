@@ -5,8 +5,9 @@ import { CheckIcon, ClockIcon, HandRaisedIcon, LinkIcon } from '@heroicons/react
 import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { Avatar } from '../../components/data/avatar';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Empty } from '../../components/data/empty';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
@@ -70,10 +71,12 @@ export const PC: Story = {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <article className="flex flex-col gap-8">
             <header className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-1.5">
-                <Badge content="교통" variant="soft" />
-                <Badge content="진행 중" variant="soft" colorScheme="primary" />
-              </div>
+              <ChipGroup>
+                <Chip variant="soft">교통</Chip>
+                <Chip variant="soft" colorScheme="primary">
+                  진행 중
+                </Chip>
+              </ChipGroup>
               <h1 className="text-headline-h2-bold">
                 평일 셔틀 막차를 밤 11시 30분으로 늦춰 주세요
               </h1>
@@ -149,30 +152,39 @@ export const PC: Story = {
             <Card>
               <Card.Header>
                 <Card.Description>목표 {count.format(GOAL)}명</Card.Description>
-                <Card.Title className="text-headline-h3-bold">
-                  {count.format(total)}명 동의
+                <Card.Title asChild>
+                  <h3>
+                    <span className="text-headline-h3-bold block">
+                      {count.format(total)}명 동의
+                    </span>
+                  </h3>
                 </Card.Title>
               </Card.Header>
-              <Card.Content className="flex flex-col gap-3">
-                <Progress value={(total / GOAL) * 100}>
-                  <Progress.Label>{count.format(GOAL - total)}명 남았어요</Progress.Label>
-                  <Progress.Value />
-                </Progress>
-                <p className="text-body-b3-regular">오늘 38명이 동의했어요 · 20일 남음</p>
+              <Card.Content>
+                <div className="flex flex-col gap-3">
+                  <Progress value={(total / GOAL) * 100}>
+                    <Progress.Label>{count.format(GOAL - total)}명 남았어요</Progress.Label>
+                    <Progress.Value />
+                  </Progress>
+                  <p className="text-body-b3-regular">오늘 38명이 동의했어요 · 20일 남음</p>
+                </div>
               </Card.Content>
-              <Card.Footer className="border-t">
-                <Button
-                  variant={signed ? 'soft' : 'solid'}
-                  className="flex-1"
-                  onClick={() => {
-                    setSigned(!signed);
-                    if (!signed)
-                      toast.success('동의했어요', { description: '답변이 나오면 알려 드릴게요.' });
-                  }}
-                >
-                  {signed ? <CheckIcon /> : <HandRaisedIcon />}
-                  {signed ? '동의했어요' : '동의하기'}
-                </Button>
+              <Card.Footer>
+                <div className="grid flex-1">
+                  <Button
+                    variant={signed ? 'soft' : 'solid'}
+                    onClick={() => {
+                      setSigned(!signed);
+                      if (!signed)
+                        toast.success('동의했어요', {
+                          description: '답변이 나오면 알려 드릴게요.',
+                        });
+                    }}
+                  >
+                    {signed ? <CheckIcon /> : <HandRaisedIcon />}
+                    {signed ? '동의했어요' : '동의하기'}
+                  </Button>
+                </div>
                 <IconButton
                   variant="outline"
                   aria-label="주소 복사"
@@ -197,11 +209,12 @@ export const PC: Story = {
                         <Item.Description>{count.format(petition.signed)}명 동의</Item.Description>
                       </Item.Content>
                       <Item.Actions>
-                        <Badge
-                          content={petition.answered ? '답변 완료' : '진행 중'}
+                        <Chip
                           variant="soft"
                           colorScheme={petition.answered ? 'success' : 'primary'}
-                        />
+                        >
+                          {petition.answered ? '답변 완료' : '진행 중'}
+                        </Chip>
                       </Item.Actions>
                     </a>
                   </Item>

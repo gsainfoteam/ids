@@ -2,16 +2,16 @@
 
 import type { CSSProperties } from 'react';
 
-import { parseHotkey, useHotkey, type Hotkey } from '@tanstack/react-hotkeys';
+import { useHotkey, type Hotkey } from '@tanstack/react-hotkeys';
 
+import { useInternalToaster } from './hooks/use-toaster';
+import { ariaShortcutOf } from './lib/aria-shortcut';
+import { ToastView } from './parts/toast-view';
 import { toasterStyle } from './style';
-import { ToastView } from './toast-view';
-import { useToaster } from './use-toaster';
-import { useTranslate } from '../../../internal/translate';
-import { usePlatform } from '../../typography/kbd/use-kbd';
+import { useInternalTranslate } from '../../../internal/translate';
+import { useInternalPlatform } from '../../typography/kbd/hooks/use-kbd';
 
 import type { Toaster } from '.';
-import type { KbdPlatform } from '../../typography/kbd/keys';
 
 const REGION_KEY = 'F6';
 const DEFAULT_HOTKEY: Hotkey = 'Alt+T';
@@ -20,11 +20,6 @@ const ONCE_PER_PRESS_EVEN_IN_INPUTS = {
   ignoreInputs: false,
   stopPropagation: false,
 } as const;
-
-function ariaShortcutOf(hotkey: Hotkey, platform: KbdPlatform) {
-  const parsed = parseHotkey(hotkey, platform);
-  return [...parsed.modifiers, parsed.key ?? parsed.code].join('+');
-}
 
 type ToasterShortcutsProps = { hotkey: Hotkey; enabled: boolean; onPress: () => void };
 
@@ -40,20 +35,18 @@ function ToasterShortcuts({ hotkey, enabled, onPress }: ToasterShortcutsProps) {
 function ToasterRegion({
   explicit,
   placement = 'bottom-right',
+  variant = 'stacked',
   max = 3,
-  gap = 14,
-  offset = 24,
-  expand = false,
   hotkey = DEFAULT_HOTKEY,
   className,
   style,
   'aria-label': ariaLabelProp,
 }: Toaster.Props & { explicit: boolean }) {
-  const t = useTranslate();
+  const t = useInternalTranslate();
   const ariaLabel = ariaLabelProp ?? t('toast.region');
 
-  const toaster = useToaster({ explicit, max, gap, expand });
-  const platform = usePlatform(undefined);
+  const toaster = useInternalToaster({ explicit, max, expanded: variant === 'expanded' });
+  const platform = useInternalPlatform(undefined);
 
   if (!toaster.elected) return null;
 
@@ -77,12 +70,11 @@ function ToasterRegion({
         }
         data-toaster-region=""
         data-placement={placement}
+        data-variant={variant}
         data-expanded={toaster.expanded ? '' : undefined}
         className={styles.region({ className })}
         style={
           {
-            '--gap': `${gap}px`,
-            '--toaster-offset': `${offset}px`,
             '--front-toast-height':
               toaster.frontHeight === undefined ? undefined : `${toaster.frontHeight}px`,
             ...style,

@@ -7,6 +7,7 @@
 - **읽기 좋은 대비.** 제목과 아이콘은 계열의 글자 역할을 써서 노란 warning 도 APCA Lc 60 을 넘깁니다.
 - **알맞게 알립니다.** warning과 danger는 읽던 것을 끊고 알리고(`role="alert"`), 나머지는 기다렸다 알립니다(`role="status"`).
 - **닫기.** `Alert.Close` 를 넣으면 닫을 수 있고, 부모 상태 없이도 스스로 사라집니다. 안에 포커스가 있으면 Escape로도 닫히고, 포커스는 다음 요소로 옮겨 가 페이지 맨 위로 튕기지 않습니다.
+- **부모 너비를 채웁니다.** 너비는 감싼 요소가 정합니다(`<div className="max-w-md"><Alert>…</Alert></div>`).
 - **한글 입력.** 조합 중에 누른 Escape는 조합만 취소하고 알림은 그대로 둡니다.
 
 ```tsx
@@ -96,6 +97,10 @@ import { Alert } from '@gsainfoteam/ids-react';
 
 ## 상태
 
+앱은 상태를 런타임 값으로 읽습니다. DOM 의 `data-*` 속성은 IDS 내부 스타일용이라 문서에 두지 않고 지키겠다고 약속하지도 않습니다.
+
+- 열림은 `open` / `onOpenChange` 로 읽습니다. 나머지는 앱이 넘긴 값이거나 그 결과입니다.
+
 | 상태          | 뜻                    |
 | ------------- | --------------------- |
 | `colorScheme` | 넘긴 의미             |
@@ -104,11 +109,13 @@ import { Alert } from '@gsainfoteam/ids-react';
 | `dismissible` | `Alert.Close` 가 있다 |
 | `ending`      | 닫히는 전환 중이다    |
 
-```tsx
+- 새 디자인(`custom-design`)에서만 `className` 과 `style` 에 이 상태(`Alert.State`)를 받는 함수를 줍니다.
+
+```tsx custom-design
 <Alert className={(state) => (state.dismissible ? 'pe-2' : undefined)} />
 ```
 
-- 루트에 `data-alert`, `data-color-scheme`, `data-variant`, `data-dismissible`, 닫히는 동안 `data-ending-style` 이 붙습니다.
+- 닫히는 전환 중인지(`ending`)는 값이나 콜백으로 나오지 않고 위 함수로만 받습니다.
 
 ## 속성
 
@@ -119,7 +126,7 @@ import { Alert } from '@gsainfoteam/ids-react';
 | `open` / `defaultOpen` | 열림. 기본 `true`                    |
 | `onOpenChange`         | 닫으려 할 때 `false` 로              |
 | `role` / `aria-live`   | 의미에 따라 자동. 넘기면 그 값       |
-| `className` / `style`  | 루트로 간다. 상태를 받는 함수도 된다 |
+| `className` / `style`  | 루트로 간다. 새 디자인에서만 쓴다    |
 | 그 외 속성             | 루트 div로 간다                      |
 
 ## 알아둘 것

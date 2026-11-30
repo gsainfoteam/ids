@@ -1,12 +1,12 @@
 import { type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-import { type AvatarCutout, type AvatarShape } from './context';
-import { AvatarFallback, type AvatarFallbackProps } from './fallback';
-import { AvatarImage, type AvatarImageProps } from './image';
+import { type AvatarCutout } from './context';
+import { type AvatarStatus } from './hooks/use-avatar';
+import { AvatarFallback, type AvatarFallbackProps } from './parts/fallback';
+import { AvatarImage, type AvatarImageProps } from './parts/image';
 import { AvatarRoot } from './root';
 import { avatarStyle } from './style';
-import { type AvatarStatus } from './use-avatar';
-import { type StateValue } from '../../../internal/state-props';
+import { type StateValue } from '../../../internal/lib/state-props';
 
 import type { IdsSize } from '../../../tokens/types';
 
@@ -15,17 +15,15 @@ export function Avatar(props: Avatar.Props) {
 }
 
 export namespace Avatar {
-  export type Shape = AvatarShape;
   export type Status = AvatarStatus;
   export type Cutout = AvatarCutout;
 
-  export type State = { status: AvatarStatus; shape: AvatarShape; size: IdsSize };
+  export type State = { status: AvatarStatus; size: IdsSize };
 
   export type Props = Omit<ComponentProps<'span'>, 'className' | 'style' | 'children' | 'role'> & {
     src?: string;
     name?: string;
     alt?: string;
-    shape?: AvatarShape;
     size?: IdsSize;
     onStatusChange?: (status: AvatarStatus) => void;
     className?: StateValue<string | undefined, State>;
@@ -45,6 +43,5 @@ export namespace Avatar {
 
   export const Style = avatarStyle;
 }
-export { initialsOf } from './initials';
-export type { AvatarShape } from './context';
-export type { AvatarStatus } from './use-avatar';
+export { initialsOf } from './lib/initials';
+export type { AvatarStatus } from './hooks/use-avatar';

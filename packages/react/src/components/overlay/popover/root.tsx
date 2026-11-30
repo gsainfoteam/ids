@@ -1,10 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-
 import { PopoverContext } from './context';
+import { useInternalPopover } from './hooks/use-popover';
+import { useInternalPopoverLabelling } from './hooks/use-popover-labelling';
 import { popoverStyle } from './style';
-import { usePopover } from './use-popover';
 
 import type { Popover } from '.';
 
@@ -15,32 +14,24 @@ export function PopoverRoot({
   onOpenChangeComplete,
   modal = false,
   triggerType = 'click',
-  openDelay = 200,
-  closeDelay = 100,
   children,
 }: Popover.Props) {
-  const popover = usePopover({
+  const popover = useInternalPopover({
     open,
     defaultOpen,
     onOpenChange,
     onOpenChangeComplete,
     modal,
     triggerType,
-    openDelay,
-    closeDelay,
   });
 
-  const [titled, setTitled] = useState(false);
-  const [described, setDescribed] = useState(false);
+  const labelling = useInternalPopoverLabelling();
 
   return (
     <PopoverContext
       value={{
         popover,
-        titled,
-        setTitled,
-        described,
-        setDescribed,
+        ...labelling,
         styles: popoverStyle(),
       }}
     >

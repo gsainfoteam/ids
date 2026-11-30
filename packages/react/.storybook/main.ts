@@ -1,3 +1,5 @@
+import { getCodeEditorStaticDirs } from 'storybook-addon-code-editor/getStaticDirs';
+
 import type { StorybookConfig } from '@storybook/react-vite';
 import type { Plugin } from 'vite';
 
@@ -20,6 +22,8 @@ const docsReadFromTheRoot = (): Plugin => ({
 const config: StorybookConfig = {
   stories: ['../src/**/*.stories.@(js|jsx|mjs|ts|tsx)'],
   addons: ['@storybook/addon-themes', '@storybook/addon-docs', '@storybook/addon-a11y'],
+  tags: { verification: { excludeFromDocsStories: true, defaultFilterSelection: 'exclude' } },
+  staticDirs: ['./public'],
   framework: {
     name: '@storybook/react-vite',
     options: {},
@@ -32,4 +36,11 @@ const config: StorybookConfig = {
     return config;
   },
 };
+
+const monacoFilesForTheLiveCodeEditor = getCodeEditorStaticDirs(import.meta.filename);
+config.staticDirs = [
+  ...(Array.isArray(config.staticDirs) ? config.staticDirs : []),
+  ...monacoFilesForTheLiveCodeEditor,
+];
+
 export default config;

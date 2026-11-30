@@ -6,7 +6,7 @@ Monorepo (`gsainfoteam/ids`). pnpm workspace + Turborepo.
 
 ```
 packages/
-  core/     tokens + Style Dictionary codegen. Private — not published.
+  core/     token sources (DTCG), the typed IR and the codegen built on it. Private — not published.
   css/      @gsainfoteam/ids-css GitHub Packages npm package. CSS variables + Tailwind @theme.
   react/    @gsainfoteam/ids-react GitHub Packages npm package. React components + IdsProvider.
   flutter/  ids_flutter pub.dev package (publisher: gistory.me). Flutter components + IdsProvider.
@@ -20,30 +20,47 @@ stylesheet holds a class only `@source` on `ids-react/dist` produces. Changesets
 
 ## Generated files — do not edit manually
 
-These files are written by `pnpm codegen` (Style Dictionary, message generation and the font copy). Edits will be overwritten.
+These files are written by `pnpm codegen` (`packages/core/src/codegen.ts`, which builds the IR and runs
+every emitter, then the message generation). Edits will be overwritten.
 
-- `packages/css/dist/ids.css`
-- `packages/react/src/tokens/types.ts`
+- `packages/css/dist/ids.css`, built as postcss nodes by `packages/core/src/targets/css` from the IR,
+  `packages/core/config/css.json` and the hand-written `src/targets/css/static/*.css`
+- `packages/react/src/tokens/types.ts` (with `color-roles.ts`, `component-tokens.ts` and `palette-model.ts`, built as TypeScript factory nodes by `packages/core/src/targets/ts`)
 - `packages/react/src/tokens/palette-model.ts` and
-  `packages/flutter/lib/tokens/ids_palette_model.dart` (`packages/core/palette-model.js`)
+  `packages/flutter/lib/tokens/ids_palette_model.dart` (`packages/core/config/palette-model.json`)
+- `packages/flutter/lib/tokens/*.dart`, built with `code_builder` by the Dart package
+  `packages/core/dart` from `out/ir.json`, and that package's own IR model
+  `packages/core/dart/lib/src/ir_model.dart`, generated from `packages/core/ir.schema.json`
 - `packages/react/src/tokens/component-tokens.ts` and
   `packages/flutter/lib/tokens/ids_component_tokens.dart` (`IdsComponentColors`,
-  `IdsComponentShadows`), written from `packages/core/tokens/component.json` and `shadow.json`
-- `packages/react/src/internal/messages-catalog.ts`
-- `packages/react/messages/en.json`
+  `IdsComponentShadows`), written from `packages/core/config/component-tokens.json` and
+  `tokens/shadow.tokens.json`
+- `packages/react/src/tokens/foundations.json`, the spacing, size, radius, motion and typography
+  tokens the Foundations stories read
+- `packages/react/src/internal/messages-catalog.ts` and
+  `packages/react/src/components/form/editor/messages-catalog.ts` (the `editor` group, kept out of the
+  shared catalog every component loads)
+- `packages/react/src/internal/message-arguments.ts` (each message's argument types) and
+  `packages/react/src/locales/*.ts` (the `ko` and `en` locale objects)
 - `packages/flutter/lib/tokens/*.dart`, including `ids_color_roles.dart` (`IdsColors`, written from
-  `packages/core/color-roles.json`)
-- `packages/flutter/lib/messages/ids_messages.dart`
-- `packages/flutter/messages/ko.i18n.json`
-- `packages/flutter/fonts/*` (`packages/core/fonts.build.mjs` copies them from the `pretendard-gov` and
-  `geist` npm packages, so the Flutter fonts move with the versions in `packages/core/package.json`)
+  `packages/core/config/color-roles.json`)
+- `packages/flutter/lib/messages/ids_messages.dart` (`IdsMessagesBase`, one `IdsMessages<Language>`
+  class per `packages/core/messages/<language>.json`, and `IdsLocale`) and
+  `packages/flutter/test/generated/ids_message_readers.dart`
+- `packages/flutter/fonts/*` (copied from the `pretendard-gov` and `geist` npm packages as
+  `packages/core/config/fonts.json` lists them, so the Flutter fonts move with the versions in
+  `packages/core/package.json`)
+- `packages/core/ir.schema.json`, the JSON Schema of the IR (`out/ir.json`, not committed)
 
-To change tokens: edit files under `packages/core/tokens/`, then run `pnpm codegen`.
+To change tokens: edit the DTCG files under `packages/core/tokens/` or the tables under
+`packages/core/config/`, then run `pnpm codegen`. `packages/core/README.md` says how to add a token
+kind or a target.
 
 ## Common commands
 
 ```bash
-pnpm codegen          # Run Style Dictionary: core → css/react/flutter
+pnpm codegen          # Build the IR from packages/core and write css/react/flutter from it
+pnpm --filter @gsainfoteam/ids-core test  # IR schema, source errors, generated files equal to the committed ones, Tailwind compile of ids.css
 pnpm build            # Build all packages (turbo, css before react)
 pnpm typecheck        # TypeScript check all packages
 pnpm lint             # ESLint all packages
@@ -58,7 +75,13 @@ pnpm storybook        # Storybook for ids-react (port 6006)
 
 ## Package responsibilities
 
-**core** — Token source of truth. `sd.config.js` defines all formatters. Output goes directly to sibling packages. No build artifact. `pnpm build` in core = `style-dictionary build`.
+**core** — Token source of truth. `src/sources` reads the DTCG tokens (`@terrazzo/parser`), the
+`config/*.json` tables and the `messages/*.json` catalogs (valibot), `src/ir` builds one typed IR
+(messages parsed by `@formatjs/icu-messageformat-parser`), and the emitters read only the IR
+and spell names as the IR gives them. Output goes directly to sibling packages. No build artifact.
+`pnpm codegen` = `tsx src/codegen.ts`; `pnpm build` does not run it,
+since every generated file is committed. The Dart target is a Dart package (`packages/core/dart`)
+that `codegen.ts` runs with `dart run`, so codegen and the core tests need the Dart SDK.
 
 **css** — Pure CSS package. No React dependency. Consumers import `@gsainfoteam/ids-css` and add Tailwind themselves (peerDep). Do not `@import "tailwindcss"` inside this package.
 
@@ -92,6 +115,10 @@ A root that recognises another component also accepts that component's root
 root (`docsReadFromTheRoot` in `.storybook/main.ts`), because the wrapper has no destructured
 defaults to read. `tests/use-client.test.ts` checks both directions, and
 `tests/server-components.test.ts` renders components, parts and `Style` from a Server Component.
+`RichText` (`typography/rich-text`) is the one component rendered only on the server: its
+`index.tsx` and `render.tsx` parse and draw the document with no client root, so a Server Component
+sends IDS components and no Tiptap. `tests/use-client.test.ts` lists them in
+`RENDERED_ONLY_ON_THE_SERVER`.
 
 **What we build and what we install.** Prefer a well-maintained package over hand-rolled logic:
 
@@ -118,9 +145,12 @@ defaults to read. `tests/use-client.test.ts` checks both directions, and
     chart the app writes; Tooltip, Legend and the screen reader table are IDS's code.
   - rich text editing `@tiptap/*` 3 (MIT parts only: core, react, pm, starter-kit, extensions,
     markdown), imported only by the `@gsainfoteam/ids-react/editor` entry. Only
-    `editor/engine.tsx` imports it at runtime, and `load-engine.ts` loads that with `import()`
+    `editor/parts/engine.tsx` imports it at runtime, and `editor/lib/load-engine.ts` loads that with `import()`
     when an Editor mounts; Markdown goes through `@tiptap/markdown`, loaded the same way only for
     `format="markdown"`. The shell, toolbar and parts are IDS's code and use Tiptap's types only.
+    The document schema (nodes, markdown rules, image and link checks) and the text styles live in
+    `typography/rich-text`, which the `@gsainfoteam/ids-react/rich-text` entry renders on the
+    server with `@tiptap/static-renderer`, mapping each block to an IDS component.
 - Unstyled component packages are allowed only when they do not depend on Radix (for example `react-day-picker`). Radix, Base UI, cmdk and vaul are not used.
 - Write it yourself only when no package fits IDS's API, or when wrapping one would keep most of the code anyway (OTPField: `input-otp` cannot take `register()`'s event `onChange`, form reset or partial-code validation). Written in-house for that reason:
   - the `overlay` and `toast` stores, on React's `useSyncExternalStore`. overlay-kit leaves a
@@ -164,7 +194,7 @@ packages/react/src/
     form/        Field and every *Field, Checkbox, Radio, Switch, Slider, Select, Rating, ...
     data/        Accordion, Avatar, Badge, Calendar, Card, Carousel, Chip, DataTable, Empty, Image,
                  Item, Marquee, QRCode, Table, TimePicker, ...
-    feedback/    Alert, Progress, Skeleton, Spinner, Toast
+    feedback/    Alert, Progress, CircularProgress, Skeleton, Spinner, Toast
     layout/      AspectRatio, Divider, Spacer, ScrollArea, MessageScroller, Resizable, Splitter
     navigation/  Breadcrumb, Pagination, Stepper, Tabs
     overlay/     Dialog, Drawer, Menu, Popover, Tooltip
@@ -173,14 +203,17 @@ packages/react/src/
   internal/      shared parts that are not exported:
                    surfaces     surfaces/ (control-surface, toggle-surface, icon-square,
                                 field-surface, slider-surface), surface
-                   fields       text-control (shell, Clear, useMergedRef), field-popup, list-styles,
-                                temporal-field, form-value, date-locale
+                   fields       text-control (shell, Clear, useInternalMergedRef), field-popup,
+                                list-styles, temporal-field, form-value, date-locale
                    behaviour    pressable, state-props, use-checked-writes, icon-label, arc,
                                 resize-handle, paragraph
                    feedback     status-palette
                    overlays     overlay (layer stack, top layer, presence, anchoring, modal layer)
                    slides       slides (Embla track, slide ARIA, drag cancel, keys, announcer)
                    strings      messages
+                 the root and each module folder split their files into parts/, hooks/ and lib/
+                 like a component folder; the message and locale modules (messages, translate,
+                 every-message, date-locale) stay at the root
   foundations/   token stories with no component, one folder each with a story and a README:
                  Color, Typography, Radius, InteractiveState
   overview/      stories that show IDS as a whole, first in the sidebar: Cover
@@ -194,18 +227,31 @@ public goes into `internal/`, never loose at the root of `components/`.
 
 **Component folder.** Every component keeps `index.tsx`, `root.tsx` and, when it has a `tv` Style,
 `style.ts`. A component with parts, or a `root.tsx` past about 250 lines, is split further into one
-file per part. Menu and Drawer show the shape:
+file per part. The top of the folder holds only `index.tsx`, `root.tsx`, `style.ts`, `context.ts`,
+the README and the stories; every other file goes into a folder named for its kind, made only when
+the component has a file of that kind. Drawer shows the shape:
 
 ```
 drawer/
-  index.tsx      Drawer and `export namespace Drawer`: types, part aliases, Style (server-safe)
-  root.tsx       DrawerRoot: the root's state, context provider and markup ('use client')
-  context.ts     createContext and the guard hook (useDrawerContext)
-  style.ts       drawerStyle = tv({ slots, variants })
-  trigger.tsx    DrawerTrigger, DrawerTriggerProps
-  content.tsx    DrawerContent and the private popup it renders
-  use-drawer.ts  logic hooks and pure helpers keep their own files
+  index.tsx          Drawer and `export namespace Drawer`: types, part aliases, Style (server-safe)
+  root.tsx           DrawerRoot: the root's state, context provider and markup ('use client')
+  context.ts         createContext and the guard hook (useInternalDrawerContext)
+  style.ts           drawerStyle = tv({ slots, variants })
+  parts/             one file per part: trigger.tsx (DrawerTrigger), content.tsx, handle.tsx, ...
+  hooks/             logic hooks, one use-*.ts each: use-drawer.ts, use-drawer-drag.ts
+  lib/               pure modules with no hook and no JSX: drawer-gesture.ts, background-scale.ts
 ```
+
+- **Kind.** A `use-*.ts` file is a hook and goes into `hooks/`; any other `.tsx` draws something
+  and goes into `parts/` (a private piece of a part too); any other `.ts` is pure and goes into
+  `lib/`. Feature folders a component already had (Editor's `mention/`, RichText's `nodes/`) stay
+  as they are. Generated files stay where codegen writes them (`form/editor/messages-catalog.ts`).
+- **Internal hooks are `useInternal*`.** A hook that no public entry exports is named `useInternal`
+  plus the component, part or module it serves (`useInternalDrawerContext`, `useInternalMenuItem`,
+  `useInternalSliderContext`, `useInternalReducedMotion`). Public hooks keep `useX`
+  (`useDrawer`, `useDataTable`, `useTheme`). ESLint fails when a public entry, or a namespace in a
+  component's `index.tsx`, exports a `useInternal*` name, and public entries name every export (no
+  `export *`) so the check sees them all.
 
 - `index.tsx` holds a hook-free root, `return <DrawerRoot {...props} />`, and the namespace only.
   The root's code, its helpers and any part the namespace used to define inline live in
@@ -230,25 +276,65 @@ drawer/
   `index.tsx`, so a component that picks the sub-component out of its children does so in its own
   server-safe `index.tsx`: `ImageGroup` finds `[Image.Viewer, ImageViewer]` and hands it to its
   client `ImageGroupRoot`.
-- Parts and `root.tsx` import `./context`, `./style` and sibling parts directly. They import `'.'`
+- Parts and `root.tsx` import `context`, `style` and sibling parts directly (`../context` from a
+  part). They import `'.'`
   only with `import type`, so no runtime cycle runs through `index.tsx`. The root recognises its parts
   (`elementTypeOf(child) === DrawerOverlay`, a set of part functions) by importing them, never
   through `Drawer.Overlay`.
-- Paths imported from outside the folder (`field/context`, `select/select-options`,
-  `calendar/date`, `drawer/drawer-gesture`) stay where they are.
+- Another component imports a module by its path in the folder (`field/context`,
+  `select/lib/select-options`, `calendar/lib/date`, `drawer/lib/drawer-gesture`).
 
 ## Stories
 
-Every component's `index.stories.tsx` has the same shape, in this order:
+A component's `index.stories.tsx` holds three layers, in this order. The docs (the Docs page now,
+MDX pages with `<Canvas of={Stories.X}>` later) are built from the first two; the third is for
+tests and maintainers. ids_flutter's Widgetbook carries the same layers over to use cases
+(`packages/flutter/RULES.md`), so a change to a layer here changes it there in the same commit.
 
-1. `Playground` — args wired to controls, nothing else.
-2. `Gallery` — **required.** Every variant, size and state on one screen, built from the `Showcase` kit
-   so all galleries read alike. Import it as `~story-kit`.
-3. One story per feature worth showing (keyboard, paste, form integration, composition), each with
-   a `play` function when the behaviour can be asserted.
+1. **Basic**, first in the file and in exactly this order:
+   - `Playground`: the root's props as controls, so a reader can try each value. Every Docs
+     page opens with a live editor (see Live code), so a control Playground is not required to
+     show every composition. Button, Select and Dialog go further, and a file may follow them:
+     - `render` takes the args and writes the tree out, so Show code prints the exact
+       composition the controls picked. It adds no `key` and no Fragment of its own: Show code
+       prints a top-level `key` and every Fragment as `<React.Fragment>`. The one `key` is for a
+       control that switches a prop the root reads only on mount (Select's `selectionMode`,
+       whose value type changes with it): it remounts on that prop alone (`key="multiple"`). A
+       value a mapping gives as several elements is an array.
+     - A value a control cannot type (an icon, children, a set of parts, a `className`) is a
+       string option `mapping`ed to the JSX or class (`leadingIcon: PlusIcon`, `items: groups`).
+       Show code prints the names a reader writes (`<PlusIcon />`, not `React.forwardRef`).
+     - An arg that goes to a part is named for the part (`titleText`, `fieldLabel`) and sits under
+       that part's `table.category` (`Dialog.Content`).
+     - `controls.include` leaves out what a control cannot set, and `if` shows a control only
+       with the one it depends on (`href` with `asChild`). Callbacks stay `fn()`.
+     - A `default*` prop takes effect on the next mount: the reader presses Remount. Storybook's
+       `jsx.skip`, which would hide a remounting wrapper, prints the wrapper anyway (10.3.1).
+   - `Usage`: the smallest real use, written inline in `render` with no `args` (a Select inside a
+     `Field` with its label, a ButtonGroup of three buttons). It may carry a `play`. The Docs
+     page's live editor starts from it, so it reads only names it can import (see Live code).
+   - `Gallery`: **required.** Every variant, size and state on one screen, built from the
+     `Showcase` kit so all galleries read alike. Import it as `~story-kit`.
+2. **Examples**: one story per task a reader wants to do, named for that task
+   (`ShowProgressWhileSaving`, `BuildASplitButton`, `GroupTogglesInAToolbar`; not `Loading`,
+   `Separator` or `Mixed`). Each sets `parameters.docs.description.story`, which says what the
+   reader gets and which props do it, and has a `play` when the behaviour can be asserted. An
+   example that composes several components (ButtonGroup with ToggleGroup, Select in a react-hook-form
+   `Field`) lives in the file of the component the reader came for, not in each one.
+3. **Verification**: keyboard maps (`Keyboard`), right-to-left (`RightToLeft`), development
+   warnings (`DevelopmentWarnings`), edge cases (`LongList`) and regression fixtures. Each carries
+   `tags: ['verification']` and comes after every example. A description is optional.
 
 ```tsx
 import { Showcase } from '~story-kit';
+
+export const Playground: Story = {
+  args: { children: '저장' },
+};
+
+export const Usage: Story = {
+  render: () => <Button>저장</Button>,
+};
 
 export const Gallery: Story = {
   render: () => (
@@ -264,7 +350,39 @@ export const Gallery: Story = {
     </Showcase>
   ),
 };
+
+export const SubmitAForm: Story = {
+  render: function Render() { ... },
+  parameters: { docs: { description: { story: '...' } } },
+  play: async ({ canvas, userEvent }) => { ... },
+};
+
+export const DevelopmentWarnings: Story = {
+  tags: ['verification'],
+  render: function Render() { ... },
+  play: async ({ canvas, userEvent }) => { ... },
+};
 ```
+
+**`'verification'` is the one marker.** `.storybook/main.ts` declares it with
+`excludeFromDocsStories` and `defaultFilterSelection: 'exclude'`, so Storybook 10 leaves those
+stories off the Docs page and hides them in the sidebar until a maintainer turns off the
+verification exclusion in the sidebar's tag filter; a story URL still opens one directly. Do not use
+`excludeFromSidebar`, which leaves no way to bring them back. Widgetbook has no tag filter, so
+ids_flutter keeps its verification use cases in the `Checks` category, collapsed at start. A story
+keeps the default `dev` and `test` tags, so `checkEveryStory`, the SSR, hydration and translation
+checks run it like any other. A future MDX page shows only the stories
+it names with `<Canvas of>` and never names a verification story. Do not use `'!autodocs'` or a
+name prefix for this.
+
+**`tests/story-layers.ssr.test.tsx` checks the layers** in every `src/components/**/*.stories.tsx`:
+the basic three first and in order, examples before verification stories, a description on every
+example, and the verification tag on every `Keyboard`, `RightToLeft` and `DevelopmentWarnings`
+story. Blocks, foundations and the overview have rules of their own and are left out. A new story
+file is checked from its first commit, so it starts on the layers. The files that predate the
+layers sit in `NOT_YET_ON_THE_THREE_LAYERS`; a change that touches one moves it to the layers and
+takes it off that list in the same commit. A listed file that already passes fails the test, so
+the list only shrinks.
 
 Declare the meta as `const meta = { ... } satisfies Meta<typeof X>` with `tags: ['autodocs']`, which
 gives each component a Docs page (every story with Show code, plus the props table); foundation
@@ -292,6 +410,64 @@ IDS elements appear, the hook code does not. The exceptions, which stay componen
 
 Plain helpers (play queries, data factories, formatters) stay at module level.
 
+**Menu rows should start with one icon.** In stories, blocks and README examples, prefer giving
+each `Menu.Item` and each submenu `Menu.Trigger` one leading heroicon (or an `Avatar` for a
+person), so the labels line up. It is a recommendation, not a hard rule: a row may stay a label
+alone when no icon fits it. The icon comes from the set the file already imports:
+`@heroicons/react/16/solid` in component stories and READMEs, `24/outline` in blocks. A
+`Menu.CheckboxItem` in a group of such items takes an icon too; a menu of only checkbox and radio
+items stays bare, since their check or dot sits at the end and marks them already.
+
+## Live code
+
+Every component's Docs page opens with a live editor: the reader edits a module and sees it render
+above the code. `.storybook/preview.tsx` sets `parameters.docs.page` to `LiveCodeDocsPage`, so a
+story file adds nothing for it.
+
+- **Editor.** `storybook-addon-code-editor` (Monaco, with Babel standalone evaluating the module),
+  a devDependency used only by `.storybook`, so `dist` and `.size-limit.json` do not change.
+  Monaco's files are served from `staticDirs` and load only when a Docs page opens. Storybook's
+  addon panel is not used: it needs a `liveCodeEditor` parameter in every story file.
+- **Starter code.** `live-code-docs.tsx` takes the first of these that becomes a module, and keeps
+  it while the page stays open:
+  1. the `Usage` story's Show code;
+  2. the first story's Show code, which for an args `Playground` is the tree the controls drew;
+  3. each example's source, in file order, verification stories left out.
+
+  `live-module.ts` turns the code into `export default function Example()`: a JSX tree becomes its
+  return value, and a `render` with no parameters becomes its body. It imports each free name
+  from `@gsainfoteam/ids-react` (and its `chart`, `editor`, `rich-text`, `locales/ko` and `locales/en` entries), `react`, the
+  four `@heroicons/react` sets, `recharts` and `@internationalized/date`, in that order; the
+  last two give only PascalCase names, so a story constant named `today` is not taken for the
+  function of that name. A name found in none of them (module-level data, a demo component,
+  `useForm`) rules that candidate out. A Docs page with no candidate left has no editor: today
+  DateField and DateTimeField (a module-level `today`), Field's zod page, Splitter and
+  IdsProvider.
+
+- **Usage is the starter.** Write `Usage` with literal values and imported names only, so the
+  editor starts from the smallest real use. `tests/live-code.ssr.test.tsx` turns every `Usage`
+  into its module and renders it on the server; one that reads a module-level name is skipped with
+  that reason, and its Docs page starts from the next candidate.
+- **Theme.** The preview renders inside the same `IdsStoryFrame` as the theme decorator, with the
+  toolbar's globals read from the Docs context, so palette and mode apply.
+- **Types.** `pnpm storybook` runs `tsc -p tsconfig.build.json` first, so Monaco reads
+  `dist/**/*.d.ts`: completion lists prop values and a wrong one is an error. `recharts` and
+  `@internationalized/date` are typed `any` in the editor.
+- **Server-safe.** The addon reads `window` and the docs blocks read `document` when imported, so
+  `live-code.tsx` loads the page through `lazy`, and the addon loads with `import()`. Story
+  rendering does not change, so the SSR, hydration and translation checks are unaffected.
+- **Tailwind.** The Docs page starts `@tailwindcss/browser` (pinned to the `tailwindcss` version)
+  on `tailwindcss/theme.css`, `tailwindcss/utilities.css` and `@gsainfoteam/ids-css/no-fonts.css`,
+  with no preflight, so a class the reader types (`w-[333px]`, `-rotate-2`) and an IDS utility the
+  build never saw (`concentric-p-7`) both get CSS. It stays on until the page reloads and builds
+  every class in the page again, in the same layers: on the Button, Select, Dialog and Card
+  galleries, light and dark, no computed style changed.
+- **Limits.** Edits live until the page reloads. A value Show code cannot print as code (a
+  `CalendarDate` prints as `{2026-09-15}`) makes that candidate fail to parse.
+- **Storybook only.** The live editor and the richer control Playground are Storybook's Docs
+  page. ids_flutter's Widgetbook keeps its use case order (`packages/flutter/RULES.md`) and has
+  no live editor, so a change here changes nothing there.
+
 ## Blocks
 
 `src/blocks/<category>/` holds blocks: screens built only from IDS components, with several takes
@@ -307,12 +483,12 @@ changes it.
   file name sorts before the PC file, so Mobile comes first.
 - The PC story sets `tags: ['!autodocs']` and `parameters: { canvasPadding: false }`, so the
   block fills the canvas.
-- Every color, line, surface, corner and shadow comes from an IDS component. A block's own
-  className lays out (flex, grid, gaps, padding, widths, alignment, `hidden md:flex`) and sets the
-  IDS type scale on plain headings and paragraphs; it never sets a color, border, background,
-  radius, shadow or `style`. A line is a `Divider`, a surface a `Card` or an `Item`, muted text a
-  component's `Description` part. The classes a part documents (`border-t` on `Card.Footer`) are
-  fine.
+- Every color, line, surface, corner and shadow comes from an IDS component. Layout classes
+  (flex, grid, gaps, padding, widths, alignment, `hidden md:flex`) and the IDS type scale go only
+  on the block's own elements (a wrapping `<div>`, a plain heading or paragraph), never on an IDS
+  component or part, and they never set a color, border, background, radius, shadow or `style`.
+  A line is a `Divider`, a surface a `Card` or an `Item`, muted text a component's `Description`
+  part. A block never styles an IDS component through its `data-*` attributes.
 - A block picks `solid`, `outline` or `soft` and never `ghost`, except for the buttons inside a
   bar that already draws the surface (a toolbar `Card`), which stay `ghost`. A text link (in running text, or
   a "forgot password" or "sign up" line) is `Link`; a link in a table cell or a footer list is
@@ -357,7 +533,7 @@ with a bare `cn('...')` when it belongs to the same component — that hides the
 variant system and duplicates the variant keys.
 
 Colors that `colorScheme` fans out to several parts go through the scheme: the root carries
-`scheme-X` and its parts write `bg-scheme`, `text-on-scheme`, `text-scheme`, rather than one class
+`scheme-X` and its parts write `bg-scheme-solid`, `text-on-scheme-solid`, `text-scheme`, rather than one class
 per part-and-scheme pair. A component never points a variable of its own at a color role
 (`[--x:var(--ids-color-…)]`).
 
@@ -385,9 +561,10 @@ controls, `[data-focus-visible]` for components driven by `useInteractive`, and
 `:has([data-field-input]:focus-visible)` for a shell wrapping its own input or trigger. Mark that
 inner element with `data-field-input` rather than adding a component-specific `has-[...]:ring`.
 Borders stay `inset-ring`, so the focus ring sits outside them and composes with `shadow-xs`
-instead of replacing it. Focus also recolors that inset-ring border to primary, and an element
-with `aria-invalid="true"` or `data-invalid` gets a border and a ring in `border-danger`, which is
-the color of its label and error message; neither state is repeated in component styles. An element whose ring must sit above its neighbours (a joined
+instead of replacing it. Focus also recolors that inset-ring border to `primary-strong` (the ring is
+`ring-primary-strong/40`), and an element with `aria-invalid="true"` or `data-invalid` gets a
+border and a ring in `danger-strong`, while its label and error message are `text-danger`; neither
+state is repeated in component styles. An element whose ring must sit above its neighbours (a joined
 Group item, an OTP slot, a Calendar day) raises itself with the `focus-ring-visible:` variant, which
 the CSS package builds from the same triggers as `focus-ring`; stacking on `focus-visible:` or
 `data-focus-visible:` alone leaves a ring drawn by another trigger under the next item.
@@ -425,110 +602,171 @@ since the bar ends are inset from the root's own computed radius. A `<textarea>`
 too (`ScrollArea.Viewport asChild`): it scrolls itself, and ScrollArea remeasures it on `input`.
 Popover keeps its arrow outside the ScrollArea, since the viewport clips what overflows.
 
-**Colors come in four layers, and each layer names its tokens by grammar.** Raw palettes
-(`neutral-50`, a theme's `primary-600`) are values only. Semantic roles (`--ids-color-<role>`) point
-to one raw step each and are named `{property}-{family}[-{strength}]` or
-`text-on-{family}[-{strength}]`, never by a use such as `surface`. The scheme (`bg-scheme`,
-`text-on-scheme-subtle`) points to one family's roles. Component tokens (`bg-panel`,
-`border-control-outline`, `shadow-panel`) point to one semantic role per mode. No layer mixes two
-tokens with `color-mix`.
+**Colors come in four layers, and each layer names its tokens by grammar.** Raw palettes are
+values only: each family has a light and a dark scale of nine steps, numbered outward from the
+page (neutral light 1 is the page, dark 5 the line), so a mode picks its own values and no step
+needs a name like `850`. Semantic roles (`--ids-color-<role>`) point to one raw step each, except
+`text-on-*`, which the provider computes. A background is named by use (`bg-base`, `bg-surface`,
+`bg-block`, `bg-X-soft`, `bg-X-solid`), a line or text by strength (`border-X`, `border-X-strong`,
+`text-X`, `text-X-strong`), and text on a background `text-on-{background}`. The scheme
+(`bg-scheme-solid`, `text-on-scheme-soft`) points to one family's roles. Component tokens
+(`bg-control-outline`, `border-field-outline`, `shadow-surface`) point to one semantic role per
+mode. No layer mixes two tokens with `color-mix`.
 
-- **Scheme.** `scheme-{family}` sets every `{property}-scheme[-{strength}]` slot to that family's
-  role, and the state layer to that family (`--ids-state-layer-scheme`, `-hover`, `-press`). For
-  neutral, `bg-scheme` is `bg-neutral-bold` and `text-on-scheme` `text-on-neutral-bold`. The
+- **Scheme.** `scheme-{family}` sets every `{property}-scheme[-…]` slot (`bg-scheme-soft`,
+  `bg-scheme-solid`, `text-on-scheme-soft`, `text-on-scheme-solid`, `text-scheme`,
+  `text-scheme-strong`, `border-scheme`, `border-scheme-strong`) to that family's role, and the
+  state layer to that family (`--ids-state-layer-scheme`, `-hover`, `-press`). For neutral,
+  `text-scheme` reads `text-neutral-strong`, not `text-neutral`; the others keep their names. The
   IdsProvider root carries `scheme-primary`; a component with `colorScheme` always writes its own
   `scheme-X`, so a Button inside a danger Alert stays primary. Choices that depend on another prop
   (a status family's outline text) are `tv` compoundVariants.
-- **Component tokens.** `packages/core/tokens/component.json` names them
+- **Component tokens.** `packages/core/config/component-tokens.json` names them
   `{property}-{group}[-{part}][-{variant}]`: property `bg`, `text`, `border` or `shadow`; a group
-  that is no family, `scheme` or strength word; never `fill`, `tint`, `strong`, `accent`, `on`,
-  `line`, `quiet`, `glyph`, `foreground` or `background`; `soft` only as the variant. Each token
-  points to a role in light and in dark, and `shadow-*` to a raw step of `shadow.json` (`0`, `1`,
-  `2`, no `sm`/`md`). A surface whose role differs by mode uses a component token, never `dark:`:
-  `bg-panel shadow-panel` for Card, Dialog, popups and toasts (one step lighter than the page in
-  dark), `bg-band` for a band inside one, `bg-control-outline` with `inset-ring-control-outline` for
-  outline controls and `bg-field-outline` for fields.
+  that is no family, `scheme`, use word (`base`, `surface`, `block`, `soft`, `solid`) or `strong`;
+  never `fill`, `tint`, `strong`, `accent`, `on`, `line`, `quiet`, `glyph`, `foreground` or
+  `background`; `soft` only as the variant. Each token points to a role in light and in dark, and
+  `shadow-*` to a raw step of `shadow.tokens.json` (`0`, `1`, `2`, no `sm`/`md`). A surface whose role
+  differs by mode uses a component token, never `dark:`:
+
+  | Token | light | dark | Used by |
+  |---|---|---|---|
+  | `shadow-surface` | `shadow-1` | `shadow-0` | an outline Card |
+  | `bg-control-outline`, `border-control-outline` | `bg-base`, `border-neutral` | `bg-block`, `border-neutral-strong` | outline buttons, Checkbox, Radio, pill Tabs |
+  | `bg-field-outline`, `border-field-outline` | `bg-base`, `border-neutral` | `bg-block`, `border-neutral-strong` | outline fields |
+  | `border-field-bar` | `border-neutral` | `border-neutral-strong` | the TextArea bar seam |
+  | `bg-field-code-outline` | `bg-neutral-soft` | `bg-surface` | code in an outline Editor |
+  | `bg-field-block-outline` | `bg-block` | `bg-surface` | a table header in an outline Editor |
+  | `bg-switch-thumb` | `bg-base` | `bg-neutral-solid` | an off Switch thumb |
+  | `bg-qr-code`, `text-qr-code` | `bg-base`, `text-neutral-strong` | `bg-neutral-solid`, `text-on-neutral-solid` | QRCode |
+  | `bg-qr-code-inverse`, `text-qr-code-inverse` | `bg-neutral-solid`, `text-on-neutral-solid` | `bg-base`, `text-neutral-strong` | an inverted QRCode |
+
+- **Surfaces are roles.** `bg-surface` is Card, Dialog, popups and toasts (one step lighter than
+  the page in dark). `bg-block` is a background that marks off a region on base or surface: the
+  Card and Dialog footer, a Table header, footer or striped row, CodeBlock, a soft Card, Item or
+  Empty, a soft Accordion item, the Image placeholder, Editor code. `bg-X-soft` is for controls and
+  fills: soft buttons and fields, a Calendar range, Avatar, Skeleton, Bubble, FileField,
+  Questionnaire.
 - **The color underneath.** A part that copies the color of the surface it sits on (a Badge
   cutout, a ColorPicker ring offset, a ghost Table header, Chart dots) reads `--ids-bg-current`,
-  never `bg-neutral-subtlest`. `ids.css` sets it to the page on the outermost provider and on a
-  Scope that paints its own page, and to `bg-panel` or `bg-band` on an element with that class, so
-  the cutout matches a dark Card or popup as well as the page.
+  never `bg-base`. `ids.css` sets it to `bg-base` on the outermost provider and on a `[data-mode]`
+  element that paints `bg-base` (a Scope with its own page), and to `bg-surface` or `bg-block` on
+  an element with that class, so the cutout matches a dark Card or popup as well as the page.
 - Layout variables a component sets for itself carry no `--ids-` prefix (`--marquee-duration`,
   `--text-area-pad-y`); `--ids-*` is the CSS package's and the provider's.
 
 - Properties are `bg`, `text` and `border`. Families are `neutral`, `primary`, `secondary`,
   `tertiary`, `success`, `warning`, `danger` and `info`.
-- Strengths run `subtlest` < `subtler` < `subtle` < (none) < `bold`. `bolder` and `boldest` are
-  reserved. A strength names a place on the ladder, not a palette step: the steps are picked by
-  use, so the ends sit at or near the end of the palette.
-- Every family has `bg-X-subtler`, `bg-X-subtle`, `bg-X`, `text-on-X-subtler`, `text-on-X-subtle`,
-  `text-on-X`, `text-X` and `border-X`. Neutral adds `bg-neutral-subtlest` with
-  `text-on-neutral-subtlest` (the page), `bg-neutral-bold` with `text-on-neutral-bold` (an inverted
-  fill: Tooltip, a neutral solid Button or Badge) and `text-neutral-bold` (body text).
-- Every background has its pair: text on `bg-X[-strength]` is `text-on-X[-strength]`, with no
-  exception. `text-neutral-bold` and `text-neutral` are body and secondary text that read on every
-  neutral background.
+- The only strength word is `strong`; `bold` reads as a font weight and is not used. There is no
+  `subtle` ladder.
+- Every family has `bg-X-soft`, `bg-X-solid`, `text-on-X-soft`, `text-on-X-solid`, `text-X`,
+  `text-X-strong`, `border-X` and `border-X-strong`. Neutral adds `bg-base`, `bg-surface` and
+  `bg-block` with `text-on-base`, `text-on-surface` and `text-on-block`. `bg-neutral-solid` with
+  `text-on-neutral-solid` is the inverted fill (Tooltip, a neutral solid Button or Badge).
+- Every background has its pair: text on `bg-{background}` is `text-on-{background}`, with no
+  exception. `text-neutral-strong` and `text-neutral` are body and secondary text that read on
+  every neutral background.
 - There is no hover or active role. States are component code, see the state layer below.
-- The table lives in `packages/core/color-roles.json` (`slots`, `neutralOnly`); the neutral steps in
-  `packages/core/tokens/semantic/neutral.{light,dark}.json`.
+- The table lives in `packages/core/config/color-roles.json` (`slots`, where a slot without
+  `$family` is neutral only, and `scheme`); the neutral scales in
+  `packages/core/tokens/palette.tokens.json` and the step each neutral role reads in
+  `packages/core/config/neutral-roles.json`, the same step in both modes. `text-on-*` roles read no step,
+  are absent from `neutral-roles.json` and have no CSS fallback.
 
-| Neutral role | light | dark | used for |
-|---|---|---|---|
-| `bg-neutral-subtlest` | 0 | 950 | the page, a popup, a card |
-| `bg-neutral-subtler` | 50 | 900 | a band or tray: a Card or Dialog footer, a table header |
-| `bg-neutral-subtle` | 100 | 800 | a soft control, a muted row, an outline control in dark |
-| `bg-neutral` | 300 | 700 | a handle, a track, an outline control's border in dark |
-| `bg-neutral-bold` | 900 | 50 | an inverted fill |
-| `text-on-neutral-subtlest`, `text-on-neutral-subtler` | 900 | 50 | text on the page or a band |
-| `text-neutral-bold` | 900 | 50 | body text |
-| `text-neutral` | 600 | 300 | secondary text |
-| `border-neutral` | 200 | 800 | structural lines |
+Every scale has nine steps, read by the same roles in both modes:
+
+| Step | Use | Read by | Neutral light | Neutral dark |
+|---|---|---|---|---|
+| 1 | base | `bg-base` | `#ffffff` | `#0a0a0a` |
+| 2 | surface | `bg-surface` | `#ffffff` | `#171717` |
+| 3 | block | `bg-block` | `#fafafa` | `#1e1e1e` |
+| 4 | soft | `bg-X-soft` | `#f5f5f5` | `#262626` |
+| 5 | border | `border-X` | `#e5e5e5` | `#2e2e2e` |
+| 6 | strong border | `border-X-strong`, a handle | `#d4d4d4` | `#3a3a3a` |
+| 7 | solid | `bg-X-solid` (no neutral role) | `#a3a3a3` | `#737373` |
+| 8 | text | `text-X` | `#525252` | `#d4d4d4` |
+| 9 | strong text | `text-X-strong`, `bg-neutral-solid` | `#0a0a0a` | `#fafafa` |
+
+- Steps 1 to 3 are neutral roles only; a brand scale has them to keep the order.
+- Neutral 7 has no role: `bg-neutral-solid` reads step 9.
+- Steps 1 to 6 and 8 to 9 always keep their order. The solid is chosen for the text on it, so it
+  can sit out of order: in dark the Lc 45 strong border is lighter than the solid, and for light
+  hues such as yellow the light solid is paler than the line. Text (8, 9) is at the solid or
+  beyond it.
+- The neutral values follow shadcn/ui's neutral theme, its translucent dark lines flattened onto
+  the card (`#2e2e2e`). Dark 9 is `#fafafa` and not shadcn's `#e5e5e5`, which leaves
+  `text-on-neutral-solid` under Lc 75 under the press layer.
+
+A brand or status family builds its two scales from a 50 to 950 ramp (one color through the
+palette model, or the ramp an app passes), by `SCALE_RULES` in `ids-provider/lib/palette-scales.ts`:
+
+- Light 1 to 3 sit on the ramp at the lightness of neutral 1 to 3, 4 is ramp 100 and 5 ramp 200.
+  Dark 1 to 5 sit on the ramp at the lightness of the dark neutral step with the same number.
+  Between the page and the first ramp step (50 in light, 950 in dark) the point keeps that step's
+  hue and its chroma times the square root of how far the lightness is along, which keeps more
+  chroma than a plain mix.
+- 7, the solid, starts at ramp 600 and moves outward (500 or 700, then 400 or 800) until white or
+  neutral 950 reaches Lc 75 on it under the fill layer.
+- 6, the strong border, is the first ramp step from 300 (dark: 900) outward that reaches Lc 45 on
+  `bg-base`, `bg-surface`, `bg-block` and the family's `bg-X-soft`.
+- 8, the text, is the first step from the solid outward that reaches Lc 60 on those four under the
+  hover and press layers; 9, the strong text, the first step beyond the text that reaches Lc 75,
+  so the two never match.
+- An app may also pass both scales itself; the provider then only checks them.
+
+`text-on-{background}` is computed for each background (`textOn`): from the end of that family's
+scale toward the dark side and toward the light side, then on along the ramp, then white or
+neutral 950, the first color that reaches Lc 75 under the hover and press layers that background
+draws; if both directions reach, the higher Lc wins. So the text on a solid may be tinted (dark
+yellow solid takes `#fefdec`).
 
 Each Tailwind namespace (`--background-color-*`, `--text-color-*`, `--border-color-*`,
 `--ring-color-*`, `--outline-color-*`, `--fill-*`, `--stroke-*`) maps only the roles that fit it,
 so there is no shared `--color-<role>` and `bg-on-primary` does not exist. Write named utilities
-(`bg-primary-subtle`, `inset-ring-neutral`), not `bg-(--ids-color-…)`; an arbitrary value is only
-for a role used as another property, such as `bg-(--ids-color-text-neutral)` on a dragged handle
-or `stroke-(--ids-color-bg-neutral-subtlest)` around a chart dot. A brand family the theme leaves
-out (`secondary`, `tertiary`) is derived from primary (`ids-provider/derived-brands.ts`), so the
-provider always writes all three.
+(`bg-primary-soft`, `inset-ring-neutral`), not `bg-(--ids-color-…)`; an arbitrary value is only
+for a role used as another property, such as `bg-(--ids-color-border-neutral-strong)` on a handle,
+`bg-(--ids-color-text-neutral)` on a dragged handle or `stroke-(--ids-color-bg-base)` around a
+chart dot. A brand family the theme leaves out (`secondary`, `tertiary`) is derived from primary
+(`ids-provider/lib/derived-brands.ts`), so the provider always writes all three.
 
 **Structural lines are neutral.** Field borders, card edges, dividers and group seams use
-`border-neutral` (neutral 200 light, 800 dark), the way shadcn/ui keeps chrome gray and lets
+`border-neutral` (neutral step 5), the way shadcn/ui keeps chrome gray and lets
 only content and focus carry color. Buttons follow the same rule: only `solid` and `soft` carry
-the theme color, while `outline` and `ghost` stay neutral. `border-neutral` is decorative and
-exempt from contrast. `border-primary` and every other family's `border-X`, for the rare edge that
-should itself read as that color, is the same step as `text-X`, so a line and the text beside it
-(an invalid field's border, its label and error message) are one color.
+the theme color, while `outline` and `ghost` stay neutral. A current or selected mark is content,
+not chrome: the current Pagination page in `ghost` and the selected Tabs label take `text-X`.
+`border-neutral` and every family's `border-X` are pale lines, decorative and exempt from
+contrast. A colored line that must read (the focus ring, an invalid field's border, the selected
+Tabs underline, the rare edge that should itself read as that color) is `border-X-strong`, which
+reaches Lc 45.
 
-**Each family has one role per background.** A fill (`bg-primary`) carries `text-on-primary`; a
-subtle surface is `bg-primary-subtle` with `text-on-primary-subtle`; text or an icon sitting on the
-page with no fill behind it (an outline Badge or Chip, a Rating star, a Radio dot, a Link) is
-`text-primary`. `bg-X-subtler` is a lighter band than subtle (palette 50 in light, 950 mixed
-halfway to the page in dark) and takes `text-on-X-subtler`, or `text-X` for an accent. Never write `bg-primary`
-as a text color or `primary/10` as a subtle fill: light hues such as yellow and cyan fall under
-Lc 60 there. Statuses follow the same roles (`bg-danger-subtle` with `text-on-danger-subtle`,
-`text-danger` for text). Every `text-on-` role reaches APCA Lc 75 on its background, `text-X` Lc 60 on
-the page, on `bg-X-subtler` and on `bg-X-subtle` (short labels, links and messages), and every
-`border-X` (the `text-X` step) at least Lc 45 in both modes, for all 17 story palettes, pure and
+**Each family has one role per background.** A fill (`bg-primary-solid`) carries
+`text-on-primary-solid`; a soft fill is `bg-primary-soft` with `text-on-primary-soft`; text or an
+icon sitting on a background with no fill of its own (an outline Badge or Chip, a Rating star, a
+Radio dot, a Link) is `text-primary`, or `text-primary-strong` for body-weight text. Never write
+`bg-primary-solid` as a text color or `primary/10` as a soft fill: light hues such as yellow and
+cyan fall under Lc 60 there. Statuses follow the same roles (`bg-danger-soft` with
+`text-on-danger-soft`, `text-danger` for text, `border-danger-strong` for an invalid border).
+Every `text-on-` role and every `text-X-strong` reaches APCA Lc 75 on its background, `text-X`
+Lc 60 on `bg-base`, `bg-surface`, `bg-block` and `bg-X-soft` (short labels, links and messages),
+and every `border-X-strong` Lc 45 on those, in both modes, for all 17 story palettes, pure and
 tinted neutrals and harmonized and fixed statuses, under the hover and press layers as well,
 which `tests/tokens-contrast.test.ts` checks.
 
 **Contrast is APCA, not WCAG 2.** Roles are picked by APCA lightness contrast (`contrastAPCA` from
-`colorjs.io/fn`, in `ids-provider/contrast.ts`). The fill starts at 600 and moves to 500 or 700,
+`colorjs.io/fn`, in `ids-provider/lib/contrast.ts`). The solid starts at 600 and moves to 500 or 700,
 then 400 or 800, until white or neutral 950 text reaches Lc 75 at rest and under the press layer;
-the text is whichever reads better. WCAG 2's ratio rates dark text on mid-tone fills too well, so
-it is not used, and axe's `color-contrast` rule, which computes it, is off in `parameters.a11y`;
-the token test checks APCA instead.
+the text on it is then computed like every `text-on-*`. WCAG 2's ratio rates dark text on mid-tone
+fills too well, so it is not used, and axe's `color-contrast` rule, which computes it, is off in
+`parameters.a11y`; the token test checks APCA instead.
 
 **Hover and press are a state layer, drawn by the component.** The CSS package's `state-layer`
 utility paints a `background-image` of `--ids-state-color` (the element's `currentColor` unless
 set) at `--ids-state-opacity`, over whatever background the element has. `state-hover` sets the
 opacity to `--ids-state-layer-hover` and `state-press` to `--ids-state-layer-press`, which fall back
 to `--ids-state-hover` (6%) and `--ids-state-press` (10%), all from
-`packages/core/tokens/state.json`. A component writes
+`packages/core/tokens/state.tokens.json`. A component writes
 `state-layer data-hovered:state-hover data-active:state-press` (`pressStates` in
-`internal/surfaces/control-surface.ts`), and a selected, current or pressed item that should read as
+`internal/surfaces/lib/control-surface.ts`), and a selected, current or pressed item that should read as
 pressed takes `state-press` (a ghost or outline Toggle, a selected Table row or Item, the current
 ghost Pagination link); an open Menu item or a highlighted option takes `state-hover`. Add
 `--ids-state-opacity` to the element's `transition-[…]` list so the layer fades with the rest.
@@ -539,38 +777,38 @@ and not toward gray:
 | Surface | Layer | Hover / press |
 |---|---|---|
 | A fill (solid Button, Chip, Badge, a selected Calendar day, a completed Stepper step) | black, `state-fill` | 10% / 18% |
-| A colored soft surface, a status outline or ghost | the family fill (`bg-X`), `--ids-state-tint-*` | 8% / 12% |
+| A colored soft surface, a status outline or ghost | the family fill (`bg-X-solid`), `--ids-state-tint-*` | 8% / 12% |
 | Neutral, and brand outline or ghost | the text color | 6% / 10% |
 
 `state-fill` sets the black color and its opacities. `state-scheme` hands the layer the one
 `scheme-X` set: the family fill with `--ids-state-tint-*` for a colored family, the text color
 with `--ids-state-hover` and `-press` for neutral.
 The provider checks text contrast under the layer each surface draws: a fill's text under the black
-layer, subtle, subtler and accent text under the text-color layer and the family-fill layer.
+layer, soft and accent text under the text-color layer and the family-fill layer.
 
-- Do not write a hover color (`hover:bg-neutral-subtle`) or fade a filled brand color with `/90`.
+- Do not write a hover color (`hover:bg-neutral-soft`) or fade a filled brand color with `/90`.
 - `state-layer` takes the `background-image`, so an element with a gradient of its own (glossy)
   keeps its gradient and moves its stops on hover instead.
 - Handles are the exception: a 6–10% layer does not show on a 2–4px bar, so the Drawer handle,
-  resize handles, the DataTable column resizer and Carousel dots go from `bg-neutral` to
+  resize handles, the DataTable column resizer and Carousel dots go from `bg-(--ids-color-border-neutral-strong)` to
   `bg-(--ids-color-text-neutral)` on hover and while dragged. A ScrollArea thumb rests at
-  `bg-neutral/60`, takes full `bg-neutral` on hover and `text-neutral`'s color while dragged.
+  `bg-(--ids-color-border-neutral-strong)/60`, takes full `bg-(--ids-color-border-neutral-strong)` on hover and `text-neutral`'s color while dragged.
 - Translucent layers over a background IDS does not know stay as they are: Image's hover scrim,
   Chip lines, the ScrollArea track, the DataTable loading veil, disabled opacity and backdrops,
-  the hairline round an image, a color swatch or a slider track (`inset-ring-(--ids-color-text-neutral-bold)/N`),
-  with the focus halo and text selection. They are the only opacity modifiers on an IDS color;
+  the hairline round an image, a color swatch or a slider track (`inset-ring-(--ids-color-text-neutral-strong)/N`),
+  with the focus halo and text and block selection. They are the only opacity modifiers on an IDS color;
   `tests/color-rules.test.ts` lists them and fails on any other, on `dark:`, on `color-mix` and on
   an `--ids-*` variable `ids.css` does not have.
 
 **Text-like controls share one surface.** TextField, TextArea, NumberField, PasswordField,
 TelField, ChipField, Select and the date, time and color triggers draw their box from
-`internal/surfaces/field-surface.ts`. Their `variant` is intensity only: `outline` (default,
-`bg-field-outline` with `inset-ring-field-outline`), `soft` (muted fill) and `ghost` (no fill, no
+`internal/surfaces/lib/field-surface.ts`. Their `variant` is intensity only: `outline` (default,
+`bg-field-outline` with `inset-ring-field-outline`), `soft` (`bg-neutral-soft`) and `ghost` (no fill, no
 border). Put `data-field-input` on the element that takes focus and
 `data-invalid` on the shell; `focus-ring` does the rest.
 
 **A control without a native input still joins the form.** Select, a date trigger, a
-ToggleGroup: render `internal/form-value.tsx` inside the component's `relative` root. It writes one
+ToggleGroup: render `internal/parts/form-value.tsx` inside the component's `relative` root. It writes one
 hidden input per value for FormData and, when `required`, a nameless input covering the control
 so the browser blocks the submit, anchors its message there and hands focus to the control.
 
@@ -585,7 +823,9 @@ height, and a `leading-*` placed before one is dropped. Write `text-body-b3-regu
 utility with `font-size-adjust: var(--ids-font-size-adjust-mono)`, which matches Pretendard GOV's
 x-height (0.53), so Geist Mono draws at full size level with the body text and any fallback font
 comes to the same x-height. Pretendard follows the monospace fonts in the stack, so Hangul in code
-falls back to it. Do not shrink it again with `text-[0.9em]`.
+falls back to it. Do not shrink it again with `text-[0.9em]`. The one exception is inline code in
+`document-text`, which sits at `0.875em` among 16px prose, where a full-size monospace word reads
+louder than the sentence around it.
 
 Icons come from `@heroicons/react` (a runtime dependency). Consumers can override any glyph
 through the matching `*.Indicator` / `*.Close` part.
@@ -594,17 +834,176 @@ has them all: drawn as text they fall back to a system font that sits them off c
 
 ## Component API
 
-**Strings.** User-facing strings go through `useTranslate()` with a stable dotted key
+**Props.** Looks go through `variant`, `size` and parts, size and placement through the parent,
+behaviour through parts and hooks, so the props an app has to remember stay few. A root takes
+only:
+
+- the state it owns, as a trio: `value` / `defaultValue` / `onValueChange`, or `checked`, `open`,
+  `pressed`, `page` with their `default*` and `on*Change` (see Callbacks);
+- `variant`, `size` and the color prop (`colorScheme`; renaming it `color` is still open);
+- `className`, `style`, `children` and `asChild`; `className` and `style` exist only for a
+  custom design built on top of IDS;
+- native attributes of the element it renders (`disabled`, `name`, `required`, `min`, `step`,
+  `id`, `aria-*`);
+- the accessible name it needs (`aria-label`, Image `alt`, Avatar `name`) and the input it draws
+  when children cannot carry it (QRCode `value`, Highlight `query`, Chart `config`).
+
+**`className` and `style` are a custom design's, never a signal.** A component merges them onto
+its element and never reads them, or a value computed from them, to decide what it does or how
+it is built: no `gap-*` test on `className` to stop joining a Group, no `min-width` read off
+`style` to bound a Resizable. A behaviour the app needs is a prop, a part or composition (a
+layout `<div>` inside a ButtonGroup spaces its buttons).
+
+**`data-*` attributes are IDS's own styling hook, not public API.** Component code keeps using
+them, and they stay in the DOM, but nothing documents or promises them. An app reads a
+component's state at runtime: the value trio and `on*Change` callbacks, or a state function on
+`className` or `style` (`className={(state) => …}`) where the component has one, which, like
+`className` itself, is for custom design only. A README has no data attribute table: its
+"상태" section lists those runtime ways. Stories and blocks never style an IDS component with
+`data-[…]:`, `data-x:`, `group-data-` or `peer-data-` variants; a `custom-design` story uses the
+state function. State an app plausibly needs and cannot read at runtime is a decision for a new
+API (a state function or a callback), not a data attribute to document.
+
+**The parent sizes and places a component.** Stories, READMEs and blocks give no `className` or
+`style` to an IDS component or part. The one exception is a story that shows a new design built
+on IDS, tagged `tags: ['custom-design']`.
+
+- The app wraps the component in an element of its own: `<div className="w-64"><TextField /></div>`,
+  `<div className="col-span-2 grid"><Card /></div>`, `<div className="flex h-72 flex-col"><ScrollArea /></div>`.
+  Content inside a part is wrapped too: `<Card.Content><div className="grid gap-4">…</div></Card.Content>`.
+- No margin on a component. Spacing is the parent's `gap`. A ratio is `<AspectRatio>` around it.
+- A CSS variable a component's CSS reads is set on the wrapping element and inherited
+  (`<div className="[--toaster-gap:8px]"><Toaster /></div>`); the component's JS never reads it.
+  A component with a fixed default height takes it from such a variable with the default as its
+  fallback (`h-(--sidebar-height,100dvh)`, `h-(--scheduler-height,36rem)`), so a story or an
+  app frames it without a class.
+- A part that frames content (`Card.Header`, `Card.Footer`) has a sensible default layout (flex,
+  gap, alignment), so the app needs no class on it.
+- Each component has one size contract, written in its README:
+  - **fill**: block-level, the parent's full width (`w-full min-w-0` where needed). Every
+    `*Field`, Select, TextArea, Slider, Progress, Card, Alert, Item, Table, DataTable, Tabs,
+    Accordion, Editor, Chart and Divider.
+  - **hug**: content width. Button, IconButton, ButtonGroup, ToggleGroup, Badge, Chip, Avatar,
+    Checkbox, Switch, Radio, Kbd, Link, Toggle and Spinner. A hug component stretches inside a
+    `grid` or `flex-col` parent by default CSS, so a full-width submit button is
+    `<form className="grid gap-4">…<Button /></form>`, never `w-full`.
+  - **scroll containers** (ScrollArea, MessageScroller, Splitter, Resizable): fill the height the
+    parent gives and can shrink (`min-h-0`).
+- What wrapping cannot do, because it changes the inside of a component (Tabs triggers sharing
+  the width equally), may become an enum prop after a decision, never a class.
+
+`tests/usage-rules.test.ts` checks both rules. It fails on `className` or `style` given to an IDS
+component or part in a story under `src/` or in a `tsx`/`jsx` sample of a component, block,
+foundation or overview README, on a `data-*` variant in a story, and on a README table row that
+starts with a data attribute. A story tagged `custom-design` (or a file whose meta is), a README
+fence opened as ```` ```tsx custom-design ````, and `Card.Header`'s documented `border-b` are
+exempt. Internal READMEs (`src/internal`, `src/hooks`, `src/utils`) describe data attributes to
+maintainers and are left out.
+
+Every other prop is an option. The rules for options:
+
+- **No styling-only or one-flag props.** `striped`, `stickyHeader`, `highlightOnHover`,
+  `headingLevel`, `external`: fold the look into a `variant` value, pick the tag with `asChild` on
+  a part (`<Card.Title asChild><h2>…</h2></Card.Title>`), or derive it from a native attribute
+  (`target="_blank"`, `aria-busy`, `aria-hidden`, `value={null}` for indeterminate). A second look
+  axis is an enum named for what it sets (`shape`, `align`, `orientation`), never a boolean.
+- **One look prop, `variant`.** There is no `appearance`, `look` or `kind` beside or instead of it:
+  two vague names for one idea split the API. When two looks differ in structure, with other parts
+  and markup (FileField's field and dropzone), they are two components on one internal hook
+  (`FileField` and `FileDropzone` on `useInternalFileFieldRoot`), never a second look prop.
+- **Shape, not role.** A prop names what the reader sees or where it sits (`shape="plain"`,
+  `align="end"`), never who it is for (`from="user"`).
+- **Presence, not `show`/`hide`.** An element is drawn because its data or its part is given and
+  left out because it is not. There is no `hideClose`, `hideStepper` or `showZero`.
+- **Screen elements are parts.** A toolbar, caption, empty state or pager is a part
+  (`DataTable.Toolbar`, `.Content`, `.Empty`, `.Pagination`), each optional with a default (see
+  Parts), never a `ReactNode` prop such as `empty={…}` or `caption={…}`.
+- **A container of many X is `XGroup`**, a component of its own (see "A group of several X" below).
+  An X changes only through the context such a group gives it, never by detecting what surrounds
+  it.
+- **More than three options, or a feature with props of its own, go into a hook.** Count the
+  root's options. Up to three single-value options (`orientation`, `loop`, `side`) stay on the
+  root. Past three, or as soon as one feature needs more than one prop (a switch, a mode and its
+  state, like `enableSorting`, `manualSorting` and `sorting`), the component takes its behaviour
+  from a `useX()` hook exported beside it. The hook takes one object per feature, on when the
+  object is given, with the feature's state inside as a trio, and the root takes the result as one
+  prop. The same result reaches parts the app renders outside the root.
+- **The value a form submits stays on the root.** Even when the rest moves into a hook, the state a
+  form would hold (DataTable's selected rows) stays the root's `value` / `defaultValue` /
+  `onValueChange`, because the react-hook-form and TanStack Form `Field` bind a control by handing
+  those props to the element and cannot reach a value inside a hook. Screen state (sorting, page,
+  column widths) stays in the hook.
+- **Existing props that break this rule are debt, not precedent.** Some components still carry
+  them, and other sections of this file may still describe them. A new prop follows this rule,
+  never their example.
+
+```tsx
+const table = useDataTable({
+  data,
+  columns,
+  sorting: { multiple: true, defaultValue: [{ id: 'name', desc: false }] },
+  selection: { multiple: true },
+  pagination: { manual: true, rowCount, defaultValue: { pageIndex: 0, pageSize: 20 } },
+});
+
+<div className="flex h-96 flex-col">
+  <DataTable
+    table={table}
+    value={selected}
+    onValueChange={setSelected}
+    variant="outline"
+    size="tiny"
+  >
+    <DataTable.Toolbar />
+    <DataTable.Content />
+    <DataTable.Pagination />
+  </DataTable>
+</div>
+```
+
+Ark UI's `useX` with `X.RootProvider`, TanStack Table's `useReactTable` and Mantine React Table's
+`<MantineReactTable table={table} />` work the same way. Sorting, pagination, editor
+extensions and scheduler views belong in a hook; the submitted value trio and two options do not.
+
+**Props in Flutter.** ids_flutter widgets follow the same rule in Flutter's own idiom. The design
+is decided in React; where the ecosystems differ, Flutter does what a Flutter developer expects
+instead of copying React's names:
+
+| React | Flutter |
+|---|---|
+| `value` / `defaultValue` / `onValueChange` | `value` + `onChanged`, controlled the Material way; an uncontrolled start is `initialValue`, and other callbacks are `onXChanged` (`onModeChanged`) |
+| a native `<input>` holding the text | `controller` (`TextEditingController`) and `focusNode`, made inside when not given, as `TextField` does; selection, scroll and animation state take a controller too |
+| `disabled` on a control | a `null` callback (`onPressed: null`), as in Material; `disabled` stays on a widget with no callback of its own that hands the state down (`IdsField`) |
+| `className`, `style` | none: the app wraps the widget (`Padding`, `SizedBox`); no `padding`, `color` or `textStyle` parameters |
+| `asChild`, a part's tag | a `Widget` slot; heading semantics come from the part's own `Semantics` |
+| native attributes, `aria-label` | the framework's parameters (`key`, `focusNode`, `autofocus`) and `semanticLabel` |
+| `X.Part` | an `IdsXPart` widget (`IdsFieldLabel`), placed in `children`, or in a named `Widget?` slot (`header:`, `leading:`) when it has one fixed place; a `null` slot draws nothing |
+| `useX()` hook | `IdsXController`, a `ChangeNotifier` the app creates in its `State`, disposes there and hands over as `controller:`, like `TabController` or `PaginatedDataTable`'s `source` |
+
+`variant`, `size` and the color prop take the same enums on both platforms. The option count, the
+flag ban, shape over role, presence over `show`/`hide` and `XGroup` apply unchanged.
+
+**Strings.** User-facing strings go through `useInternalTranslate()` with a stable dotted key
 (`t('dialog.close')`, `t('textArea.remaining', { remaining })`), never a Korean literal and never
-a module-level read of `messages`, so the nearest `IdsProvider translate` decides the language on
-the server and the client alike. The Korean defaults live in `packages/core/messages/ko.json`, sorted
-by group and key, as ICU strings with plain `{name}` arguments; a new key also goes into
-`packages/core/messages/en.json` at the same place. Run `pnpm codegen` to refresh the catalogs. `IdsMessageKey` is the union of their dotted leaf paths.
+a module-level read of `messages`, so the nearest `IdsProvider locale` decides the language on
+the server and the client alike. Each language is `packages/core/messages/<language>.json`,
+`{ language, tag, messages }`, with the messages sorted by group and key. A message takes `{name}`
+for a string argument and `{name, number}` for a number, and every language has the keys and
+arguments of `ko.json`, or codegen fails. Run `pnpm codegen` to refresh the catalogs and locales. `IdsMessageKey` is the union of their dotted leaf paths.
 Developer warnings stay English and out of the catalog. A default that has to be a function
 (`getValueLabel`) is built in the body from `t`, not in the parameter list. Dates, times and numbers
-take `locale ?? useProviderLocale() ?? default`. `tests/messages.test.ts` checks the catalogs, the
-keys and that no Korean literal sits in component code; `tests/translate.test.tsx` renders every
-story in English.
+take `locale ?? useInternalProviderLocale() ?? default`. `tests/messages.test.ts` checks the catalogs, the
+keys and that no Korean literal sits in component code; `tests/translate-<category>.test.tsx`
+renders every story in English and `tests/translate.test.tsx` checks popups, live regions and
+fallbacks.
+
+**Variants are the looks an app cannot build from IDS parts.** A `variant` value is a
+component's own basic look that only CSS inside IDS can draw: Button's `solid`, `soft`, `outline`
+and `ghost`, Tabs' `underline`, `pill`, `enclosed` and `segmented`. A look an app can compose from
+IDS components and props (a Card holding a Tabs, a Field around a SegmentedControl) stays a
+composition and never becomes a prop value. Two components that read alike share an internal
+surface (`internal/surfaces/lib/segment-surface.ts` for SegmentedControl and segmented Tabs) instead of
+one copying the other's classes.
 
 **Callbacks.** A value callback is `onValueChange(value)`; other state callbacks are
 `onCheckedChange`, `onPressedChange`, `onOpenChange` and so on. `onChange` keeps the native event
@@ -612,7 +1011,7 @@ signature and only exists where a real input does. react-hook-form's `field.onCh
 Form's `field.handleChange` both accept a plain value, so either binds to `onValueChange`.
 
 - The form library bridges, `src/react-hook-form.tsx` and `src/tanstack-form.tsx`, share
-  `internal/form-bridge.ts`: a native element reports through `onChange`, a component through
+  `internal/lib/form-bridge.ts`: a native element reports through `onChange`, a component through
   `onValueChange` / `onCheckedChange`, and each edit reaches the library once. react-hook-form reads
   a native change event itself; TanStack Form is handed the value. Each library is an optional peer
   imported only by its own entry point.
@@ -628,7 +1027,7 @@ is drawn again with its old `value`, React sees no change and the keystroke is l
 text controls reread the DOM inside the `onChange` batch (`rereadInOnChangeBatch`); native
 listeners stay for what React does not report, such as a form `reset` or a value written by script.
 
-**Keys.** Widget keys go through `keyHandler` from `internal/keys.ts`: one map from `Hotkey`
+**Keys.** Widget keys go through `keyHandler` from `internal/lib/keys.ts`: one map from `Hotkey`
 strings to actions, with the `defaultPrevented`, IME composition and right-to-left checks done
 once. An action that returns `false` leaves the key to the browser; otherwise the key is
 `preventDefault`ed and never stopped. TanStack matches modifiers exactly, so a key that should
@@ -650,7 +1049,7 @@ each X what it needs through a context declared in X's own folder (`ItemGroupCon
 **A description is a paragraph.** A `Description` part of prose (Card, Item, Empty, Alert, Field,
 Dialog, Popover) renders a `<p>`; one inside a button (Stepper) stays a `<span>`. Block content
 goes in through `asChild` (`<Card.Description asChild><div>…</div></Card.Description>`), the way a
-Title takes another heading level. `internal/paragraph.ts` warns in development when a block
+Title takes another heading level. `internal/hooks/use-paragraph-ref.ts` warns in development when a block
 element lands inside the `<p>`, which the HTML parser would split apart on the server.
 
 **Group-like controls keep a stable focus target.** RadioGroup, CheckboxGroup, Rating and
@@ -659,7 +1058,7 @@ checked or first enabled item, so a `<label htmlFor>` and react-hook-form's erro
 somewhere that does not move as the value changes.
 
 **A pressable surface never nests buttons.** A Card or Item with `onClick` presses anywhere on
-its root, but the button keyboards and screen readers reach is its Title (`internal/surface-trigger.tsx`
+its root, but the button keyboards and screen readers reach is its Title (`internal/parts/surface-trigger.tsx`
 renders the title's content in a `<button data-surface-trigger>`, inside the heading when the
 Title is `asChild`). The root stays a plain `div`, so the buttons in `Card.Action`, `Card.Footer`
 and `Item.Actions` are not inside another button. Only a surface with no Title in its JSX
@@ -669,6 +1068,23 @@ the server HTML already has the right roles.
 **Forms.** `FormValue` never submits an empty string. Form reset restores `defaultValue` without
 calling the value callback (`useControllableState`'s `{ silent: true }`), the same as a native
 input, which fires no change event on reset.
+
+**Invalid is `aria-invalid` on a control, `invalid` on a container.** A single control (every
+`*Field`, Input, Select, Checkbox, Radio, Switch, Rating, SegmentedControl, Label) has no
+`invalid` prop: it reads `aria-invalid`, a native attribute, and the invalid state a parent Field or
+group hands down through context. Field, FieldGroup, CheckboxGroup and RadioGroup keep `invalid`,
+because their `div` is not an element ARIA 1.2 gives `aria-invalid` to; they pass it to the controls
+inside. The form bridges follow the same split: `invalid` on the `Field`, `aria-invalid` on the
+control it binds. Label reads `aria-invalid` for its color only and leaves it off the `<label>`.
+ChipField, OTPField, FileField and Editor still take `invalid`; that is debt their own changes
+remove.
+
+**A field popup's narrow form is `narrow` on its `X.Content`.** `narrow?: 'drawer' | 'popover'`
+says what the popup opens as below 640px. A list popup (Select, ChipField) defaults to `'drawer'`,
+where a long list has room; a calendar, time or color popup (DateField, TimeField, DateTimeField,
+ColorField) defaults to `'popover'`, which stays beside the field it edits. A short list inside IDS
+(the Editor toolbar's block type) asks for `'popover'` itself. ChipField.Content still names the
+prop `mobileVariant` until its own change moves it.
 
 **Nested fields.** A field drawn inside another field's shell (TelField's country Select) turns
 its own ring off, so only the outer shell rings.
@@ -688,7 +1104,7 @@ Dialog, Drawer, Popover, Menu, Tooltip, Toast and the field popups are all assem
   portal and no `<dialog>.showModal()`, which makes every other top-layer element inert (toasts
   included) and has no scroll lock. Tooltip is the one portal: it goes to the nearest IdsProvider
   root so an in-place hint does not shift sibling selectors (`space-*`, `divide-*`, Group seams).
-- **One dismissal engine.** `useLayer` puts every open layer on one stack, ordered by open time.
+- **One dismissal engine.** `useInternalLayer` puts every open layer on one stack, ordered by open time.
   Escape (recognised with TanStack's `matchesKeyboardEvent`, skipped during IME composition) closes
   only the top layer, after inner handlers had their say through `preventDefault`;
   a press outside closes non-modal layers from the top until it reaches one that holds it; focus
@@ -702,7 +1118,7 @@ Dialog, Drawer, Popover, Menu, Tooltip, Toast and the field popups are all assem
 - **Modal layers** go through `ModalLayer`: floating-ui's `FloatingFocusManager` holds focus and
   hides the page with `aria-hidden` (never `inert`, which would block the toaster),
   react-remove-scroll locks the scroll.
-- **Exit animations** go through `usePresence`: `data-ending-style` while leaving, the `starting:`
+- **Exit animations** go through `useInternalPresence`: `data-ending-style` while leaving, the `starting:`
   variant for entering, no timers.
 - **`overlay.open`.** A layer without an `open` prop binds to the `overlay.open` item it is
   rendered in, and hands `null` to its children so an inner layer does not bind to the same item.
@@ -713,7 +1129,8 @@ Dialog, Drawer, Popover, Menu, Tooltip, Toast and the field popups are all assem
   an app-placed `<Toaster />`) and `TooltipDelayGroup`. Nested providers only change the theme.
 - **A modal Drawer scales the page behind it**: only the lowest drawer transforms the outermost
   IdsProvider element, and pins that element's `position: fixed` descendants with `translate` so
-  they stay where they were on screen. `scaleBackground={false}` turns it off.
+  they stay where they were on screen. A drawer that must leave the page alone is
+  `modal={false}`.
 
 ## Tests
 
@@ -731,8 +1148,15 @@ projects:
   axe-core over the page with the WCAG 2.0, 2.1 and 2.2 A and AA tags and fail with one line per
   rule, node and fix (`color-contrast` excepted, see APCA above); a story tagged `'!test'` is skipped. The stories are split by category so
   no single page renders all of them.
-  `tests/hydration.test.tsx` renders every story with `renderToString`, hydrates that HTML with
-  `hydrateRoot` and fails on a recoverable error or any `console.error`.
+  `tests/hydration-<category>.test.tsx` (`checkEveryStoryHydrates` in `tests/hydration-checks.tsx`)
+  renders every story with `renderToString`, hydrates that HTML with `hydrateRoot` and fails on a
+  recoverable error or any `console.error`. `tests/translate-<category>.test.tsx`
+  (`checkEveryStoryInEnglish` in `tests/translation-checks.tsx`) renders every story under
+  `locale={en}` and fails on a Korean default that the story did not write itself. Both are
+  split by category like the story checks: WebKit's page crashed out of memory inside the files that
+  rendered every story in one frame. WebKit keeps every finished file's frame alive until its shard
+  ends (about 20 MB for an empty file, 55 MB for one that imports IDS, and a forced GC frees none of
+  it), so a shard's memory also grows with the number of files.
 - `clipboard`: the browser files that call `userEvent.copy` / `cut` / `paste` or
   `navigator.clipboard`, one file at a time, in Chromium. Every browser context shares
   one system clipboard, so two such files in parallel paste each other's text. The config finds them
@@ -869,9 +1293,9 @@ const theme = defineIdsTheme({ primary: appPalette, radius: 10, cornerShape: 'ro
 </IdsProvider>
 ```
 
-- The app owns its brand colors: `primary` (required), `secondary` and `tertiary`, each a palette
-  (`50` to `950`) or one CSS color to build one from. The provider picks every family's roles for
-  both modes by contrast (`ids-provider/theme-roles.ts`) and writes them as
+- The app owns its brand colors: `primary` (required), `secondary` and `tertiary`, each one CSS color, a
+  `50` to `950` ramp, or `{ light, dark }` scales of nine colors. The provider picks every family's roles for
+  both modes by contrast (`ids-provider/lib/theme-roles.ts`) and writes them as
   `--ids-theme-{mode}-{role}`; `ids.css` maps the current mode's set onto `--ids-color-{role}`.
 - `neutral: 'tinted'` gives the neutral the primary hue at low chroma (`'pure'` by default).
   `status` is `'harmonized'` by default (each status hue turns toward primary by at most 15°, or
@@ -880,8 +1304,8 @@ const theme = defineIdsTheme({ primary: appPalette, radius: 10, cornerShape: 'ro
   (OKLab), a status hue outside its range, and success or warning that look like danger under
   red-green color blindness. The thresholds were set from the 17 demo palettes that core used
   to hold and are fixed values now.
-- Chart has no color tokens: a series without `color` takes `bg-primary`, `bg-secondary` and
-  `bg-tertiary` in config order (`DEFAULT_SERIES` in `data/chart/config.ts`). A fourth draws in
+- Chart has no color tokens: a series without `color` takes `bg-primary-solid`, `bg-secondary-solid` and
+  `bg-tertiary-solid` in config order (`DEFAULT_SERIES` in `data/chart/lib/config.ts`). A fourth draws in
   neutral and warns in development.
 - A `secondary` or `tertiary` the app leaves out is derived from primary, the Material 3 way:
   secondary keeps primary's hue at a third of its chroma ratio, tertiary turns the hue by +60° at
@@ -900,15 +1324,16 @@ const theme = defineIdsTheme({ primary: appPalette, radius: 10, cornerShape: 'ro
 
 ## Palettes in core
 
-IDS ships no brand palette. `packages/core/tokens/palette.json` holds neutral and the four status
-palettes (red, yellow, green, sky). The one-color palette builder evaluates a model whose
-coefficients live in `packages/core/palette-model.json` (Fourier series of the 500 hue per step,
+IDS ships no brand palette. `packages/core/tokens/palette.tokens.json` holds the neutral light and dark
+scales and the four status ramps (red, yellow, green, sky). The one-color palette builder evaluates a model whose
+coefficients live in `packages/core/config/palette-model.json` (Fourier series of the 500 hue per step,
 fitted once to 17 demo palettes that are gone now); `pnpm codegen` copies them and the status
 palettes to `src/tokens/palette-model.ts` and to `packages/flutter/lib/tokens/ids_palette_model.dart`,
-which `IdsPalette.fromSeed` evaluates to the same 8-bit colors. Stories and tests build their 17
+which `IdsRamp.fromSeed` evaluates to the same 8-bit colors. Stories and tests build their 17
 palettes from seed hex values in `.storybook/palettes.ts`. There are no per-hue role tables: every
-platform picks the roles from the app's palette at runtime. `packages/core/color-roles.json` names
-the roles once; the CSS, the React types and the Dart `IdsColors` class are all written from it.
+platform picks the roles from the app's palette at runtime. The neutral scales hold nine steps per
+mode, and `packages/core/config/neutral-roles.json` names the step each neutral role reads (`text-on-*`
+roles read none). `packages/core/config/color-roles.json` names the roles once; the CSS, the React types and the Dart `IdsColors` class are all written from it.
 
 ## Versioning — Changesets (fixed mode)
 
@@ -958,21 +1383,25 @@ graph LR
 ids_flutter follows ids-react's theme. The design is decided in React; Flutter ports it.
 
 - `IdsProvider(theme: IdsTheme(...), mode: ...)` takes the same fields as `defineIdsTheme`:
-  `primary` (required), `secondary`, `tertiary` (each `IdsPalette` or `IdsThemeColor.seed(color)`),
+  `primary` (required), `secondary`, `tertiary` (each `IdsThemeColor.seed(color)`, an `IdsRamp` of 50 to 950 or an `IdsPalette` of light
+  and dark scales),
   `neutral`, `status`, `radius`, `cornerShape`, `scale`. `IdsProviderScope(theme: IdsThemeOverrides(...))`
   is `IdsProvider.Scope`. Nested providers inherit what they leave out; a scope with its own `mode`
   or `defaultMode` owns its mode, the others forward `setMode` and `toggleMode` to the owner.
   `IdsMode.system` follows the platform brightness.
-- `lib/src/color` ports `ids-provider/theme-roles.ts`, `contrast.ts` (APCA from colorjs.io),
+- `lib/src/color` ports `ids-provider/lib/theme-roles.ts`, `contrast.ts` (APCA from colorjs.io),
   `derived-brands.ts`, `status.ts` and the `checkIdsTheme` checks line by line, so a theme gives the
   same 8-bit colors on both platforms. `packages/react/tests/flutter-parity.test.ts` writes
   `packages/core/tests/fixtures/theme-roles.json` (17 palettes × pure/tinted × harmonized/fixed ×
   light/dark) and `test/theme_roles_parity_test.dart` checks every role against it. A change to
   the role rules updates both ports and the fixture (`vitest run --project node
   tests/flutter-parity.test.ts -u`) in one commit.
-- Components read roles with `IdsProvider.of(context).colors.bgPrimarySubtle` and pick them the
-  way the React component does (the page `bgNeutralSubtlest`, body text `textNeutralBold`, field
-  borders `borderNeutral`, invalid `borderDanger`, secondary text `textNeutral`). Hover and press
+- Components read roles with `IdsProvider.of(context).colors.bgPrimarySoft` and pick them the
+  way the React component does (the page `bgBase`, a card `bgSurface`, a region inside it
+  `bgBlock`, a fill `bgPrimarySolid` with `textOnPrimarySolid`, body text `textNeutralStrong`,
+  field borders `borderNeutral`, focus `borderPrimaryStrong`, invalid `borderDangerStrong`,
+  secondary text `textNeutral`). `IdsPalette(light:, dark:)` takes nine colors per mode, and
+  `textOn*` is computed by the same rule as React. Hover and press
   are the same state layers as React: a fill takes `IdsStateLayer.fillColor` at
   `IdsStateOpacity.fillHover` and `.fillPress`, a colored soft surface the family fill at
   `.tintHover` and `.tintPress`, the rest the content color at `.hover` and `.press`, and
@@ -980,7 +1409,15 @@ ids_flutter follows ids-react's theme. The design is decided in React; Flutter p
   `inherit: false`, the fixed fonts (Pretendard GOV, Geist Mono) and `scale`; sizes go through
   `dimension`, corners through `radius` and `shape()`.
 - IDS styles stay inside IDS components; Material and Cupertino themes are not touched.
+- Widget parameters follow **Props in Flutter** under Component API.
 
-Flutter strings use the generated `IdsMessages` mixin. Consumers supply a slang object through `translation`; component code falls back per member with `t?.spinnerLabel ?? IdsMessages.ko.spinnerLabel`. Edit `packages/core/messages/ko.json` and `en.json`, then run `pnpm codegen`. Do not hand-edit generated Dart messages or catalogs.
+Flutter strings come from the generated `IdsLocale` (`IdsLocale.ko`, `IdsLocale.en`), which pairs a
+`Locale` with an `IdsMessagesBase`. Consumers pass one as `IdsProvider(locale:)`; without it the
+outermost provider takes the shipped messages in the language of `Localizations.maybeLocaleOf`, or
+`IdsLocale.ko`. Component code reads `IdsProvider.of(context).messages.spinnerLabel`. An app changes
+a few strings by extending a shipped class (`extends IdsMessagesEn`) and adds a language by
+extending `IdsMessagesBase`. Edit `packages/core/messages/<language>.json`, then run
+`pnpm codegen`. Do not hand-edit generated Dart messages.
 
-Before Flutter tests or analysis, run `dart run slang` in both `packages/flutter` and `packages/flutter/example` to generate the service fixtures.
+Before the example's tests or analysis, run `dart run slang` in `packages/flutter/example`, which
+uses slang for its own demo strings.

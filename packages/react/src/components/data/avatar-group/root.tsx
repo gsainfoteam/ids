@@ -1,11 +1,11 @@
 'use client';
 
-import { createContext, isValidElement, use } from 'react';
+import { createContext, isValidElement, use, type ReactElement } from 'react';
 
-import { arrangeAvatarGroup } from './arrange';
+import { arrangeAvatarGroup } from './lib/arrange';
 import { avatarGroupStyle } from './style';
-import { resolveState } from '../../../internal/state-props';
-import { useTranslate } from '../../../internal/translate';
+import { resolveState } from '../../../internal/lib/state-props';
+import { useInternalTranslate } from '../../../internal/translate';
 import { elementTypeOf, invariant } from '../../../utils';
 import { Avatar } from '../avatar';
 import { AvatarCutoutContext, AvatarGroupContext } from '../avatar/context';
@@ -25,29 +25,22 @@ const OverflowContext = createContext<OverflowContextValue | null>(null);
 const avatarAsWrittenOrServerRendered: unknown[] = [Avatar, AvatarRoot];
 
 export function AvatarGroupRoot({
-  max,
-  total,
   layout = 'stack',
   stacking = 'first-on-top',
   size = 'standard',
-  shape = 'circle',
-  overflowLabel: overflowLabelProp,
   className,
   style,
   children,
   ...rest
 }: AvatarGroup.Props) {
-  const t = useTranslate();
-  const overflowLabel =
-    overflowLabelProp ?? ((count: number) => t('avatarGroup.overflow', { count }));
+  const t = useInternalTranslate();
 
   const { items, visibleCount, hidden, hiddenNames } = arrangeAvatarGroup({
     children,
-    max,
-    total,
     layout,
     stacking,
-    isOverflow: (node) => isValidElement(node) && elementTypeOf(node) === AvatarGroupOverflow,
+    isOverflow: (node): node is ReactElement<AvatarGroup.Overflow.Props> =>
+      isValidElement(node) && elementTypeOf(node) === AvatarGroupOverflow,
     nameOf: (node) => {
       if (
         !isValidElement<Avatar.Props>(node) ||
@@ -57,13 +50,18 @@ export function AvatarGroupRoot({
       return node.props.name ?? node.props.alt ?? node.props['aria-label'];
     },
   });
-  const state: AvatarGroup.State = { visible: visibleCount, hidden, layout, stacking, size, shape };
+  const state: AvatarGroup.State = { visible: visibleCount, hidden, layout, stacking, size };
   const styles = avatarGroupStyle({ layout, size });
 
   return (
-    <AvatarGroupContext value={{ size, shape }}>
+    <AvatarGroupContext value={{ size }}>
       <OverflowContext
-        value={{ count: hidden, label: overflowLabel(hidden), names: hiddenNames, styles }}
+        value={{
+          count: hidden,
+          label: t('avatarGroup.overflow', { count: hidden }),
+          names: hiddenNames,
+          styles,
+        }}
       >
         <ul
           {...rest}
@@ -91,6 +89,8 @@ export function AvatarGroupRoot({
 }
 
 export function AvatarGroupOverflow({
+  max: _max,
+  total: _total,
   className,
   style,
   children,

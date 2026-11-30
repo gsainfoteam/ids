@@ -14,14 +14,15 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { expect, test, vi } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
-import { Button, IdsProvider } from '../src';
+import { AspectRatio, Button, IdsProvider } from '../src';
+import { koreanTextIn } from './locale';
 import { testTheme } from './theme';
 import { Chart } from '../src/chart';
-import { resolveColors } from '../src/components/utility/ids-provider/theme-roles';
+import { resolveColors } from '../src/components/utility/ids-provider/lib/theme-roles';
 
 const ROWS = [
   { day: '월', web: 1240, app: 860 },
@@ -31,10 +32,10 @@ const ROWS = [
 
 const CONFIG = { web: { label: '웹' }, app: { label: '앱' } } satisfies Chart.Config;
 
-const visits = (props: Partial<Chart.Props> = {}, inside: ReactNode = null) => (
-  <IdsProvider theme={testTheme}>
+const visits = (inside: ReactNode = <Chart.Tooltip />, locale?: string) => (
+  <IdsProvider theme={testTheme} locale={koreanTextIn(locale)}>
     <div style={{ width: 400 }}>
-      <Chart config={CONFIG} {...props}>
+      <Chart config={CONFIG}>
         <Chart.Title>방문</Chart.Title>
         <BarChart data={ROWS}>
           <XAxis dataKey="day" />
@@ -50,16 +51,16 @@ const visits = (props: Partial<Chart.Props> = {}, inside: ReactNode = null) => (
 const pointAt = (element: Element, x: number, y: number) =>
   userEvent.hover(element, { position: { x, y } });
 
-test('the server HTML holds the caption and an empty box of the ratio, with no svg', () => {
-  const html = new DOMParser().parseFromString(renderToString(visits({ ratio: 2 })), 'text/html');
+test('the server HTML holds the caption and an empty 16:9 box, with no svg', () => {
+  const html = new DOMParser().parseFromString(renderToString(visits()), 'text/html');
   const figure = html.querySelector<HTMLElement>('figure[data-chart]')!;
   const frame = figure.querySelector<HTMLElement>('[data-chart-frame]')!;
 
   expect(figure.querySelector('figcaption')?.textContent).toBe('방문');
-  expect(frame.getAttribute('style')).toMatch(/aspect-ratio:\s*2/);
+  expect(frame.classList).toContain('aspect-video');
   expect(frame.querySelector('svg')).toBeNull();
-  expect(figure.style.getPropertyValue('--chart-web')).toBe('var(--ids-color-bg-primary)');
-  expect(figure.style.getPropertyValue('--chart-app')).toBe('var(--ids-color-bg-secondary)');
+  expect(figure.style.getPropertyValue('--chart-web')).toBe('var(--ids-color-bg-primary-solid)');
+  expect(figure.style.getPropertyValue('--chart-app')).toBe('var(--ids-color-bg-secondary-solid)');
 });
 
 test('the graph fills the measured box and takes the title as its name', async () => {
@@ -83,13 +84,78 @@ test('the graph follows the width of its parent', async () => {
   await expect.element(graph).toHaveAttribute('width', '240');
 });
 
-test('without a title the graph is named by the catalog and described by the description', async () => {
+test('a Chart fills the width of a flex row it sits in', async () => {
+  const screen = await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ display: 'flex', width: 400 }}>
+        <Chart config={CONFIG}>
+          <Chart.Title>방문</Chart.Title>
+          <BarChart data={ROWS}>
+            <Bar dataKey="web" />
+          </BarChart>
+        </Chart>
+      </div>
+    </IdsProvider>,
+  );
+
+  await expect.element(screen.getByRole('img', { name: '방문' })).toHaveAttribute('width', '400');
+});
+
+test('a Chart in a parent with a height lets the graph fill what the caption leaves', async () => {
+  const screen = await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ width: 400, height: 288 }}>
+        <Chart config={CONFIG}>
+          <Chart.Title>방문</Chart.Title>
+          <BarChart data={ROWS}>
+            <Bar dataKey="web" />
+          </BarChart>
+        </Chart>
+      </div>
+    </IdsProvider>,
+  );
+  const graph = screen.getByRole('img', { name: '방문' });
+  await expect.element(graph).toBeInTheDocument();
+
+  const figure = document.querySelector('[data-chart]')!.getBoundingClientRect();
+  const frame = document.querySelector('[data-chart-frame]')!.getBoundingClientRect();
+  expect(figure.height).toBe(288);
+  expect(frame.bottom).toBeCloseTo(figure.bottom, 0);
+  expect(graph.element().getAttribute('height')).toBe(String(Math.floor(frame.height)));
+});
+
+test('a Chart inside an AspectRatio fills it', async () => {
+  const screen = await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ width: 400 }}>
+        <AspectRatio ratio={1}>
+          <Chart config={CONFIG}>
+            <Chart.Title>방문</Chart.Title>
+            <BarChart data={ROWS}>
+              <Bar dataKey="web" />
+            </BarChart>
+          </Chart>
+        </AspectRatio>
+      </div>
+    </IdsProvider>,
+  );
+  const graph = screen.getByRole('img', { name: '방문' });
+  await expect.element(graph).toBeInTheDocument();
+
+  const figure = document.querySelector('[data-chart]')!.getBoundingClientRect();
+  const frame = document.querySelector('[data-chart-frame]')!.getBoundingClientRect();
+  expect(figure.height).toBe(400);
+  expect(frame.bottom).toBeCloseTo(figure.bottom, 0);
+  expect(graph.element().getAttribute('height')).toBe(String(Math.floor(frame.height)));
+});
+
+test('without a title the graph is named by its own aria-label and described by the description', async () => {
   const screen = await render(
     <IdsProvider theme={testTheme}>
       <div style={{ width: 400 }}>
         <Chart config={CONFIG}>
           <Chart.Description>최근 사흘</Chart.Description>
-          <BarChart data={ROWS}>
+          <BarChart aria-label="방문" data={ROWS}>
             <XAxis dataKey="day" />
             <Bar dataKey="web" />
           </BarChart>
@@ -99,8 +165,33 @@ test('without a title the graph is named by the catalog and described by the des
   );
 
   await expect
-    .element(screen.getByRole('img', { name: '차트' }))
+    .element(screen.getByRole('img', { name: '방문' }))
     .toHaveAccessibleDescription('최근 사흘');
+});
+
+test('a graph with neither a title nor its own name is warned about in development', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  onTestFinished(() => warn.mockRestore());
+
+  await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ width: 400 }}>
+        <Chart config={CONFIG}>
+          <BarChart data={ROWS}>
+            <XAxis dataKey="day" />
+            <Bar dataKey="web" />
+          </BarChart>
+        </Chart>
+      </div>
+    </IdsProvider>,
+  );
+
+  expect(warn).toHaveBeenCalledWith(
+    expect.stringContaining('[IDS] Chart: it has no accessible name'),
+  );
+  expect(document.querySelector('[data-chart] svg[role="img"]')?.hasAttribute('aria-label')).toBe(
+    false,
+  );
 });
 
 test('series take the default order, skip a series with its own color, and an own fill wins', async () => {
@@ -110,10 +201,10 @@ test('series take the default order, skip a series with its own color, and an ow
     <IdsProvider theme={testTheme}>
       <div style={{ width: 400 }}>
         <Chart config={{ ...config, b: { label: 'b', color: 'danger' } }}>
-          <BarChart data={[{ name: 'x', a: 1, b: 2, c: 3, d: 4 }]}>
+          <BarChart aria-label="방문" data={[{ name: 'x', a: 1, b: 2, c: 3, d: 4 }]}>
             <XAxis dataKey="name" />
             <Bar dataKey="a" />
-            <Bar dataKey="b" fill="var(--ids-color-bg-neutral-subtle)" />
+            <Bar dataKey="b" fill="var(--ids-color-bg-neutral-soft)" />
           </BarChart>
         </Chart>
       </div>
@@ -121,17 +212,17 @@ test('series take the default order, skip a series with its own color, and an ow
   );
   const figure = document.querySelector<HTMLElement>('[data-chart]')!;
 
-  expect(figure.style.getPropertyValue('--chart-b')).toBe('var(--ids-color-bg-danger)');
-  expect(figure.style.getPropertyValue('--chart-a')).toBe('var(--ids-color-bg-primary)');
-  expect(figure.style.getPropertyValue('--chart-c')).toBe('var(--ids-color-bg-secondary)');
-  expect(figure.style.getPropertyValue('--chart-d')).toBe('var(--ids-color-bg-tertiary)');
+  expect(figure.style.getPropertyValue('--chart-b')).toBe('var(--ids-color-bg-danger-solid)');
+  expect(figure.style.getPropertyValue('--chart-a')).toBe('var(--ids-color-bg-primary-solid)');
+  expect(figure.style.getPropertyValue('--chart-c')).toBe('var(--ids-color-bg-secondary-solid)');
+  expect(figure.style.getPropertyValue('--chart-d')).toBe('var(--ids-color-bg-tertiary-solid)');
   await expect
     .poll(() =>
       [...document.querySelectorAll('.recharts-bar-rectangle path')].map((bar) =>
         bar.getAttribute('fill'),
       ),
     )
-    .toEqual(['var(--chart-a)', 'var(--ids-color-bg-neutral-subtle)']);
+    .toEqual(['var(--chart-a)', 'var(--ids-color-bg-neutral-soft)']);
 });
 
 test('more series without a color than the default order is warned about in development', async () => {
@@ -143,7 +234,7 @@ test('more series without a color than the default order is warned about in deve
     <IdsProvider theme={testTheme}>
       <div style={{ width: 400 }}>
         <Chart config={config}>
-          <BarChart data={[{ name: 'x', a: 1 }]}>
+          <BarChart aria-label="방문" data={[{ name: 'x', a: 1 }]}>
             <XAxis dataKey="name" />
             <Bar dataKey="a" />
           </BarChart>
@@ -165,7 +256,7 @@ test('the series follow a dark Scope and a Scope that adds a brand family', asyn
       <IdsProvider.Scope mode="dark" theme={{ secondary: '#7c3aed' }}>
         <div style={{ width: 400 }}>
           <Chart config={CONFIG}>
-            <BarChart data={ROWS}>
+            <BarChart aria-label="방문" data={ROWS}>
               <XAxis dataKey="day" />
               <Bar dataKey="web" />
               <Bar dataKey="app" />
@@ -179,8 +270,8 @@ test('the series follow a dark Scope and a Scope that adds a brand family', asyn
   const { roles } = resolveColors(secondary).colors!;
   const computed = (key: string) => getComputedStyle(figure).getPropertyValue(key).trim();
 
-  await expect.poll(() => computed('--chart-web')).toBe(roles.dark['bg-primary']);
-  expect(computed('--chart-app')).toBe(roles.dark['bg-secondary']);
+  await expect.poll(() => computed('--chart-web')).toBe(roles.dark['bg-primary-solid']);
+  expect(computed('--chart-app')).toBe(roles.dark['bg-secondary-solid']);
 });
 
 test('lines are stroked with their series variable', async () => {
@@ -188,7 +279,7 @@ test('lines are stroked with their series variable', async () => {
     <IdsProvider theme={testTheme}>
       <div style={{ width: 400 }}>
         <Chart config={CONFIG}>
-          <LineChart data={ROWS}>
+          <LineChart aria-label="방문" data={ROWS}>
             <XAxis dataKey="day" />
             <Line dataKey="web" />
           </LineChart>
@@ -207,10 +298,10 @@ test('areas fade from their series color to transparent, and an own fill wins', 
     <IdsProvider theme={testTheme}>
       <div style={{ width: 400 }}>
         <Chart config={CONFIG}>
-          <AreaChart data={ROWS}>
+          <AreaChart aria-label="방문" data={ROWS}>
             <XAxis dataKey="day" />
             <Area dataKey="web" />
-            <Area dataKey="app" fill="var(--ids-color-bg-neutral-subtle)" />
+            <Area dataKey="app" fill="var(--ids-color-bg-neutral-soft)" />
           </AreaChart>
         </Chart>
       </div>
@@ -223,7 +314,7 @@ test('areas fade from their series color to transparent, and an own fill wins', 
         area.getAttribute('fill'),
       ),
     )
-    .toEqual([expect.stringMatching(/^url\(#.+-fade-web\)$/), 'var(--ids-color-bg-neutral-subtle)']);
+    .toEqual([expect.stringMatching(/^url\(#.+-fade-web\)$/), 'var(--ids-color-bg-neutral-soft)']);
   const fadeId = document.querySelector('.recharts-area-area')!.getAttribute('fill')!.slice(5, -1);
   const stops = [...document.getElementById(fadeId)!.querySelectorAll('stop')].map((stop) =>
     getComputedStyle(stop),
@@ -233,7 +324,7 @@ test('areas fade from their series color to transparent, and an own fill wins', 
   expect(document.querySelectorAll('linearGradient')).toHaveLength(1);
 });
 
-test('the default tooltip lists each series in config order with its label and value', async () => {
+test('Chart.Tooltip lists each series in config order with its label and value', async () => {
   const screen = await render(visits());
   const graph = screen.getByRole('img', { name: '방문' });
   await expect.element(graph).toBeInTheDocument();
@@ -260,6 +351,7 @@ test('the tooltip opens in the top layer beside the point, outside a clipping pa
           <BarChart data={ROWS}>
             <XAxis dataKey="day" />
             <Bar dataKey="web" />
+            <Chart.Tooltip />
           </BarChart>
         </Chart>
       </div>
@@ -332,8 +424,8 @@ test('focus that follows a click keeps the tooltip on the datum under the pointe
   expect(tooltipLabel()).toBe('수');
 });
 
-test('a locale on Chart formats the tooltip numbers', async () => {
-  const screen = await render(visits({ locale: 'de-DE' }));
+test('the IdsProvider locale formats the tooltip numbers', async () => {
+  const screen = await render(visits(<Chart.Tooltip />, 'de-DE'));
   const graph = screen.getByRole('img', { name: '방문' });
   await expect.element(graph).toBeInTheDocument();
 
@@ -344,8 +436,8 @@ test('a locale on Chart formats the tooltip numbers', async () => {
     .toBe('1.240');
 });
 
-test('tooltip and legend turn off, and an own Recharts Tooltip replaces the default', async () => {
-  const off = await render(visits({ tooltip: false, legend: false }));
+test('a tooltip and a legend are drawn only when placed, and a Recharts Tooltip draws its own', async () => {
+  const off = await render(visits(null));
   const graph = off.getByRole('img', { name: '방문' });
   await expect.element(graph).toBeInTheDocument();
   await pointAt(graph.element(), 60, 100);
@@ -354,7 +446,11 @@ test('tooltip and legend turn off, and an own Recharts Tooltip replaces the defa
   expect(document.querySelector('.recharts-tooltip-wrapper')).toBeNull();
   await off.unmount();
 
-  const own = await render(visits({}, <Tooltip />));
+  const legend = await render(visits(<Chart.Legend />));
+  await expect.poll(() => document.querySelector('[data-chart-legend]')?.textContent).toBe('웹앱');
+  await legend.unmount();
+
+  const own = await render(visits(<Tooltip />));
   const ownGraph = own.getByRole('img', { name: '방문' });
   await expect.element(ownGraph).toBeInTheDocument();
   await pointAt(ownGraph.element(), 60, 100);
@@ -404,6 +500,7 @@ test('a pie draws its table from the Pie data and names the rows by config', asy
               dataKey="visitors"
               nameKey="browser"
             />
+            <Chart.Legend />
           </PieChart>
         </Chart>
       </div>
@@ -416,6 +513,42 @@ test('a pie draws its table from the Pie data and names the rows by config', asy
   await expect
     .poll(() => document.querySelector('[data-chart-legend]')?.textContent)
     .toBe('ChromeSafari');
+});
+
+test('a pie tooltip has no label row, and labelFormatter is not called without a label', async () => {
+  const labelFormatter = vi.fn((label: unknown) => `${String(label)}!`);
+  const screen = await render(
+    <IdsProvider theme={testTheme}>
+      <div style={{ width: 400 }}>
+        <Chart config={{ chrome: { label: 'Chrome' }, safari: { label: 'Safari' } }}>
+          <Chart.Title>브라우저</Chart.Title>
+          <PieChart>
+            <Pie
+              data={[
+                { browser: 'chrome', visitors: 275, fill: 'var(--chart-chrome)' },
+                { browser: 'safari', visitors: 200, fill: 'var(--chart-safari)' },
+              ]}
+              dataKey="visitors"
+              nameKey="browser"
+              isAnimationActive={false}
+            />
+            <Chart.Tooltip labelFormatter={labelFormatter} />
+          </PieChart>
+        </Chart>
+      </div>
+    </IdsProvider>,
+  );
+  const graph = screen.getByRole('img', { name: '브라우저' });
+  await expect.element(graph).toBeInTheDocument();
+  const box = graph.element().getBoundingClientRect();
+
+  await pointAt(graph.element(), box.width / 2, box.height * 0.3);
+
+  await expect
+    .poll(() => document.querySelector('[data-chart-tooltip] dt')?.textContent)
+    .toBe('Chrome');
+  expect(document.querySelector('[data-chart-tooltip] p')).toBeNull();
+  expect(labelFormatter).not.toHaveBeenCalled();
 });
 
 test('a vertical bar chart takes its rows from the category on the Y axis', async () => {

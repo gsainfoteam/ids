@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 import { Toggle } from '../../components/action/toggle';
 import { ToggleGroup } from '../../components/action/toggle-group';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { toast } from '../../components/feedback/toast';
 import { Rating } from '../../components/form/rating';
 import { Tabs } from '../../components/navigation/tabs';
@@ -182,7 +182,7 @@ export const PC: Story = {
           <p className="text-body-b3-semibold" id="allergy-label">
             피하고 싶은 재료
           </p>
-          <div role="group" aria-labelledby="allergy-label" className="flex flex-wrap gap-2">
+          <ChipGroup aria-labelledby="allergy-label">
             {ALLERGENS.map((allergen) => (
               <Chip
                 key={allergen}
@@ -197,10 +197,10 @@ export const PC: Story = {
                 {allergen}
               </Chip>
             ))}
-          </div>
+          </ChipGroup>
         </div>
 
-        <Tabs defaultValue="student" className="flex flex-col gap-6">
+        <Tabs defaultValue="student">
           <Tabs.List aria-label="식당">
             <Tabs.Trigger value="student">학생식당</Tabs.Trigger>
             <Tabs.Trigger value="dorm">기숙사식당</Tabs.Trigger>
@@ -214,38 +214,43 @@ export const PC: Story = {
 
                   return (
                     <li key={menu.corner} className="flex">
-                      <Card className="w-full">
+                      <Card>
                         <Card.Header>
                           <Card.Description>
                             {menu.corner} · {menu.kcal}kcal
                           </Card.Description>
-                          <Card.Title className="text-headline-h5-bold" asChild>
-                            <h2>{menu.main}</h2>
+                          <Card.Title asChild>
+                            <h2>
+                              <span className="text-headline-h5-bold block">{menu.main}</span>
+                            </h2>
                           </Card.Title>
                           <Card.Action>
-                            <Badge content={`${won.format(menu.price)}원`} variant="outline" />
+                            <Chip variant="outline">{`${won.format(menu.price)}원`}</Chip>
                           </Card.Action>
                         </Card.Header>
-                        <Card.Content className="flex flex-col gap-3">
-                          <p>{menu.sides}</p>
-                          {warned.length > 0 && (
-                            <Badge
-                              content={`${warned.join(', ')} 들어 있어요`}
-                              variant="soft"
-                              colorScheme="danger"
-                              className="self-start"
-                            />
-                          )}
+                        <Card.Content>
+                          <div className="flex flex-col gap-3">
+                            <p>{menu.sides}</p>
+                            {warned.length > 0 && (
+                              <div className="flex">
+                                <Chip variant="soft" colorScheme="danger">
+                                  {`${warned.join(', ')} 들어 있어요`}
+                                </Chip>
+                              </div>
+                            )}
+                          </div>
                         </Card.Content>
-                        <Card.Footer className="justify-between border-t">
-                          평점 {menu.score.toFixed(1)}
-                          <Rating
-                            size="tiny"
-                            aria-label={`${menu.main} 평가`}
-                            onValueChange={(value) =>
-                              toast.success(`${menu.main}에 ${value}점을 줬어요`)
-                            }
-                          />
+                        <Card.Footer>
+                          <div className="flex flex-1 items-center justify-between gap-2">
+                            평점 {menu.score.toFixed(1)}
+                            <Rating
+                              size="tiny"
+                              aria-label={`${menu.main} 평가`}
+                              onValueChange={(value) =>
+                                toast.success(`${menu.main}에 ${value}점을 줬어요`)
+                              }
+                            />
+                          </div>
                         </Card.Footer>
                       </Card>
                     </li>

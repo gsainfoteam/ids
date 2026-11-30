@@ -1,70 +1,62 @@
 import 'package:flutter/material.dart';
-import 'package:ids_flutter/ids.dart' as ids;
+import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-import 'components/aspect_ratio_usecase.dart';
-import 'components/avatar_group_usecase.dart';
-import 'components/avatar_usecase.dart';
-import 'components/badge_usecase.dart';
-import 'components/card_usecase.dart';
-import 'components/divider_usecase.dart';
-import 'components/empty_usecase.dart';
-import 'components/field_usecase.dart';
-import 'components/item_group_usecase.dart';
-import 'components/item_usecase.dart';
-import 'components/label_usecase.dart';
-import 'components/skeleton_usecase.dart';
-import 'components/spinner_usecase.dart';
-import 'components/provider_integration_preview.dart';
-import 'components/provider_usecase.dart';
-import 'components/story_kit.dart';
+import 'catalog/addons.dart';
+import 'components/data/avatar.dart';
+import 'components/data/avatar_group.dart';
+import 'components/data/badge.dart';
+import 'components/data/card.dart';
+import 'components/data/empty.dart';
+import 'components/data/item.dart';
+import 'components/data/item_group.dart';
+import 'components/feedback/skeleton.dart';
+import 'components/feedback/spinner.dart';
+import 'components/form/field.dart';
+import 'components/layout/aspect_ratio.dart';
+import 'components/layout/divider.dart';
+import 'components/typography/label.dart';
+import 'components/utility/provider.dart';
+
+final directories = <WidgetbookNode>[
+  WidgetbookCategory(
+    name: 'Components',
+    isInitiallyExpanded: true,
+    children: [
+      WidgetbookFolder(name: 'Form', children: [field]),
+      WidgetbookFolder(
+        name: 'Data',
+        children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
+      ),
+      WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
+      WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
+      WidgetbookFolder(name: 'Typography', children: [label]),
+      WidgetbookFolder(name: 'Utility', children: [provider]),
+    ],
+  ),
+  WidgetbookCategory(
+    name: 'Checks',
+    isInitiallyExpanded: false,
+    children: [
+      WidgetbookFolder(name: 'Form', children: [fieldChecks]),
+      WidgetbookFolder(
+        name: 'Data',
+        children: [avatarChecks, avatarGroupChecks, badgeChecks],
+      ),
+      WidgetbookFolder(
+        name: 'Feedback',
+        children: [skeletonChecks, spinnerChecks],
+      ),
+      WidgetbookFolder(name: 'Layout', children: [dividerChecks]),
+      WidgetbookFolder(name: 'Typography', children: [labelChecks]),
+      WidgetbookFolder(name: 'Utility', children: [providerChecks]),
+    ],
+  ),
+];
 
 void main() {
   runApp(const WidgetbookApp());
 }
-
-final directories = [
-  WidgetbookFolder(name: 'Form', children: [docs('Field', fieldUseCases)]),
-  WidgetbookFolder(
-    name: 'Data',
-    children: [
-      docs('Avatar', avatarUseCases),
-      docs('AvatarGroup', avatarGroupUseCases),
-      docs('Badge', badgeUseCases),
-      docs('Card', cardUseCases),
-      docs('Empty', emptyUseCases),
-      docs('Item', itemUseCases),
-      docs('ItemGroup', itemGroupUseCases),
-    ],
-  ),
-  WidgetbookFolder(
-    name: 'Feedback',
-    children: [
-      docs('Skeleton', skeletonUseCases),
-      docs('Spinner', spinnerUseCases),
-    ],
-  ),
-  WidgetbookFolder(
-    name: 'Layout',
-    children: [
-      docs('AspectRatio', aspectRatioUseCases),
-      docs('Divider', dividerUseCases),
-    ],
-  ),
-  WidgetbookFolder(
-    name: 'Typography',
-    children: [docs('Label', labelUseCases)],
-  ),
-  WidgetbookFolder(
-    name: 'Utility',
-    children: [
-      WidgetbookComponent(
-        name: 'IdsProvider',
-        useCases: [...providerUseCases, ...providerIntegrationUseCases],
-      ),
-    ],
-  ),
-];
 
 class WidgetbookApp extends StatelessWidget {
   const WidgetbookApp({super.key, this.initialRoute = '/'});
@@ -76,12 +68,18 @@ class WidgetbookApp extends StatelessWidget {
     return Widgetbook.material(
       initialRoute: initialRoute,
       appBuilder: (context, child) => MaterialApp(
+        debugShowCheckedModeBanner: false,
         theme: ThemeData(
-          fontFamily: ids.IdsTypography.sansFontFamily,
-          package: ids.IdsTypography.sansFontPackage,
+          fontFamily: IdsTypography.sansFontFamily,
+          package: IdsTypography.sansFontPackage,
         ),
         home: child,
       ),
+      addons: [
+        IdsThemeAddon(),
+        IdsLocaleAddon(),
+        TextScaleAddon(min: 1, max: 3, divisions: 4),
+      ],
       directories: directories,
     );
   }

@@ -2,27 +2,26 @@
 
 import { type ComponentProps, type ComponentType, type ReactNode } from 'react';
 
-import { TabsContent, type TabsContentProps } from './content';
 import {
   TabsContext,
   type TabsActivationMode,
-  type TabsAppearance,
+  type TabsVariant,
   type TabsColorScheme,
   type TabsOrientation,
 } from './context';
-import { TabsList, type TabsListProps } from './list';
+import { useInternalTabs } from './hooks/use-tabs';
+import { TabsContent, type TabsContentProps } from './parts/content';
+import { TabsList, type TabsListProps } from './parts/list';
+import { TabsTrigger, type TabsTriggerProps } from './parts/trigger';
 import { tabsStyle } from './style';
-import { TabsTrigger, type TabsTriggerProps } from './trigger';
-import { useTabs } from './use-tabs';
-import { resolveState, type StateRenderProps } from '../../../internal/state-props';
+import { resolveState, type StateRenderProps } from '../../../internal/lib/state-props';
 
-import type { SurfaceVariant } from '../../../internal/surfaces/control-surface';
 import type { IdsSize } from '../../../tokens/types';
 
 export type TabsState<T extends string = string> = {
   value: T | undefined;
   orientation: TabsOrientation;
-  appearance: TabsAppearance;
+  variant: TabsVariant;
   size: IdsSize;
 };
 
@@ -32,16 +31,12 @@ export type TabsRenderProps<T extends string = string> = {
   Content: ComponentType<TabsContentProps<T>>;
 };
 
-type TabsLook =
-  | { appearance?: 'underline' | 'enclosed'; variant?: never }
-  | { appearance: 'pill'; variant?: SurfaceVariant };
-
 export type TabsProps<T extends string = string> = Omit<
   ComponentProps<'div'>,
   'children' | 'className' | 'style' | 'defaultValue' | 'onChange'
 > &
-  Omit<StateRenderProps<TabsState<T>>, 'children'> &
-  TabsLook & {
+  Omit<StateRenderProps<TabsState<T>>, 'children'> & {
+    variant?: TabsVariant;
     value?: T;
     defaultValue?: NoInfer<T>;
     onValueChange?: (value: T) => void;
@@ -63,8 +58,7 @@ export function TabsRoot<T extends string = string>(props: TabsProps<T>) {
     orientation = 'horizontal',
     activationMode = 'automatic',
     loop = true,
-    appearance = 'underline',
-    variant = 'soft',
+    variant = 'underline',
     size = 'standard',
     colorScheme = 'primary',
     className,
@@ -73,7 +67,7 @@ export function TabsRoot<T extends string = string>(props: TabsProps<T>) {
     ...rest
   } = props;
 
-  const tabs = useTabs({
+  const tabs = useInternalTabs({
     value,
     defaultValue,
     onValueChange: onValueChange as ((value: string) => void) | undefined,
@@ -82,16 +76,15 @@ export function TabsRoot<T extends string = string>(props: TabsProps<T>) {
     loop,
   });
 
-  const styles = tabsStyle({ colorScheme, orientation, appearance, variant, size });
-  const state: TabsState<T> = { value: tabs.value as T | undefined, orientation, appearance, size };
+  const styles = tabsStyle({ colorScheme, orientation, variant, size });
+  const state: TabsState<T> = { value: tabs.value as T | undefined, orientation, variant, size };
 
   return (
     <TabsContext value={{ ...tabs, styles }}>
       <div
         {...rest}
         data-orientation={orientation}
-        data-appearance={appearance}
-        data-variant={appearance === 'pill' ? variant : undefined}
+        data-variant={variant}
         data-size={size}
         data-color-scheme={colorScheme}
         data-activation-mode={activationMode}

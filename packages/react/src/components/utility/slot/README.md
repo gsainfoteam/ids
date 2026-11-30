@@ -9,14 +9,20 @@ IDS의 `asChild` 를 움직이는 부품입니다. 감싸는 요소를 하나 �
 ```tsx
 import { Slot } from '@gsainfoteam/ids-react';
 
-<Slot className="rounded-standard px-4 py-2" onClick={track}>
+<Slot aria-current="page" onClick={track}>
   <a href="/dashboard">대시보드</a>
 </Slot>;
 ```
 
+## 크기
+
+- 자기 요소를 그리지 않으므로 크기가 없습니다. 크기와 자리는 자식 요소가 정합니다.
+
 ## asChild 만들기
 
-```tsx
+- IDS 위에 새 컴포넌트를 만드는 예라 그 컴포넌트의 클래스를 `className` 으로 합칩니다.
+
+```tsx custom-design
 function Tag({ asChild = false, className, ...props }: Tag.Props) {
   const Root = asChild ? Slot : 'span';
   return <Root {...props} className={cn('rounded-full px-2.5', className)} />;

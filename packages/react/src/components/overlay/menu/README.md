@@ -22,13 +22,25 @@ import { Menu } from '@gsainfoteam/ids-react';
       복사
       <Menu.Shortcut keys="Mod+C" />
     </Menu.Item>
-    <Menu.Item disabled>붙여넣기</Menu.Item>
+    <Menu.Item disabled>
+      <ClipboardIcon />
+      붙여넣기
+    </Menu.Item>
     <Menu.Separator />
     <Menu>
-      <Menu.Trigger>공유</Menu.Trigger>
+      <Menu.Trigger>
+        <ShareIcon />
+        공유
+      </Menu.Trigger>
       <Menu.Content>
-        <Menu.Item>메일로 보내기</Menu.Item>
-        <Menu.Item>링크 복사</Menu.Item>
+        <Menu.Item>
+          <EnvelopeIcon />
+          메일로 보내기
+        </Menu.Item>
+        <Menu.Item>
+          <LinkIcon />
+          링크 복사
+        </Menu.Item>
       </Menu.Content>
     </Menu>
   </Menu.Content>
@@ -49,21 +61,30 @@ import { Menu } from '@gsainfoteam/ids-react';
 | `Menu.Label`         | 묶음의 제목. 고를 수 없다                                                                         |
 | `Menu.Separator`     | 구분선                                                                                            |
 | `Menu.Shortcut`      | 항목 끝의 단축키 표시. `Kbd` 라서 `keys="Mod+C"` 가 운영체제에 맞게 그려진다                      |
-| `Menu.Search`        | 명령 팔레트의 검색 상자(`combobox`). 적지 않으면 기본 검색 상자가 들어간다                        |
-| `Menu.Empty`         | 명령 팔레트에서 맞는 항목이 없을 때의 문구. 기본 "결과가 없습니다."                               |
+| `Menu.Search`        | 명령 팔레트의 검색 상자(`combobox`). 적지 않으면 기본 검색 상자가 들어간다. `placeholder` 기본값은 없다                        |
+| `Menu.Empty`         | 명령 팔레트에서 맞는 항목이 없을 때 자식을 보인다. 기본 문구는 없다                               |
 
 - `Menu.Content` 는 trigger 의 글자를 이름으로 씁니다(`aria-labelledby`). 우클릭 메뉴는 이름을 붙일 trigger 가 없으므로 `aria-label` 을 줍니다.
-- 하위 메뉴의 이름은 "〇〇 하위 메뉴" 입니다.
+- 하위 메뉴는 그 `Menu.Trigger` 를 이름으로 씁니다(`aria-labelledby`). 하위 메뉴라는 것은 trigger 의 `aria-haspopup` 이 알립니다.
 
 ## 하위 메뉴
 
 ```tsx
 <Menu.Content>
-  <Menu.Item>새 문서</Menu.Item>
+  <Menu.Item>
+    <DocumentPlusIcon />
+    새 문서
+  </Menu.Item>
   <Menu>
-    <Menu.Trigger>내보내기</Menu.Trigger>
+    <Menu.Trigger>
+      <ArrowDownTrayIcon />
+      내보내기
+    </Menu.Trigger>
     <Menu.Content>
-      <Menu.Item>PDF</Menu.Item>
+      <Menu.Item>
+        <DocumentTextIcon />
+        PDF
+      </Menu.Item>
     </Menu.Content>
   </Menu>
 </Menu.Content>
@@ -78,14 +99,14 @@ import { Menu } from '@gsainfoteam/ids-react';
 ## 항목
 
 ```tsx
-<Menu.Item onSelect={(event) => event.preventDefault()}>열린 채로</Menu.Item>
-<Menu.Item disabled>못 고름</Menu.Item>
-<Menu.Item textValue="Settings">⚙️ 설정</Menu.Item>        // 글자 검색에 쓸 글자
-<Menu.Item asChild><a href="/help">도움말</a></Menu.Item>  // Enter 도 링크를 연다
+<Menu.Item onSelect={(event) => event.preventDefault()}><StarIcon />즐겨찾기</Menu.Item>  // 고른 뒤에도 열려 있다
+<Menu.Item disabled><ClipboardIcon />붙여넣기</Menu.Item>                                  // 고를 수 없다
+<Menu.Item textValue="Settings"><Cog6ToothIcon />설정</Menu.Item>                          // 보이는 글자와 다른 글자(S)로 찾는다
+<Menu.Item asChild><a href="/help"><QuestionMarkCircleIcon />도움말</a></Menu.Item>        // Enter 도 링크를 연다
 ```
 
 - `onSelect(event)` 의 `event` 는 취소할 수 있는 `Event` 입니다. `preventDefault()` 하면 메뉴가 닫히지 않습니다.
-- 항목 앞의 아이콘은 그냥 자식으로 넣습니다. 크기는 메뉴가 맞춥니다.
+- 항목 앞의 아이콘은 그냥 자식으로 넣습니다. 크기는 메뉴가 맞춥니다. 항목마다 아이콘을 하나씩 두면 글자가 한 줄로 맞습니다.
 
 ## 체크박스와 라디오
 
@@ -122,7 +143,9 @@ const [zoom, setZoom] = useState('100');
 
 ```tsx
 <Menu triggerType="contextmenu">
-  <Menu.Trigger className="h-40 border border-dashed">여기를 우클릭하세요</Menu.Trigger>
+  <Menu.Trigger asChild>
+    <div className="h-40 border border-dashed">여기를 우클릭하세요</div>
+  </Menu.Trigger>
   <Menu.Content aria-label="편집">...</Menu.Content>
 </Menu>
 ```
@@ -135,15 +158,27 @@ const [zoom, setZoom] = useState('100');
 
 ```tsx
 <Menu>
-  <Menu.Trigger>내보내기</Menu.Trigger>
+  <Menu.Trigger>
+    <ArrowDownTrayIcon />
+    내보내기
+  </Menu.Trigger>
   <Menu.Content>
     <Menu>
-      <Menu.Trigger>이미지</Menu.Trigger>
+      <Menu.Trigger>
+        <PhotoIcon />
+        이미지
+      </Menu.Trigger>
       <Menu.Content>
         <Menu>
-          <Menu.Trigger>JPEG</Menu.Trigger>
+          <Menu.Trigger>
+            <CameraIcon />
+            JPEG
+          </Menu.Trigger>
           <Menu.Content>
-            <Menu.Item>고화질</Menu.Item>
+            <Menu.Item>
+              <SparklesIcon />
+              고화질
+            </Menu.Item>
           </Menu.Content>
         </Menu>
       </Menu.Content>
@@ -170,13 +205,16 @@ const [zoom, setZoom] = useState('100');
     <Menu.Group>
       <Menu.Label>문서</Menu.Label>
       <Menu.Item onSelect={createDocument}>
-        새 문서 <Menu.Shortcut keys="Mod+N" />
+        <DocumentPlusIcon />
+        새 문서
+        <Menu.Shortcut keys="Mod+N" />
       </Menu.Item>
     </Menu.Group>
     <Menu.Separator />
     <Menu.Group>
       <Menu.Label>보기</Menu.Label>
       <Menu.CheckboxItem checked={dark} onCheckedChange={setDark}>
+        <MoonIcon />
         어두운 화면
       </Menu.CheckboxItem>
     </Menu.Group>
@@ -203,7 +241,10 @@ const [zoom, setZoom] = useState('100');
 const route = await overlay.open<string>(({ close }) => (
   <Menu triggerType="command">
     <Menu.Content aria-label="이동">
-      <Menu.Item onSelect={() => close('/settings')}>설정</Menu.Item>
+      <Menu.Item onSelect={() => close('/settings')}>
+        <Cog6ToothIcon />
+        설정
+      </Menu.Item>
     </Menu.Content>
   </Menu>
 ));
@@ -219,6 +260,7 @@ const route = await overlay.open<string>(({ close }) => (
     const name = await overlay.open<string>(({ close }) => <RenameDialog onDone={close} />);
   }}
 >
+  <PencilIcon />
   이름 바꾸기…
 </Menu.Item>
 ```
@@ -227,16 +269,10 @@ const route = await overlay.open<string>(({ close }) => (
 
 ## 상태
 
-| 속성                      | 붙는 곳                                         |
-| ------------------------- | ----------------------------------------------- |
-| `data-popup-open`         | 열려 있는 동안의 `Menu.Trigger`                 |
-| `data-open`               | 열린 `Menu.Content`                             |
-| `data-ending-style`       | 닫히는 애니메이션 동안의 `Menu.Content`         |
-| `data-nested`             | 하위 메뉴의 `Menu.Content`                      |
-| `data-side`, `data-align` | 실제로 놓인 쪽과 정렬                           |
-| `data-highlighted`        | 포커스된 항목, 명령 팔레트에서 강조된 항목      |
-| `data-disabled`           | disabled 항목                                   |
-| `data-checked`            | 켜진 `Menu.CheckboxItem`, 고른 `Menu.RadioItem` |
+- 열림: `open` / `onOpenChange`. 하위 메뉴의 `Menu` 도 받습니다.
+- 고른 항목: `Menu.Item` 의 `onSelect`.
+- 켜진 항목: `Menu.CheckboxItem` 의 `checked` / `onCheckedChange`, `Menu.RadioGroup` 의 `value` / `onValueChange`.
+- 키보드로 강조된 항목과 실제로 놓인 쪽은 읽는 길이 없습니다.
 
 ## 속성
 

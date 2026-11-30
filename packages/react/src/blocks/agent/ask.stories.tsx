@@ -67,9 +67,11 @@ export const PC: Story = {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10 break-keep sm:px-6 lg:py-14">
         <div className="flex justify-end">
-          <Card variant="soft" className="max-w-[80%]">
-            <Card.Content>가을 축제 부스 준비 계획 세워 줘.</Card.Content>
-          </Card>
+          <div className="max-w-[80%]">
+            <Card variant="soft">
+              <Card.Content>가을 축제 부스 준비 계획 세워 줘.</Card.Content>
+            </Card>
+          </div>
         </div>
 
         <div className="flex gap-3">
@@ -97,32 +99,36 @@ export const PC: Story = {
                   </ItemGroup>
                 </Card>
                 <p role="status" className="flex items-center gap-2">
-                  <Spinner size="tiny" decorative />
+                  <Spinner size="tiny" aria-hidden />
                   답을 바탕으로 계획을 세우는 중이에요
                 </p>
               </>
             ) : (
               <Card>
                 <Card.Content>
-                  <Questionnaire submitLabel="계획 세우기" onComplete={setAnswers}>
+                  <Questionnaire onComplete={setAnswers}>
                     {QUESTIONS.map((question) => (
-                      <Questionnaire.Question key={question.id} name={question.id} optional>
+                      <Questionnaire.Question key={question.id} name={question.id}>
                         {question.title}
                         <Questionnaire.Description>
                           {question.description}
                         </Questionnaire.Description>
                         {question.choices.map((choice) => (
-                          <Questionnaire.Option
-                            key={choice.value}
-                            value={choice.value}
-                            description={choice.description}
-                          >
+                          <Questionnaire.Option key={choice.value} value={choice.value}>
                             {choice.label}
+                            <Questionnaire.OptionDescription>
+                              {choice.description}
+                            </Questionnaire.OptionDescription>
                           </Questionnaire.Option>
                         ))}
-                        <Questionnaire.Other placeholder="다른 답이 있으면 적어 주세요" />
+                        <Questionnaire.Other
+                          aria-label="직접 입력"
+                          placeholder="다른 답이 있으면 적어 주세요"
+                        />
                       </Questionnaire.Question>
                     ))}
+                    <Questionnaire.Skip>건너뛰기</Questionnaire.Skip>
+                    <Questionnaire.Submit>계획 세우기</Questionnaire.Submit>
                   </Questionnaire>
                 </Card.Content>
               </Card>

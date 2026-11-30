@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from 'react';
 
 import { Button } from '../../components/action/button';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
+import { Chip } from '../../components/data/chip';
 import { Progress } from '../../components/feedback/progress';
 import { toast } from '../../components/feedback/toast';
 import { CheckboxGroup } from '../../components/form/checkbox-group';
 import { Field } from '../../components/form/field';
 import { RadioGroup } from '../../components/form/radio-group';
 import { Rating } from '../../components/form/rating';
-import { Slider } from '../../components/form/slider';
+import { Slider, useSlider } from '../../components/form/slider';
 import { TextArea } from '../../components/form/text-area';
 import { Label } from '../../components/typography/label';
 
@@ -38,6 +38,9 @@ export const PC: Story = {
     const [pace, setPace] = useState<string | null>(null);
     const [helpful, setHelpful] = useState<string[]>([]);
     const [difficulty, setDifficulty] = useState(3);
+    const difficultyLabels = useSlider({
+      formatLabel: (value) => DIFFICULTY[value] ?? String(value),
+    });
     const [comment, setComment] = useState('');
 
     const answered = [
@@ -56,7 +59,9 @@ export const PC: Story = {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10 break-keep sm:px-6 lg:py-14">
         <div className="flex flex-col gap-3">
-          <Badge content="익명" variant="soft" className="self-start" />
+          <div className="flex">
+            <Chip variant="soft">익명</Chip>
+          </div>
           <h1 className="text-headline-h3-bold">EC3101 알고리즘 강의 평가</h1>
           <p className="text-body-b2-regular">
             답은 이름 없이 모아서, 성적이 공개된 뒤에 교수님께 전달돼요. 3분이면 끝나요.
@@ -163,10 +168,15 @@ export const PC: Story = {
                 max={5}
                 value={difficulty}
                 onValueChange={setDifficulty}
-                marks={[1, 3, 5]}
-                formatLabel={(value) => DIFFICULTY[value] ?? String(value)}
+                slider={difficultyLabels}
                 aria-labelledby="difficulty-question"
-              />
+              >
+                <Slider.Marks>
+                  <Slider.Mark value={1} />
+                  <Slider.Mark value={3} />
+                  <Slider.Mark value={5} />
+                </Slider.Marks>
+              </Slider>
             </Card.Content>
           </Card>
 
@@ -194,9 +204,11 @@ export const PC: Story = {
             </Card.Content>
           </Card>
 
-          <Button type="submit" className="self-end" disabled={overall === 0}>
-            평가 보내기
-          </Button>
+          <div className="flex justify-end">
+            <Button type="submit" disabled={overall === 0}>
+              평가 보내기
+            </Button>
+          </div>
         </form>
       </main>
     );

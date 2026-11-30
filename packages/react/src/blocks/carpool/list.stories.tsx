@@ -8,9 +8,9 @@ import { Toggle } from '../../components/action/toggle';
 import { ToggleGroup } from '../../components/action/toggle-group';
 import { Avatar } from '../../components/data/avatar';
 import { AvatarGroup } from '../../components/data/avatar-group';
-import { Badge } from '../../components/data/badge';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
+import { ChipGroup } from '../../components/data/chip-group';
 import { Empty } from '../../components/data/empty';
 import { toast } from '../../components/feedback/toast';
 import { Field } from '../../components/form/field';
@@ -148,6 +148,7 @@ export const PC: Story = {
                   <Button type="submit">열기</Button>
                 </Drawer.Footer>
               </form>
+              <Drawer.Close />
             </Drawer.Content>
           </Drawer>
         </div>
@@ -164,13 +165,13 @@ export const PC: Story = {
             <Toggle value="out">학교에서 출발</Toggle>
             <Toggle value="in">학교로 돌아오기</Toggle>
           </ToggleGroup>
-          <div role="group" aria-label="날짜" className="flex gap-2">
+          <ChipGroup aria-label="날짜">
             {(['오늘', '내일'] as const).map((option) => (
               <Chip key={option} selected={option === day} onSelectedChange={() => setDay(option)}>
                 {option}
               </Chip>
             ))}
-          </div>
+          </ChipGroup>
         </div>
 
         {shown.length === 0 ? (
@@ -188,51 +189,54 @@ export const PC: Story = {
 
               return (
                 <li key={ride.id} className="flex">
-                  <Card className="w-full">
+                  <Card>
                     <Card.Header>
                       <Card.Description>
                         {ride.day} {ride.time} 출발
                       </Card.Description>
-                      <Card.Title className="text-headline-h5-bold" asChild>
+                      <Card.Title asChild>
                         <h2>
-                          {direction === 'out' ? `학교 → ${ride.place}` : `${ride.place} → 학교`}
+                          <span className="text-headline-h5-bold block">
+                            {direction === 'out' ? `학교 → ${ride.place}` : `${ride.place} → 학교`}
+                          </span>
                         </h2>
                       </Card.Title>
                       <Card.Action>
-                        <Badge
-                          content={left > 0 ? `${left}자리 남음` : '다 찼어요'}
-                          variant="soft"
-                          colorScheme={left > 0 ? 'primary' : 'neutral'}
-                        />
+                        <Chip variant="soft" colorScheme={left > 0 ? 'primary' : 'neutral'}>
+                          {left > 0 ? `${left}자리 남음` : '다 찼어요'}
+                        </Chip>
                       </Card.Action>
                     </Card.Header>
-                    <Card.Content className="flex items-center gap-3">
-                      <AvatarGroup size="tiny" aria-label={`${riders.length}명 모임`}>
-                        {riders.map((name) => (
-                          <Avatar key={name} name={name} />
-                        ))}
-                      </AvatarGroup>
-                      {riders.length}/{ride.seats}명 · 1인 {ride.fare}
+                    <Card.Content>
+                      <div className="flex items-center gap-3">
+                        <AvatarGroup size="tiny" aria-label={`${riders.length}명 모임`}>
+                          {riders.map((name) => (
+                            <Avatar key={name} name={name} />
+                          ))}
+                        </AvatarGroup>
+                        {riders.length}/{ride.seats}명 · 1인 {ride.fare}
+                      </div>
                     </Card.Content>
-                    <Card.Footer className="border-t">
-                      <Button
-                        className="w-full"
-                        variant={joined.includes(ride.id) ? 'outline' : 'solid'}
-                        disabled={left === 0 && !joined.includes(ride.id)}
-                        onClick={() =>
-                          setJoined(
-                            joined.includes(ride.id)
-                              ? joined.filter((id) => id !== ride.id)
-                              : [...joined, ride.id],
-                          )
-                        }
-                      >
-                        {joined.includes(ride.id)
-                          ? '같이 타기 취소'
-                          : left === 0
-                            ? '마감'
-                            : '같이 타기'}
-                      </Button>
+                    <Card.Footer>
+                      <div className="grid flex-1">
+                        <Button
+                          variant={joined.includes(ride.id) ? 'outline' : 'solid'}
+                          disabled={left === 0 && !joined.includes(ride.id)}
+                          onClick={() =>
+                            setJoined(
+                              joined.includes(ride.id)
+                                ? joined.filter((id) => id !== ride.id)
+                                : [...joined, ride.id],
+                            )
+                          }
+                        >
+                          {joined.includes(ride.id)
+                            ? '같이 타기 취소'
+                            : left === 0
+                              ? '마감'
+                              : '같이 타기'}
+                        </Button>
+                      </div>
                     </Card.Footer>
                   </Card>
                 </li>

@@ -602,7 +602,7 @@ void main() {
         tester,
         const Item(variant: ItemVariant.soft, children: [_content]),
       );
-      expect(surfaceOf(tester).color, theme.bgNeutralSubtle);
+      expect(surfaceOf(tester).color, theme.bgBlock);
     });
 
     testWidgets('a selected row keeps the press layer under hover and press', (
@@ -614,8 +614,8 @@ void main() {
       );
       final theme = themeOf(tester);
       Color layer(double alpha) => Color.alphaBlend(
-        theme.textNeutralBold.withValues(alpha: alpha),
-        theme.bgNeutralSubtlest.withValues(alpha: 0),
+        theme.textNeutralStrong.withValues(alpha: alpha),
+        theme.bgBase.withValues(alpha: 0),
       );
       expect(surfaceOf(tester).color, layer(IdsStateOpacity.press));
 

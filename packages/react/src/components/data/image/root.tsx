@@ -1,55 +1,35 @@
 'use client';
 
-import {
-  isValidElement,
-  use,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { isValidElement, use, type ReactElement, type ReactNode } from 'react';
 
 import { ImageContext, ImageGroupContext } from './context';
-import { ImageFallback } from './fallback';
-import { ImagePlaceholder } from './placeholder';
+import { useInternalImageAltWarning } from './hooks/use-image-alt-warning';
+import { useInternalImageGroup } from './hooks/use-image-group';
+import { useInternalImagePicture } from './hooks/use-image-picture';
+import { useInternalImagePreview } from './hooks/use-image-preview';
+import { aspectOf } from './lib/image-size';
+import { ImageFallback } from './parts/fallback';
+import { ImageCaption, type ImageCaptionProps } from './parts/image-caption';
+import { ImagePlaceholder } from './parts/placeholder';
+import { ImageViewer, preloadImageViewer } from './parts/viewer';
 import { imageStyle } from './style';
-import { useImageGroup, type ImageItem, type NaturalSize } from './use-image-group';
-import { ImageViewer, preloadImageViewer } from './viewer';
-import { useImageSettledBeforeMount, useImageStatus } from '../../../internal/image-status';
-import { resolveState } from '../../../internal/state-props';
-import { useTranslate } from '../../../internal/translate';
-import { elementTypeOf, flattenFragments, mergeRefs } from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
-import { AspectRatio } from '../../layout/aspect-ratio';
+import { resolveState } from '../../../internal/lib/state-props';
+import { useInternalTranslate } from '../../../internal/translate';
+import { elementTypeOf, flattenFragments } from '../../../utils';
 
 import type { Image } from '.';
 
 const ASPECT_WHILE_BROKEN = 4 / 3;
 
 const isPart =
-  (part: unknown) =>
-  (node: ReactNode): node is ReactElement =>
+  <P = unknown,>(part: unknown) =>
+  (node: ReactNode): node is ReactElement<P> =>
     isValidElement(node) && elementTypeOf(node) === part;
-
-function aspectOf(width: number | string | undefined, height: number | string | undefined) {
-  const across = Number(width);
-  const down = Number(height);
-  return across > 0 && down > 0 ? across / down : undefined;
-}
-
-function loadedSizeOf(image: HTMLImageElement | null): NaturalSize | undefined {
-  if (!image?.complete || image.naturalWidth === 0) return undefined;
-  return { width: image.naturalWidth, height: image.naturalHeight };
-}
 
 const warmTheViewer = () => void preloadImageViewer();
 
 function OneImageGroup({ children }: { children: ReactNode }) {
-  const group = useImageGroup({});
+  const group = useInternalImageGroup({});
   return (
     <ImageGroupContext value={group}>
       {children}
@@ -58,27 +38,31 @@ function OneImageGroup({ children }: { children: ReactNode }) {
   );
 }
 
-export function ImageRoot(props: Image.Props) {
+type ImageFrameProps = Omit<Image.Props, 'preview'> & {
+  preview: boolean;
+  previewSrc: string | undefined;
+};
+
+export function ImageRoot({ preview: previewProp, ...props }: Image.Props) {
   const group = use(ImageGroupContext);
-  const preview = props.preview ?? group !== null;
+  const preview = previewProp === undefined ? group !== null : previewProp !== false;
+  const previewSrc = typeof previewProp === 'object' ? previewProp.src || undefined : undefined;
 
   if (preview && group === null)
     return (
       <OneImageGroup>
-        <ImageFrame {...props} preview />
+        <ImageFrame {...props} preview previewSrc={previewSrc} />
       </OneImageGroup>
     );
 
-  return <ImageFrame {...props} preview={preview} />;
+  return <ImageFrame {...props} preview={preview} previewSrc={previewSrc} />;
 }
 
 function ImageFrame({
   src,
   alt,
-  ratio,
   preview,
   previewSrc,
-  caption,
   onStatusChange,
   srcSet,
   sizes,
@@ -95,69 +79,39 @@ function ImageFrame({
   style,
   children,
   ...rest
-}: Image.Props & { preview: boolean }) {
-  const group = use(ImageGroupContext);
-  const t = useTranslate();
-  const key = useId();
+}: ImageFrameProps) {
+  const t = useInternalTranslate();
   const name = alt ?? '';
-
-  const current = src || undefined;
-  const { status, report } = useImageStatus(current, onStatusChange);
-  const imageRef = useRef<HTMLImageElement>(null);
-  const mergedRef = useCallback(
-    (node: HTMLImageElement | null) => mergeRefs(imageRef, ref)(node),
-    [ref],
-  );
-  useImageSettledBeforeMount(imageRef, current, report);
-
-  const [frame, setFrame] = useState<HTMLElement | null>(null);
-  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
-  const shown = previewSrc || current;
-  const previewable = preview && group !== null && shown !== undefined;
-  const register = group?.register;
-
-  const itemNow = (): ImageItem => ({
-    src: shown ?? '',
-    srcSet: previewSrc ? undefined : srcSet,
-    sizes: undefined,
-    thumbnail: current,
-    thumbnailSize: loadedSizeOf(imageRef.current),
-    alt: name,
-    caption,
-    crossOrigin,
-    referrerPolicy,
-  });
-  const latestItem = useRef(itemNow);
-  useLayoutEffect(() => {
-    latestItem.current = itemNow;
-  });
-
-  useLayoutEffect(() => {
-    if (!previewable || !register || !frame) return;
-    return register({ key, element: frame, trigger, item: () => latestItem.current() });
-  }, [previewable, register, key, frame, trigger]);
-
-  useEffect(() => {
-    if (!isDevelopment) return;
-    if (alt === undefined)
-      console.warn(
-        '[IDS] Image: pass alt. Say what the picture shows, or pass alt="" when it only decorates the page.',
-      );
-    else if (previewable && alt.trim() === '')
-      console.warn(
-        '[IDS] Image: an image that opens the viewer needs an alt that says what it shows.',
-      );
-  }, [alt, previewable]);
-
-  const state: Image.State = { status, preview: previewable };
-  const styles = imageStyle();
-  const index = group?.entries.findIndex((entry) => entry.key === key) ?? -1;
-  const expanded = previewable && group !== null && group.open && index === group.value;
 
   const nodes = flattenFragments(children);
   const placeholder = nodes.find(isPart(ImagePlaceholder)) ?? <ImagePlaceholder />;
   const fallback = nodes.find(isPart(ImageFallback)) ?? <ImageFallback />;
-  const overlays = nodes.filter((node) => node !== placeholder && node !== fallback);
+  const caption = nodes.find(isPart<ImageCaptionProps>(ImageCaption));
+  const overlays = nodes.filter(
+    (node) => node !== placeholder && node !== fallback && node !== caption,
+  );
+
+  const current = src || undefined;
+  const { status, report, imageRef, mergedRef } = useInternalImagePicture(
+    current,
+    onStatusChange,
+    ref,
+  );
+  const { previewable, expanded, setFrame, setTrigger, openViewer } = useInternalImagePreview({
+    preview,
+    current,
+    previewSrc,
+    srcSet,
+    alt: name,
+    caption: caption?.props.children,
+    crossOrigin,
+    referrerPolicy,
+    imageRef,
+  });
+  useInternalImageAltWarning(alt, previewable);
+
+  const state: Image.State = { status, preview: previewable };
+  const styles = imageStyle();
 
   const picture = (
     <>
@@ -206,7 +160,7 @@ function ImageFrame({
       className={styles.trigger()}
       onPointerEnter={warmTheViewer}
       onFocus={warmTheViewer}
-      onClick={() => group?.openAt(key)}
+      onClick={openViewer}
     >
       {picture}
     </button>
@@ -215,31 +169,23 @@ function ImageFrame({
   );
 
   const reserveTheBrokenBox =
-    ratio === undefined && status === 'error'
+    status === 'error'
       ? { aspectRatio: aspectOf(width, height) ?? ASPECT_WHILE_BROKEN }
       : undefined;
-  const frameProps = {
-    ref: setFrame,
-    'data-image': '',
-    'data-status': status,
-    'data-preview': previewable ? '' : undefined,
-    className: styles.root({ className: resolveState(className, state) }),
-    style: { ...reserveTheBrokenBox, ...resolveState(style, state) },
-  };
 
   return (
     <ImageContext value={{ state, alt: name, styles }}>
-      {ratio === undefined ? (
-        <div {...frameProps}>
-          {body}
-          {overlays}
-        </div>
-      ) : (
-        <AspectRatio {...frameProps} ratio={ratio}>
-          {body}
-          {overlays}
-        </AspectRatio>
-      )}
+      <div
+        ref={setFrame}
+        data-image=""
+        data-status={status}
+        data-preview={previewable ? '' : undefined}
+        className={styles.root({ className: resolveState(className, state) })}
+        style={{ ...reserveTheBrokenBox, ...resolveState(style, state) }}
+      >
+        {body}
+        {overlays}
+      </div>
     </ImageContext>
   );
 }

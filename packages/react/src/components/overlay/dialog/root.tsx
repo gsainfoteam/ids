@@ -1,11 +1,12 @@
 'use client';
 
-import { isValidElement, useState, type ReactElement, type ReactNode } from 'react';
+import { isValidElement, type ReactElement, type ReactNode } from 'react';
 
 import { DialogContext } from './context';
-import { DialogOverlay, type DialogOverlayProps } from './overlay';
+import { useInternalDialog } from './hooks/use-dialog';
+import { useInternalDialogLabelling } from './hooks/use-dialog-labelling';
+import { DialogOverlay, type DialogOverlayProps } from './parts/overlay';
 import { dialogStyle } from './style';
-import { useDialog } from './use-dialog';
 import { elementTypeOf, flattenFragments } from '../../../utils';
 
 import type { Dialog } from '.';
@@ -20,13 +21,17 @@ export function DialogRoot({
   onOpenChangeComplete,
   dismissible = true,
   role = 'dialog',
-  hideClose = false,
   children,
 }: Dialog.Props) {
-  const dialog = useDialog({ open, defaultOpen, onOpenChange, onOpenChangeComplete, dismissible });
+  const dialog = useInternalDialog({
+    open,
+    defaultOpen,
+    onOpenChange,
+    onOpenChangeComplete,
+    dismissible,
+  });
 
-  const [titled, setTitled] = useState(false);
-  const [described, setDescribed] = useState(false);
+  const labelling = useInternalDialogLabelling();
 
   const parts = flattenFragments(children);
   const overlay = parts.find(isOverlay);
@@ -37,12 +42,8 @@ export function DialogRoot({
         dialog,
         role,
         dismissible,
-        hideClose,
         overlay: overlay?.props,
-        titled,
-        setTitled,
-        described,
-        setDescribed,
+        ...labelling,
         styles: dialogStyle(),
       }}
     >

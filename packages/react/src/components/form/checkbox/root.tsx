@@ -1,20 +1,15 @@
 'use client';
 
-import {
-  useId,
-  useLayoutEffect,
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-} from 'react';
+import { useId, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
-import { dataState, resolve, type StateProp } from './checkbox-state';
 import { CheckboxContext } from './context';
-import { CheckboxIndicator } from './indicator';
+import { useInternalCheckbox, type CheckedState } from './hooks/use-checkbox';
+import { useInternalCheckboxRegistration } from './hooks/use-checkbox-registration';
+import { dataState, resolve, type StateProp } from './lib/checkbox-state';
+import { CheckboxIndicator } from './parts/indicator';
 import { checkboxStyle } from './style';
-import { useCheckbox, type CheckedState } from './use-checkbox';
 import { invariant } from '../../../utils';
-import { useCheckboxGroupContext } from '../checkbox-group/context';
+import { useInternalCheckboxGroupContext } from '../checkbox-group/context';
 import { useFieldSize } from '../field/context';
 
 import type { IdsSize } from '../../../tokens/types';
@@ -43,7 +38,6 @@ export type CheckboxProps = NativeInputProps & {
   checked?: CheckedState;
   defaultChecked?: CheckedState;
   onCheckedChange?: (checked: boolean) => void;
-  invalid?: boolean;
   variant?: CheckboxVariant;
   size?: IdsSize;
   className?: StateProp<string | undefined>;
@@ -55,7 +49,6 @@ export function CheckboxRoot({
   checked: checkedProp,
   defaultChecked,
   onCheckedChange,
-  invalid,
   variant,
   size,
   className,
@@ -81,7 +74,7 @@ export function CheckboxRoot({
   onPointerCancel,
   ...inputProps
 }: CheckboxProps) {
-  const enclosingGroup = useCheckboxGroupContext();
+  const enclosingGroup = useInternalCheckboxGroupContext();
   const group = value === undefined ? null : enclosingGroup;
   const option = String(value);
   invariant(
@@ -95,15 +88,17 @@ export function CheckboxRoot({
   const generatedId = useId();
   const inputId = id ?? (group ? generatedId : undefined);
   const isDisabled = Boolean(disabled) || Boolean(group?.disabled);
-  const register = group?.register;
-  useLayoutEffect(() => {
-    if (register && inputId) return register(option, inputId, isDisabled);
-  }, [register, option, inputId, isDisabled]);
+  useInternalCheckboxRegistration({
+    register: group?.register,
+    option,
+    inputId,
+    disabled: isDisabled,
+  });
 
   const resolvedSize = useFieldSize(size ?? group?.size) ?? 'standard';
   const resolvedVariant = variant ?? group?.variant ?? 'outline';
   const isReadOnly = readOnly || Boolean(group?.readOnly);
-  const { checked, interaction, inputRef, handlers } = useCheckbox({
+  const { checked, interaction, inputRef, handlers } = useInternalCheckbox({
     checked: group ? group.value.includes(option) : checkedProp,
     defaultChecked,
     onCheckedChange: (next) => {
@@ -126,7 +121,7 @@ export function CheckboxRoot({
     onPointerCancel,
   });
 
-  const ariaInvalid = inputProps['aria-invalid'] ?? (invalid || group?.invalid || undefined);
+  const ariaInvalid = inputProps['aria-invalid'] ?? (group?.invalid || undefined);
   const state: CheckboxState = {
     checked: checked === true,
     indeterminate: checked === 'indeterminate',

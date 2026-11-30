@@ -1,9 +1,9 @@
-import { fieldSurface } from '../../../internal/surfaces/field-surface';
+import { fieldSurface } from '../../../internal/surfaces/lib/field-surface';
 import { insetButtons } from '../../../internal/text-control/style';
 import { tv } from '../../../utils';
 
 import type { TextAreaVariant } from '.';
-import type { TextAreaResize } from './use-text-area';
+import type { TextAreaHandle } from './hooks/use-text-area';
 import type { IdsSize } from '../../../tokens/types';
 
 export const textAreaStyle = tv({
@@ -26,11 +26,11 @@ export const textAreaStyle = tv({
     input: [
       'w-full min-w-0 grow resize-none bg-transparent outline-none',
       'text-inherit placeholder:text-neutral',
-      'selection:bg-primary/30 selection:text-neutral-bold',
+      'selection:bg-primary-solid/30 selection:text-neutral-strong',
       'disabled:cursor-not-allowed',
       'py-(--text-area-pad-y)',
     ],
-    count: ['ms-auto shrink-0 text-neutral tabular-nums', 'data-near-limit:text-neutral-bold'],
+    count: ['ms-auto shrink-0 text-neutral tabular-nums', 'data-near-limit:text-neutral-strong'],
   },
   variants: {
     variant: {
@@ -61,12 +61,8 @@ export const textAreaStyle = tv({
       },
     } satisfies Record<IdsSize, object>,
     position: {
-      top: {},
-      bottom: {},
-    },
-    divided: {
-      true: {},
-      false: {},
+      top: { bar: 'border-b' },
+      bottom: { bar: 'border-t' },
     },
     resize: {
       none: {},
@@ -79,16 +75,11 @@ export const textAreaStyle = tv({
         root: 'relative min-w-24 overflow-visible',
         input: 'min-h-[calc(1lh+var(--text-area-pad-y)*2)]',
       },
-    } satisfies Record<TextAreaResize, object>,
+    } satisfies Record<TextAreaHandle, object>,
   },
-  compoundVariants: [
-    { divided: true, position: 'top', class: { bar: 'border-b' } },
-    { divided: true, position: 'bottom', class: { bar: 'border-t' } },
-  ],
   defaultVariants: {
     variant: 'outline',
     size: 'standard',
     resize: 'none',
-    divided: true,
   },
 });

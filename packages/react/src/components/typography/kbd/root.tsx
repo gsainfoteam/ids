@@ -1,19 +1,25 @@
 'use client';
 
-import { Fragment } from 'react';
+import { cloneElement, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react';
 
-import { GLYPH_ICONS } from './glyph-icons';
-import { orderedKeys, splitGlyphs, type KbdLabel, type ResolvedKey } from './keys';
+import { KbdStyleContext } from './context';
+import { useInternalKbd } from './hooks/use-kbd';
+import { orderedKeys, splitGlyphs, type KbdLabel, type ResolvedKey } from './lib/keys';
+import { GLYPH_ICONS } from './parts/glyph-icons';
+import { KbdSeparator, type KbdSeparatorProps } from './parts/separator';
 import { kbdStyle } from './style';
-import { useKbd } from './use-kbd';
-import { useTranslate } from '../../../internal/translate';
+import { resolveState } from '../../../internal/lib/state-props';
+import { useInternalTranslate } from '../../../internal/translate';
+import { elementTypeOf, flattenFragments } from '../../../utils';
 import { kbdGroupStyle } from '../kbd-group/style';
 
 import type { Kbd } from '.';
 
-function resolve<T, S>(value: T | ((state: S) => T), state: S): T {
-  return typeof value === 'function' ? (value as (state: S) => T)(state) : value;
-}
+const separatorIn = (children: ReactNode) =>
+  flattenFragments(children).find(
+    (child): child is ReactElement<KbdSeparatorProps> =>
+      isValidElement(child) && elementTypeOf(child) === KbdSeparator,
+  );
 
 type GlyphProps = { glyph: string; name: string; iconClassName: string | undefined };
 
@@ -50,18 +56,9 @@ function Face({ keyInfo, name, iconClassName }: FaceProps) {
   );
 }
 
-export function KbdRoot({
-  keys,
-  size,
-  platform,
-  labels,
-  separator,
-  className,
-  children,
-  ...rest
-}: Kbd.Props) {
-  const t = useTranslate();
-  const kbd = useKbd({ size, platform, labels });
+export function KbdRoot({ keys, size, platform, labels, className, children, ...rest }: Kbd.Props) {
+  const t = useInternalTranslate();
+  const kbd = useInternalKbd({ size, platform, labels });
   const name = (label: KbdLabel) => kbd.labels[label] ?? t(`kbd.${label}`);
   const ordered = keys ? orderedKeys(keys, kbd.platform) : [];
   const state: Kbd.State = {
@@ -72,30 +69,29 @@ export function KbdRoot({
   const styles = kbdStyle({ size: kbd.size });
 
   if (ordered.length > 1) {
-    const joiner = separator !== undefined ? separator : kbd.platform === 'mac' ? null : '+';
+    const written = separatorIn(children);
+    const joiner = written ?? (kbd.platform === 'mac' ? null : <KbdSeparator />);
     return (
-      <kbd
-        {...rest}
-        data-kbd-group=""
-        data-size={kbd.size}
-        data-platform={kbd.platform}
-        className={kbdGroupStyle({ size: kbd.size, className: resolve(className, state) })}
-      >
-        {ordered.map((keyInfo, index) => (
-          <Fragment key={`${index}:${keyInfo.id}`}>
-            {index > 0 && joiner !== null && (
-              <span data-kbd-separator="" className={styles.separator()}>
-                {joiner}
-              </span>
-            )}
-            <kbd data-kbd="" className={styles.root()}>
-              <span className={styles.face()}>
-                <Face keyInfo={keyInfo} name={name} iconClassName={styles.glyph()} />
-              </span>
-            </kbd>
-          </Fragment>
-        ))}
-      </kbd>
+      <KbdStyleContext value={styles}>
+        <kbd
+          {...rest}
+          data-kbd-group=""
+          data-size={kbd.size}
+          data-platform={kbd.platform}
+          className={kbdGroupStyle({ size: kbd.size, className: resolveState(className, state) })}
+        >
+          {ordered.map((keyInfo, index) => (
+            <Fragment key={`${index}:${keyInfo.id}`}>
+              {index > 0 && joiner !== null && cloneElement(joiner, { key: 'separator' })}
+              <kbd data-kbd="" className={styles.root()}>
+                <span className={styles.face()}>
+                  <Face keyInfo={keyInfo} name={name} iconClassName={styles.glyph()} />
+                </span>
+              </kbd>
+            </Fragment>
+          ))}
+        </kbd>
+      </KbdStyleContext>
     );
   }
 
@@ -103,7 +99,7 @@ export function KbdRoot({
     ordered.length === 1 ? (
       <Face keyInfo={ordered[0]!} name={name} iconClassName={styles.glyph()} />
     ) : typeof children === 'string' ? (
-      splitGlyphs(children, kbd.platform).map((segment, index) =>
+      splitGlyphs(children).map((segment, index) =>
         segment.label === undefined ? (
           segment.text
         ) : (
@@ -125,7 +121,7 @@ export function KbdRoot({
       data-kbd=""
       data-size={kbd.size}
       data-platform={kbd.platform}
-      className={styles.root({ className: resolve(className, state) })}
+      className={styles.root({ className: resolveState(className, state) })}
     >
       <span className={styles.face()}>{content}</span>
     </kbd>

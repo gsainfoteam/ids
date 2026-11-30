@@ -8,9 +8,11 @@ import { render } from 'vitest-browser-react';
 import { palettes } from '../.storybook/palettes';
 import { IdsProvider } from '../src';
 import { testTheme } from './theme';
-import { OverlayItemContext, useOverlay, useOverlayItem } from '../src/internal/overlay/host';
-import { overlay } from '../src/internal/overlay/store';
-import { usePresence } from '../src/internal/overlay/use-presence';
+import { OverlayItemContext } from '../src/internal/overlay/context';
+import { useOverlay } from '../src/internal/overlay/hooks/use-overlay';
+import { useInternalOverlayItem } from '../src/internal/overlay/hooks/use-overlay-item';
+import { useInternalPresence } from '../src/internal/overlay/hooks/use-presence';
+import { overlay } from '../src/internal/overlay/lib/store';
 
 const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
 const finishAnimations = (element: Element) => {
@@ -18,9 +20,9 @@ const finishAnimations = (element: Element) => {
 };
 
 function BoundBox({ label, children }: { label: string; children?: ReactNode }) {
-  const item = useOverlayItem(undefined);
+  const item = useInternalOverlayItem(undefined);
   const ref = useRef<HTMLDivElement>(null);
-  const { mounted, ending } = usePresence(item?.open ?? false, {
+  const { mounted, ending } = useInternalPresence(item?.open ?? false, {
     elements: () => [ref.current],
     onExitComplete: () => item?.exited(),
   });
@@ -144,7 +146,7 @@ test('only the first outermost provider hosts, and items take the theme they wer
   const first = screen.getByTestId('first').element();
   expect(first.contains(global.element())).toBe(true);
   const primaryOf = (element: Element | null) =>
-    getComputedStyle(element!).getPropertyValue('--ids-color-bg-primary');
+    getComputedStyle(element!).getPropertyValue('--ids-color-bg-primary-solid');
   expect(primaryOf(global.element().closest('[data-overlay-item]'))).toBe(palettes.blue[600]);
   expect(global.element().closest('[data-overlay-item]')).not.toHaveAttribute('data-scale');
 

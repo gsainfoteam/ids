@@ -19,10 +19,11 @@ app that also imports Material imports the package `as ids`.
 - An `Image` placed directly in `AspectRatio`, `CardMedia` or a media tile of `Item` or `Empty`
   fills it with `BoxFit.cover`, as React's `object-cover` does, unless it sets its own `fit`.
 
-`IdsColorScheme` (`primary`, `secondary`, `tertiary`, `neutral`, `danger`, `success`, `warning`,
-`info`) joins the generated enums. The components read their colors, corners, sizes and text styles
-from `IdsProvider`, so they follow the theme's palette, radius, corner shape and `scale`, and
-`AvatarGroup` takes its `+N` sentence from the provider's translation.
+`Badge.colorScheme` takes a `BadgeColorScheme` (`primary`, `secondary`, `tertiary`, `neutral`,
+`danger`, `success`, `warning`, `info`), as React's `BadgeColorScheme`. The components read their
+colors, corners, sizes and text styles from `IdsProvider`, so they follow the theme's palette,
+radius, corner shape and `scale`, and `AvatarGroup` takes its `+N` sentence from the provider's
+`IdsLocale` messages.
 
 A `squircle` theme no longer multiplies the radius by 1.84. That factor makes a CSS squircle as
 deep as a round corner, but Flutter's `RoundedSuperellipseBorder` already is, so `ids.radius` is

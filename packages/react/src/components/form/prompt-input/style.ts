@@ -7,12 +7,13 @@ export const promptInputStyle = tv({
     root: 'group/prompt-input grid w-full min-w-0 gap-2',
     textArea: [
       'transition-shadow duration-(--ids-motion-fast) motion-reduce:transition-none',
-      'group-data-dragging/prompt-input:inset-ring-primary',
+      'group-data-dragging/prompt-input:inset-ring-primary-strong',
+      '[&>[data-text-area-top]]:border-b-0 [&>[data-text-area-bottom]]:border-t-0',
     ],
     attachments: 'w-full py-0.5',
     submit: 'ms-auto!',
     tool: [
-      'data-pressed:bg-scheme-subtle data-pressed:text-on-scheme-subtle',
+      'data-pressed:bg-scheme-soft data-pressed:text-on-scheme-soft',
       'data-pressed:inset-ring-transparent data-pressed:shadow-none',
     ],
   },

@@ -18,16 +18,24 @@ jobs:
         with:
           build: false
 
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.12.0
+
       - run: pnpm codegen
 
       - name: Check generated files are up to date
         run: |
-          if ! git diff --exit-code -- packages/css/dist packages/react/src/tokens packages/react/src/internal/messages-catalog.ts packages/react/messages packages/flutter/lib/tokens packages/flutter/lib/messages packages/flutter/messages packages/flutter/fonts; then
+          if ! git diff --exit-code -- packages/core/ir.schema.json packages/core/dart/lib packages/css/dist packages/react/src/tokens packages/react/src/internal/messages-catalog.ts packages/react/src/internal/message-arguments.ts packages/react/src/components/form/editor/messages-catalog.ts packages/react/src/locales packages/flutter/lib/tokens packages/flutter/lib/messages packages/flutter/test/generated packages/flutter/fonts; then
             echo "Generated files are out of date. Run 'pnpm codegen' and commit the result."
             exit 1
           fi
 
-      - run: node --test packages/core/dart-messages.test.mjs
+      - run: pnpm --filter @gsainfoteam/ids-core test
+
+      - name: Analyze the Dart codegen
+        run: dart analyze --fatal-infos
+        working-directory: packages/core/dart
 
       - run: pnpm typecheck
 
@@ -199,9 +207,6 @@ jobs:
           flutter-version: "3.44.0"
 
       - run: flutter pub get
-        working-directory: packages/flutter
-
-      - run: dart run slang
         working-directory: packages/flutter
 
       - run: dart run slang

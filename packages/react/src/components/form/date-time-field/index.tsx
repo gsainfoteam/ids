@@ -1,5 +1,7 @@
 import { type CalendarDateTime } from '@internationalized/date';
 
+import { DateTimeFieldCalendar, type DateTimeFieldCalendarProps } from './parts/calendar';
+import { DateTimeFieldTimePicker, type DateTimeFieldTimePickerProps } from './parts/time-picker';
 import { DateTimeFieldRoot, type DateTimeFieldProps } from './root';
 import {
   TemporalClear,
@@ -25,11 +27,23 @@ export namespace DateTimeField {
   export type ValueProps = SharedValueProps;
   export type ClearProps = SharedClearProps;
   export type ContentProps = SharedContentProps;
+  export type CalendarProps = DateTimeFieldCalendarProps;
+  export type TimePickerProps = DateTimeFieldTimePickerProps;
   export const Trigger = TemporalTrigger;
   export const Value = TemporalValue;
   export const Clear = TemporalClear;
   export const Content = TemporalContent;
+  export const Calendar = DateTimeFieldCalendar;
+  export namespace Calendar {
+    export type Props = DateTimeFieldCalendarProps;
+  }
+  export const TimePicker = DateTimeFieldTimePicker;
+  export namespace TimePicker {
+    export type Props = DateTimeFieldTimePickerProps;
+  }
   export const Style = temporalFieldStyle;
 }
 
 export type { DateTimeFieldProps } from './root';
+export type { DateTimeFieldCalendarProps } from './parts/calendar';
+export type { DateTimeFieldTimePickerProps } from './parts/time-picker';

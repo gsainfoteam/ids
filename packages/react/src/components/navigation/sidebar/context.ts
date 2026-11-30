@@ -4,8 +4,8 @@ import { createContext, use, type ReactNode } from 'react';
 
 import { invariant } from '../../../utils';
 
+import type { SidebarDrop } from './lib/tree';
 import type { SidebarCollapsibleMode, SidebarVariant, sidebarStyle } from './style';
-import type { SidebarDrop } from './tree';
 import type { Hotkey } from '@tanstack/react-hotkeys';
 
 export type SidebarControls = {
@@ -48,6 +48,10 @@ export const SidebarProviderContext = createContext<SidebarProviderContextValue 
 
 export const SidebarListContext = createContext(false);
 
+export type SidebarGroupContextValue = { labelId: string; inTrigger: boolean };
+
+export const SidebarGroupContext = createContext<SidebarGroupContextValue | null>(null);
+
 export const SidebarFoldedContext = createContext(false);
 
 export type SidebarFrame = { element: HTMLElement; preview: ReactNode; folded: boolean };
@@ -66,7 +70,7 @@ export type SidebarSortableValue = {
 
 export const SidebarSortableContext = createContext<SidebarSortableValue | null>(null);
 
-export function useSidebarContext(part: string) {
+export function useInternalSidebarContext(part: string) {
   const context = use(SidebarContext);
   invariant(context, `\`<${part}>\` must be used inside \`<Sidebar>\`.`);
   return context;
@@ -79,7 +83,7 @@ const NOTHING_PUBLISHED: PublishedSidebar = {
   variant: 'sidebar',
 };
 
-export function useSidebarControls(part: string): SidebarControls & { inside: boolean } {
+export function useInternalSidebarControls(part: string): SidebarControls & { inside: boolean } {
   const sidebar = use(SidebarContext);
   const provider = use(SidebarProviderContext);
   invariant(

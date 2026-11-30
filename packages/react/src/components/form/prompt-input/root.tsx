@@ -1,23 +1,18 @@
 'use client';
 
-import {
-  isValidElement,
-  useRef,
-  type ComponentProps,
-  type SubmitEvent,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import { isValidElement, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 
-import { PromptInputAttachments } from './attachments';
 import { PromptInputContext } from './context';
-import { PromptInputInput, type PromptInputInputProps } from './input';
+import { useInternalPromptInputRoot } from './hooks/use-prompt-input-root';
+import { UNCONTROLLED_AND_UNLIMITED } from './lib/empty-defaults';
+import { PromptInputAttachments } from './parts/attachments';
+import { PromptInputInput, type PromptInputInputProps } from './parts/input';
+import { PromptInputSubmit } from './parts/submit';
 import { promptInputStyle } from './style';
-import { PromptInputSubmit } from './submit';
-import { useControllableState } from '../../../hooks/use-controllable-state';
-import { useFormReset } from '../../../hooks/use-form-reset';
-import { keyHandler } from '../../../internal/keys';
-import { useTranslate } from '../../../internal/translate';
+import {
+  useInternalRequiredName,
+  type AccessibleName,
+} from '../../../internal/lib/accessible-name';
 import {
   elementTypeOf,
   flattenFragments,
@@ -28,12 +23,13 @@ import {
 } from '../../../utils';
 import { useFieldSize } from '../field/context';
 import { FileContext } from '../file-field/context';
-import { useFileFieldRoot } from '../file-field/use-file-field-root';
+import { FileMessages } from '../file-field/parts/messages';
+import { FilePicker } from '../file-field/parts/picker';
 import { TextArea } from '../text-area';
-import { TextAreaInput } from '../text-area/input';
+import { TextAreaInput } from '../text-area/parts/input';
 
+import type { PromptInputInstance } from './hooks/use-prompt-input';
 import type { IdsSize } from '../../../tokens/types';
-import type { FileFieldRejection } from '../file-field/file-rules';
 
 export type PromptInputStatus = 'idle' | 'submitting' | 'streaming';
 export type PromptInputVariant = 'outline' | 'soft';
@@ -42,31 +38,21 @@ export type PromptInputMessage = { text: string; files: File[]; tools: string[] 
 export type PromptInputProps = Omit<
   ComponentProps<'form'>,
   'children' | 'defaultValue' | 'onChange'
-> & {
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (value: string) => void;
-  files?: File[];
-  defaultFiles?: File[];
-  onFilesChange?: (files: File[]) => void;
-  tools?: string[];
-  defaultTools?: string[];
-  onToolsChange?: (tools: string[]) => void;
-  onSend?: (message: PromptInputMessage) => void;
-  onStop?: () => void;
-  status?: PromptInputStatus;
-  accept?: string;
-  maxSize?: number;
-  maxCount?: number;
-  onReject?: (rejections: FileFieldRejection[]) => void;
-  disabled?: boolean;
-  variant?: PromptInputVariant;
-  size?: IdsSize;
-  children?: ReactNode;
-};
+> &
+  AccessibleName & {
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    onSend?: (message: PromptInputMessage) => void;
+    onStop?: () => void;
+    status?: PromptInputStatus;
+    promptInput?: PromptInputInstance;
+    disabled?: boolean;
+    variant?: PromptInputVariant;
+    size?: IdsSize;
+    children?: ReactNode;
+  };
 
-const NO_FILES: File[] = [];
-const NO_TOOLS: string[] = [];
 const ROOM_FOR_TWO_LINES = 2;
 const LINES_BEFORE_SCROLLING = 6;
 
@@ -96,19 +82,10 @@ export function PromptInputRoot({
   value,
   defaultValue = '',
   onValueChange,
-  files: filesProp,
-  defaultFiles = NO_FILES,
-  onFilesChange,
-  tools: toolsProp,
-  defaultTools = NO_TOOLS,
-  onToolsChange,
   onSend,
   onStop,
   status = 'idle',
-  accept,
-  maxSize,
-  maxCount,
-  onReject,
+  promptInput = UNCONTROLLED_AND_UNLIMITED,
   disabled = false,
   variant = 'outline',
   size: sizeProp,
@@ -116,72 +93,35 @@ export function PromptInputRoot({
   children,
   onSubmit,
   ref,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...formProps
 }: PromptInputProps) {
-  const t = useTranslate();
   const size = useFieldSize(sizeProp) ?? 'standard';
-  const formRef = useRef<HTMLFormElement>(null);
-
-  const [text, setText] = useControllableState({ value, defaultValue, onValueChange });
-  const [files, setFiles] = useControllableState({
-    value: filesProp,
-    defaultValue: defaultFiles,
-    onValueChange: onFilesChange,
+  const {
+    formRef,
+    text,
+    setText,
+    tools,
+    toggleTool,
+    attachments,
+    busy,
+    canSend,
+    send,
+    sendOrStop,
+  } = useInternalPromptInputRoot({
+    value,
+    defaultValue,
+    onValueChange,
+    onSend,
+    onStop,
+    onSubmit,
+    promptInput,
+    status,
+    disabled,
+    size,
   });
-  const [tools, setTools] = useControllableState({
-    value: toolsProp,
-    defaultValue: defaultTools,
-    onValueChange: onToolsChange,
-  });
-  const toggleTool = (tool: string) =>
-    setTools(tools.includes(tool) ? tools.filter((on) => on !== tool) : [...tools, tool]);
-
-  const attachments = useFileFieldRoot(
-    {
-      multiple: true,
-      value: files,
-      onValueChange: setFiles,
-      accept,
-      maxSize,
-      maxCount,
-      onReject,
-      disabled,
-      size,
-    },
-    'embedded',
-  );
-
-  const busy = status !== 'idle';
-  const canSend = !disabled && !busy && (text.trim() !== '' || files.length > 0);
   const styles = promptInputStyle({ size });
-
-  useFormReset(formRef, () => {
-    setText(defaultValue, { silent: true });
-    setFiles(defaultFiles, { silent: true });
-    setTools(defaultTools, { silent: true });
-  });
-
-  const send = (event: SubmitEvent<HTMLFormElement>) => {
-    onSubmit?.(event);
-    if (event.defaultPrevented) return;
-    if (!canSend) {
-      event.preventDefault();
-      return;
-    }
-    if (!onSend) return;
-    event.preventDefault();
-    onSend({ text, files, tools });
-    setText('');
-    setFiles(NO_FILES);
-  };
-
-  const sendOrStop = keyHandler<HTMLTextAreaElement>({
-    Enter: (event) => event.currentTarget.form?.requestSubmit(),
-    Escape: () => {
-      if (!busy || !onStop) return false;
-      onStop();
-    },
-  });
 
   const { top, input, bottom } = splitByInput(children);
   const {
@@ -191,6 +131,10 @@ export function PromptInputRoot({
     onKeyDown,
     ...inputProps
   } = input;
+  useInternalRequiredName('PromptInput', {
+    'aria-label': inputProps['aria-label'] ?? ariaLabel,
+    'aria-labelledby': inputProps['aria-labelledby'] ?? ariaLabelledBy,
+  });
 
   return (
     <PromptInputContext
@@ -216,7 +160,7 @@ export function PromptInputRoot({
           className={styles.root({ className })}
           onSubmit={send}
         >
-          {attachments.picker}
+          <FilePicker {...attachments.picker} />
           <TextArea
             variant={variant}
             size={size}
@@ -227,22 +171,19 @@ export function PromptInputRoot({
             rows={rows}
             minRows={minRows}
             maxRows={maxRows}
-            divided={false}
             className={styles.textArea()}
           >
             {top}
             <TextAreaInput
               key="input"
-              aria-label={
-                inputProps['aria-labelledby'] === undefined ? t('promptInput.label') : undefined
-              }
-              placeholder={t('promptInput.placeholder')}
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledBy}
               enterKeyHint="send"
               {...inputProps}
             />
             {bottom}
           </TextArea>
-          {attachments.messages}
+          <FileMessages {...attachments.messages} />
         </form>
       </FileContext>
     </PromptInputContext>

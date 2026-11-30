@@ -1,24 +1,21 @@
 'use client';
 
-import { isValidElement, use, type ReactElement, type ReactNode } from 'react';
+import { use, type ReactElement, type ReactNode } from 'react';
 
 import { noop } from 'es-toolkit';
 
-import {
-  SidebarContext,
-  SidebarProviderContext,
-  type SidebarContextValue,
-  type SidebarControls,
-} from './context';
-import { SidebarFooter } from './footer';
-import { SidebarList } from './group';
-import { SidebarHeader } from './header';
-import { SidebarItem } from './item';
-import { sidebarStyle, type SidebarCollapsibleMode, type SidebarPanelState } from './style';
-import { SidebarTrigger } from './trigger';
-import { collapsibleModeOf, DEFAULT_SHORTCUT, useSidebar } from './use-sidebar';
-import { useTranslate } from '../../../internal/translate';
-import { containsElementOfType, elementTypeOf, flattenFragments } from '../../../utils';
+import { SidebarContext, SidebarProviderContext, type SidebarContextValue } from './context';
+import { SIDEBAR_WITHOUT_COLLAPSE, useInternalSidebar } from './hooks/use-sidebar';
+import { isType } from './lib/is-type';
+import { panelStateOf } from './lib/panel-state';
+import { SidebarFooter } from './parts/footer';
+import { SidebarHeader } from './parts/header';
+import { SidebarItem } from './parts/item';
+import { SidebarList } from './parts/list';
+import { SidebarTrigger } from './parts/trigger';
+import { sidebarStyle } from './style';
+import { useInternalRequiredName } from '../../../internal/lib/accessible-name';
+import { containsElementOfType, flattenFragments } from '../../../utils';
 import { Card } from '../../data/card';
 import { Divider } from '../../layout/divider';
 import { ScrollArea } from '../../layout/scroll-area';
@@ -27,9 +24,6 @@ import { Drawer } from '../../overlay/drawer';
 import type { Sidebar } from '.';
 
 const TRIGGER = new Set<unknown>([SidebarTrigger]);
-
-const isType = (type: unknown) => (node: ReactNode) =>
-  isValidElement(node) && elementTypeOf(node) === type;
 
 function splitChildren(children: ReactNode) {
   const nodes = flattenFragments(children);
@@ -58,43 +52,33 @@ function splitChildren(children: ReactNode) {
   };
 }
 
-function panelStateOf(
-  controls: SidebarControls,
-  collapsible: SidebarCollapsibleMode | false,
-): SidebarPanelState {
-  if (!controls.collapsed) return 'expanded';
-  return collapsible === 'icon' ? 'rail' : 'hidden';
-}
-
 export function SidebarRoot({
   value,
   variant = 'sidebar',
-  collapsible: collapsibleProp,
-  collapsed,
-  defaultCollapsed,
-  onCollapsedChange,
-  shortcut = DEFAULT_SHORTCUT,
-  persist,
+  sidebar = SIDEBAR_WITHOUT_COLLAPSE,
   className,
   children,
   'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
   ...props
 }: Sidebar.Props) {
-  const t = useTranslate();
+  const name = { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy };
+  useInternalRequiredName('Sidebar', name);
+
   const provider = use(SidebarProviderContext);
-  const collapsible = collapsibleModeOf(collapsibleProp);
-  const controls = useSidebar({
-    collapsed,
-    defaultCollapsed,
-    onCollapsedChange,
+  const { collapse, shortcut } = sidebar;
+  const collapsible = collapse?.mode ?? false;
+  const controls = useInternalSidebar({
+    collapsed: collapse?.collapsed,
+    defaultCollapsed: collapse?.defaultCollapsed,
+    onCollapsedChange: collapse?.onCollapsedChange,
     collapsible,
     shortcut,
-    persist,
+    persist: collapse?.persist,
     variant,
     provider,
   });
 
-  const label = ariaLabel ?? t('sidebar.label');
   const state = panelStateOf(controls, collapsible);
   const standalone = provider === null;
   const styles = sidebarStyle({ variant, state, standalone });
@@ -123,7 +107,7 @@ export function SidebarRoot({
     <>
       {header ?? (addsHeader && <SidebarHeader />)}
       <ScrollArea fade="y" className={styles.scroll()}>
-        <nav aria-label={label} className={styles.nav()}>
+        <nav {...name} className={styles.nav()}>
           {body}
         </nav>
       </ScrollArea>
@@ -139,7 +123,7 @@ export function SidebarRoot({
     <>
       <aside
         {...props}
-        aria-label={label}
+        {...name}
         data-sidebar=""
         data-sidebar-variant={variant}
         data-collapsible={collapsible || undefined}
@@ -166,16 +150,11 @@ export function SidebarRoot({
         </SidebarContext>
         {variant === 'sidebar' && <Divider orientation="vertical" className={styles.divider()} />}
       </aside>
-      <Drawer
-        side="left"
-        hideClose
-        open={controls.mobileOpen}
-        onOpenChange={controls.setMobileOpen}
-      >
-        <Drawer.Content aria-label={label} className={drawer.styles.drawer()}>
+      <Drawer side="left" open={controls.mobileOpen} onOpenChange={controls.setMobileOpen}>
+        <Drawer.Content {...name} className={drawer.styles.drawer()}>
           <SidebarContext value={drawer}>
             {header ?? <SidebarHeader />}
-            <nav aria-label={label} className={drawer.styles.drawerNav()}>
+            <nav {...name} className={drawer.styles.drawerNav()}>
               {body}
             </nav>
             {footer}

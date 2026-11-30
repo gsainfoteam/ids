@@ -1,14 +1,15 @@
-import { type ComponentProps, type ReactNode } from 'react';
+import { type ComponentProps } from 'react';
 
-import { BreadcrumbEllipsis, type BreadcrumbEllipsisProps } from './ellipsis';
-import { BreadcrumbItem, type BreadcrumbItemProps } from './item';
-import { BreadcrumbLink, type BreadcrumbLinkProps } from './link';
-import { BreadcrumbList, type BreadcrumbListProps } from './list';
-import { BreadcrumbPage, type BreadcrumbPageProps } from './page';
+import { BreadcrumbEllipsis, type BreadcrumbEllipsisProps } from './parts/ellipsis';
+import { BreadcrumbItem, type BreadcrumbItemProps } from './parts/item';
+import { BreadcrumbLink, type BreadcrumbLinkProps } from './parts/link';
+import { BreadcrumbList, type BreadcrumbListProps } from './parts/list';
+import { BreadcrumbPage, type BreadcrumbPageProps } from './parts/page';
+import { BreadcrumbSeparator, type BreadcrumbSeparatorProps } from './parts/separator';
 import { BreadcrumbRoot } from './root';
-import { BreadcrumbSeparator, type BreadcrumbSeparatorProps } from './separator';
 import { breadcrumbStyle } from './style';
 
+import type { AccessibleName } from '../../../internal/lib/accessible-name';
 import type { IdsSize } from '../../../tokens/types';
 
 export function Breadcrumb(props: Breadcrumb.Props) {
@@ -16,11 +17,11 @@ export function Breadcrumb(props: Breadcrumb.Props) {
 }
 
 export namespace Breadcrumb {
-  export type Props = ComponentProps<'nav'> & {
-    size?: IdsSize;
-    separator?: ReactNode;
-    maxItems?: number;
-  };
+  export type Props = ComponentProps<'nav'> &
+    AccessibleName & {
+      size?: IdsSize;
+      maxItems?: number;
+    };
 
   export type ListProps = BreadcrumbListProps;
   export type ItemProps = BreadcrumbItemProps;

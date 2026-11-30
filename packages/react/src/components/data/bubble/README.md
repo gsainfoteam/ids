@@ -25,20 +25,20 @@ import { Bubble, Chip } from '@gsainfoteam/ids-react';
 
 | Property  | Type                              | Default   |
 | --------- | --------------------------------- | --------- |
-| `align`   | `'start' \| 'end'`                | `'start'` |
+| `align`   | `'start' \| 'end'`                | Message 의 `align`, 없으면 `'start'` |
 | `variant` | `'soft' \| 'solid' \| 'outline'`  | `'soft'`  |
 | `asChild` | `boolean`                         | `false`   |
 
 ## Variant
 
 ```tsx
-<Bubble variant="soft">     {/* 기본. 옅은 중립 면 (`bg-neutral-subtle`). 받은 말 */}
+<Bubble variant="soft">     {/* 기본. 옅은 중립 면 (`bg-neutral-soft`). 받은 말 */}
 <Bubble variant="solid">    {/* 브랜드 채움 (primary). 보낸 말 */}
 <Bubble variant="outline">  {/* 바탕색 면에 중립 테두리. 시스템 안내에 가까운 말 */}
 ```
 
 - 흔한 조합은 보낸 말 `align="end" variant="solid"`, 받은 말 `align="start"` 의 기본 `soft` 입니다.
-- 글자는 바탕과 짝인 색을 씁니다. `solid` 는 `text-on-primary`, `soft` 와 `outline` 은 `text-neutral-bold` 입니다. 링크와 아이콘은 이 색을 이어받습니다.
+- 글자는 바탕과 짝인 색을 씁니다. `solid` 는 `text-on-primary-solid`, `soft` 와 `outline` 은 `text-neutral-strong` 입니다. 링크와 아이콘은 이 색을 이어받습니다.
 - 안쪽 여백은 12px(`concentric-p-3`), 모서리는 16px, 꼬리 쪽 모서리는 4px 입니다.
 
 ## 줄 배치
@@ -61,7 +61,7 @@ import { Bubble, Chip } from '@gsainfoteam/ids-react';
 </ol>
 ```
 
-- Bubble 은 Message 안에 있는지 살피지 않습니다. Message 는 `align` 을 넘기고, 직접 둔 Bubble 은 앱이 `align` 을 줍니다.
+- Message 안의 Bubble 은 Message 가 context(`BubbleAlignContext`)로 주는 `align` 을 받습니다. Bubble 이 주변을 살피는 것이 아니라 Message 가 주는 값입니다. Bubble 에 준 `align` 이 이기고, Message 밖에서는 `start` 입니다.
 - 한국어는 줄 바깥 요소에 `break-keep` 을 줍니다. 글자 단위로 접히면 줄이 거의 꽉 차서 줄일 폭이 남지 않습니다.
 
 ## 폭 맞춤
@@ -71,7 +71,9 @@ import { Bubble, Chip } from '@gsainfoteam/ids-react';
   <Bubble>...</Bubble>
 </div>
 
-<Bubble style={{ '--bubble-max-width': '24rem' } as CSSProperties}>...</Bubble>
+<div className="[--bubble-max-width:24rem]">  {/* 한 말풍선만 바꿀 때도 감싸는 요소에 */}
+  <Bubble>...</Bubble>
+</div>
 ```
 
 - 줄을 고르게 맞추는 일은 브라우저의 `text-wrap: balance` 가 합니다. Chrome 은 6줄, Firefox 는 10줄까지 맞추고, 그보다 긴 글은 평소처럼 접힌 상태에서 가장 긴 줄에 맞춰 줄입니다.

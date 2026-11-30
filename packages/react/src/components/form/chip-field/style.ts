@@ -1,5 +1,5 @@
-import { listStyles } from '../../../internal/list-styles';
-import { fieldTrigger } from '../../../internal/surfaces/field-surface';
+import { listStyles } from '../../../internal/lib/list-styles';
+import { fieldTrigger } from '../../../internal/surfaces/lib/field-surface';
 import { tv } from '../../../utils';
 
 import type { ChipFieldVariant } from '.';
@@ -19,7 +19,7 @@ export const chipFieldStyle = tv({
     chip: [
       'max-w-full min-w-0 gap-0.5 data-disabled:opacity-60',
       'transition-[color,background-color] duration-(--ids-motion-fast) motion-reduce:transition-none',
-      'data-focus-visible:bg-primary-subtle data-focus-visible:text-on-primary-subtle',
+      'data-focus-visible:bg-primary-soft data-focus-visible:text-on-primary-soft',
     ],
     chipRemove: 'relative ring-0! after:absolute after:-inset-1',
     inputSizer: 'inline-grid min-w-0 flex-auto',
@@ -34,7 +34,7 @@ export const chipFieldStyle = tv({
     item: listStyles.option,
     indicator: listStyles.indicator,
     group: 'flex flex-col',
-    groupHeading: listStyles.heading,
+    groupLabel: listStyles.heading,
     create: [listStyles.option, 'data-invalid:text-danger'],
     empty: [listStyles.empty, 'not-data-empty:sr-only'],
     limit: ['px-2.5 pt-1.5 pb-1 text-caption-c1-regular text-neutral', 'not-data-full:sr-only'],
@@ -42,7 +42,7 @@ export const chipFieldStyle = tv({
   variants: {
     variant: {
       outline: { root: fieldTrigger.variant.outline },
-      soft: { root: fieldTrigger.variant.soft, chip: 'bg-neutral-subtlest' },
+      soft: { root: fieldTrigger.variant.soft, chip: 'bg-base' },
       ghost: { root: fieldTrigger.variant.ghost },
     } satisfies Record<ChipFieldVariant, object>,
     size: {

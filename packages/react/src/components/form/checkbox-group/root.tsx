@@ -9,9 +9,8 @@ import {
 } from 'react';
 
 import { CheckboxGroupContext } from './context';
-import { useCheckboxGroup } from './use-checkbox-group';
-import { FormValue } from '../../../internal/form-value';
-import { useTranslate } from '../../../internal/translate';
+import { useInternalCheckboxGroup } from './hooks/use-checkbox-group';
+import { FormValue } from '../../../internal/parts/form-value';
 import { invariant } from '../../../utils';
 import { Checkbox } from '../checkbox';
 import { checkboxGroupStyle } from './style';
@@ -61,7 +60,6 @@ export type CheckboxGroupProps<T extends string> = Omit<
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
-  requiredMessage?: string;
   invalid?: boolean;
   className?: StateProp<string | undefined>;
   style?: StateProp<CSSProperties | undefined>;
@@ -107,7 +105,6 @@ export function CheckboxGroupRoot<T extends string>({
   disabled = false,
   readOnly = false,
   required = false,
-  requiredMessage: requiredMessageProp,
   invalid,
   className,
   style,
@@ -117,9 +114,6 @@ export function CheckboxGroupRoot<T extends string>({
   'aria-required': _unsupportedByRoleGroup,
   ...rest
 }: CheckboxGroupProps<T>) {
-  const t = useTranslate();
-  const requiredMessage = requiredMessageProp ?? t('checkboxGroup.required');
-
   const {
     value,
     toggle,
@@ -130,7 +124,7 @@ export function CheckboxGroupRoot<T extends string>({
     anchorRef,
     rootRef,
     forwardRootFocusToBox,
-  } = useCheckboxGroup<T>({ value: valueProp, defaultValue, onValueChange, ref });
+  } = useInternalCheckboxGroup<T>({ value: valueProp, defaultValue, onValueChange, ref });
   const ariaInvalid = rest['aria-invalid'] ?? invalid;
   const state: CheckboxGroupState = {
     value,
@@ -187,7 +181,6 @@ export function CheckboxGroupRoot<T extends string>({
           required={required && !readOnly}
           disabled={disabled}
           anchor={anchorRef}
-          message={requiredMessage}
         />
       </fieldset>
     </CheckboxGroupContext.Provider>

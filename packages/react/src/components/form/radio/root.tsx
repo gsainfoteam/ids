@@ -2,12 +2,12 @@
 
 import { createContext, use, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 
+import { useInternalRadio } from './hooks/use-radio';
 import { radioStyle } from './style';
-import { useRadio } from './use-radio';
 import { invariant } from '../../../utils';
 import { Slot } from '../../utility/slot';
 import { useFieldSize } from '../field/context';
-import { useRadioGroupContext } from '../radio-group/context';
+import { useInternalRadioGroupContext } from '../radio-group/context';
 
 import type { Radio } from '.';
 import type { IdsSize } from '../../../tokens/types';
@@ -38,7 +38,6 @@ export type RadioProps = NativeInputProps & {
   checked?: boolean;
   defaultChecked?: boolean;
   onCheckedChange?: (checked: boolean) => void;
-  invalid?: boolean;
   variant?: RadioVariant;
   size?: IdsSize;
   className?: StateProp<string | undefined>;
@@ -62,7 +61,6 @@ export function RadioRoot({
   checked: checkedProp,
   defaultChecked,
   onCheckedChange,
-  invalid,
   variant,
   size,
   className,
@@ -87,7 +85,7 @@ export function RadioRoot({
   onPointerCancel,
   ...inputProps
 }: RadioProps) {
-  const group = useRadioGroupContext();
+  const group = useInternalRadioGroupContext();
   invariant(group === null || value !== undefined, 'A Radio inside RadioGroup needs a `value`.');
   invariant(
     group === null || (checkedProp === undefined && defaultChecked === undefined),
@@ -103,7 +101,7 @@ export function RadioRoot({
   const isDisabled = Boolean(disabled) || Boolean(group?.disabled);
   const isReadOnly = readOnly || Boolean(group?.readOnly);
 
-  const { checked, controlled, interaction, inputRef, handlers } = useRadio({
+  const { checked, controlled, interaction, inputRef, handlers } = useInternalRadio({
     checked: group ? group.value === value : checkedProp,
     defaultChecked,
     onCheckedChange: (next) => {
@@ -126,7 +124,7 @@ export function RadioRoot({
     onPointerCancel,
   });
 
-  const ariaInvalid = inputProps['aria-invalid'] ?? (invalid || group?.invalid || undefined);
+  const ariaInvalid = inputProps['aria-invalid'] ?? (group?.invalid || undefined);
   const state: RadioState = {
     checked,
     disabled: isDisabled,

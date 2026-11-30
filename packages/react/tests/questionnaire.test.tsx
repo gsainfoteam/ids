@@ -12,19 +12,21 @@ const button = (name: string) => page.getByRole('button', { name, exact: true })
 
 const twoQuestions = (props: Partial<Questionnaire.Props> = {}) => (
   <Questionnaire {...props}>
-    <Questionnaire.Question name="tone">
+    <Questionnaire.Question name="tone" required>
       어떤 말투로 쓸까요?
       <Questionnaire.Description>나중에 바꿀 수 있어요.</Questionnaire.Description>
       <Questionnaire.Option value="formal">격식</Questionnaire.Option>
       <Questionnaire.Option value="casual">편하게</Questionnaire.Option>
-      <Questionnaire.Other />
+      <Questionnaire.Other aria-label="직접 입력" />
     </Questionnaire.Question>
-    <Questionnaire.Question name="topics" selectionMode="multiple" optional>
+    <Questionnaire.Question name="topics" selectionMode="multiple">
       무엇을 넣을까요?
       <Questionnaire.Option value="summary">요약</Questionnaire.Option>
       <Questionnaire.Option value="todo">할 일</Questionnaire.Option>
-      <Questionnaire.Other />
+      <Questionnaire.Other aria-label="직접 입력" />
     </Questionnaire.Question>
+    <Questionnaire.Skip>건너뛰기</Questionnaire.Skip>
+    <Questionnaire.Submit>보내기</Questionnaire.Submit>
   </Questionnaire>
 );
 
@@ -94,7 +96,7 @@ test('defaultValue puts listed values on the options and the rest in Other', asy
   expect(onComplete).toHaveBeenCalledWith({ tone: '반말로', topics: ['todo', '메모'] });
 });
 
-test('skipping the last optional question completes and submits without its answer', async () => {
+test('skipping the last question that is not required completes and submits without its answer', async () => {
   const onComplete = vi.fn();
   const submitted: FormData[] = [];
   await render(
@@ -115,16 +117,16 @@ test('skipping the last optional question completes and submits without its answ
   expect(submitted[0].getAll('topics')).toEqual([]);
 });
 
-test('with advanceOnSelect a pick moves on, an arrow key only moves the choice', async () => {
+test('with advance="select" a pick moves on, an arrow key only moves the choice', async () => {
   const onComplete = vi.fn();
   await render(
-    <Questionnaire advanceOnSelect onComplete={onComplete}>
-      <Questionnaire.Question name="size">
+    <Questionnaire advance="select" onComplete={onComplete}>
+      <Questionnaire.Question name="size" required>
         몇 칸을 쓸까요?
         <Questionnaire.Option value="one">한 칸</Questionnaire.Option>
         <Questionnaire.Option value="two">두 칸</Questionnaire.Option>
       </Questionnaire.Question>
-      <Questionnaire.Question name="people">
+      <Questionnaire.Question name="people" required>
         몇 명인가요?
         <Questionnaire.Option value="few">4명 이하</Questionnaire.Option>
         <Questionnaire.Option value="many">5명 이상</Questionnaire.Option>
@@ -144,16 +146,16 @@ test('with advanceOnSelect a pick moves on, an arrow key only moves the choice',
   expect(onComplete).toHaveBeenCalledWith({ size: 'two', people: 'many' });
 });
 
-test('toggle options draw no radio, join FormData and move on with advanceOnSelect', async () => {
+test('toggle options draw no radio, join FormData and move on with advance="select"', async () => {
   const onComplete = vi.fn();
   const screen = await render(
-    <Questionnaire advanceOnSelect onComplete={onComplete}>
-      <Questionnaire.Question name="size" appearance="toggle" orientation="horizontal">
+    <Questionnaire advance="select" onComplete={onComplete}>
+      <Questionnaire.Question name="size" variant="toggle" orientation="horizontal" required>
         몇 칸을 쓸까요?
         <Questionnaire.Option value="one">한 칸</Questionnaire.Option>
         <Questionnaire.Option value="two">두 칸</Questionnaire.Option>
       </Questionnaire.Question>
-      <Questionnaire.Question name="people" appearance="toggle" orientation="horizontal">
+      <Questionnaire.Question name="people" variant="toggle" orientation="horizontal" required>
         몇 명인가요?
         <Questionnaire.Option value="few">4명 이하</Questionnaire.Option>
         <Questionnaire.Option value="many">5명 이상</Questionnaire.Option>
@@ -182,13 +184,65 @@ test('toggle options draw no radio, join FormData and move on with advanceOnSele
 test('a single question shows no progress bar', async () => {
   await render(
     <Questionnaire>
-      <Questionnaire.Question name="tone">
+      <Questionnaire.Question name="tone" required>
         어떤 말투로 쓸까요?
         <Questionnaire.Option value="formal">격식</Questionnaire.Option>
       </Questionnaire.Question>
+      <Questionnaire.Submit>보내기</Questionnaire.Submit>
     </Questionnaire>,
   );
 
   await expect.element(page.getByRole('progressbar')).not.toBeInTheDocument();
   await expect.element(button('보내기')).toBeInTheDocument();
+});
+
+test('without app text next, submit and previous are icons, and skip is left out', async () => {
+  await render(
+    <Questionnaire>
+      <Questionnaire.Question name="tone" required>
+        어떤 말투로 쓸까요?
+        <Questionnaire.Option value="formal">격식</Questionnaire.Option>
+      </Questionnaire.Question>
+      <Questionnaire.Question name="length">
+        얼마나 길게 쓸까요?
+        <Questionnaire.Option value="short">짧게</Questionnaire.Option>
+      </Questionnaire.Question>
+    </Questionnaire>,
+  );
+
+  const navigation = page.getByRole('group', { name: '질문 이동' });
+  await expect.element(button('다음')).toHaveTextContent('');
+  await userEvent.click(radio('격식'));
+  await userEvent.click(button('다음'));
+  await expect.element(button('이전')).toHaveTextContent('');
+  await expect.element(button('다음')).toHaveAttribute('type', 'submit');
+  expect(navigation.getByRole('button').elements()).toHaveLength(2);
+});
+
+test('a function child of Questionnaire.Submit names the next and the last button', async () => {
+  const onComplete = vi.fn();
+  await render(
+    <Questionnaire onComplete={onComplete}>
+      <Questionnaire.Submit className="submit">
+        {({ last }) => (last ? '계획 세우기' : '계속')}
+      </Questionnaire.Submit>
+      <Questionnaire.Question name="tone" required>
+        어떤 말투로 쓸까요?
+        <Questionnaire.Option value="formal">격식</Questionnaire.Option>
+      </Questionnaire.Question>
+      <Questionnaire.Question name="length" required>
+        얼마나 길게 쓸까요?
+        <Questionnaire.Option value="short">짧게</Questionnaire.Option>
+      </Questionnaire.Question>
+    </Questionnaire>,
+  );
+
+  const navigation = page.getByRole('group', { name: '질문 이동' });
+  await expect.element(navigation.getByRole('button', { name: '계속' })).toHaveClass('submit');
+  await userEvent.click(radio('격식'));
+  await userEvent.click(button('계속'));
+  await userEvent.click(radio('짧게'));
+  await expect.element(navigation.getByRole('button', { name: '계획 세우기' })).toBeVisible();
+  await userEvent.click(button('계획 세우기'));
+  expect(onComplete).toHaveBeenCalledWith({ tone: 'formal', length: 'short' });
 });

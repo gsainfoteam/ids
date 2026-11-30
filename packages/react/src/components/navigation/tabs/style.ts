@@ -1,24 +1,24 @@
+import { segmentSurface } from '../../../internal/surfaces/lib/segment-surface';
 import { tv } from '../../../utils';
 
-import type { TabsAppearance, TabsColorScheme, TabsOrientation } from './context';
-import type { SurfaceVariant } from '../../../internal/surfaces/control-surface';
+import type { TabsVariant, TabsColorScheme, TabsOrientation } from './context';
 import type { IdsSize } from '../../../tokens/types';
 
 export const tabsStyle = tv({
   slots: {
-    root: 'flex min-w-0',
+    root: 'flex w-full min-w-0',
     list: 'relative flex shrink-0',
     trigger: [
       'relative inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap select-none',
-      'text-neutral aria-selected:text-neutral-bold',
-      'not-aria-selected:data-hovered:text-neutral-bold focus-ring',
-      'transition-[color,background-color,box-shadow] duration-(--ids-motion-fast)',
+      'text-neutral aria-selected:text-neutral-strong',
+      'not-aria-selected:data-hovered:text-neutral-strong focus-ring',
+      'transition-[color,background-color,box-shadow,--ids-state-opacity] duration-(--ids-motion-fast)',
       'motion-reduce:transition-none',
       'disabled:cursor-not-allowed disabled:opacity-50',
       '[&_svg]:pointer-events-none [&_svg]:shrink-0',
     ],
     content: [
-      'min-w-0 flex-1 rounded-standard text-neutral-bold focus-ring',
+      'min-w-0 flex-1 rounded-standard text-neutral-strong focus-ring',
       '[&[hidden]:not([hidden=until-found])]:hidden',
     ],
   },
@@ -28,7 +28,6 @@ export const tabsStyle = tv({
       secondary: { list: 'scheme-secondary' },
       tertiary: { list: 'scheme-tertiary' },
     } satisfies Record<TabsColorScheme, object>,
-    stretch: { true: {}, false: {} },
     orientation: {
       horizontal: {
         root: 'flex-col',
@@ -41,33 +40,33 @@ export const tabsStyle = tv({
         trigger: 'justify-start text-start',
       },
     } satisfies Record<TabsOrientation, object>,
-    appearance: {
+    variant: {
       underline: {
         trigger: [
           'rounded-standard',
           'after:pointer-events-none after:absolute after:bg-transparent',
-          'aria-selected:after:bg-(--ids-color-border-scheme)',
+          'aria-selected:text-scheme aria-selected:after:bg-(--ids-color-border-scheme-strong)',
         ],
       },
       pill: {
         list: 'gap-1',
         trigger: [
           'rounded-standard',
-          'state-layer not-aria-selected:data-hovered:state-hover',
-          'not-aria-selected:data-active:state-press',
+          'state-layer not-aria-selected:data-hovered:state-hover not-aria-selected:data-active:state-press',
+          'aria-selected:bg-scheme-soft aria-selected:text-on-scheme-soft',
         ],
       },
       enclosed: {
-        trigger: 'border border-transparent aria-selected:border-neutral aria-selected:bg-(--ids-bg-current)',
+        trigger: [
+          'border border-transparent aria-selected:border-neutral aria-selected:bg-(--ids-bg-current)',
+          'aria-selected:text-scheme',
+        ],
       },
-    } satisfies Record<TabsAppearance, object>,
-    variant: {
-      ghost: {},
-      outline: {},
-      soft: {},
-      solid: {},
-      glossy: {},
-    } satisfies Record<SurfaceVariant, object>,
+      segmented: {
+        list: segmentSurface.track,
+        trigger: [segmentSurface.segment, 'not-aria-selected:data-hovered:text-neutral'],
+      },
+    } satisfies Record<TabsVariant, object>,
     size: {
       standard: {
         root: 'gap-4',
@@ -88,9 +87,8 @@ export const tabsStyle = tv({
     } satisfies Record<IdsSize, object>,
   },
   compoundVariants: [
-    { orientation: 'horizontal', stretch: true, class: { list: '[&>[role=tab]]:flex-1' } },
     {
-      appearance: 'underline',
+      variant: 'underline',
       orientation: 'horizontal',
       class: {
         list: 'border-b border-neutral',
@@ -98,7 +96,7 @@ export const tabsStyle = tv({
       },
     },
     {
-      appearance: 'underline',
+      variant: 'underline',
       orientation: 'vertical',
       class: {
         list: 'border-e border-neutral',
@@ -106,7 +104,7 @@ export const tabsStyle = tv({
       },
     },
     {
-      appearance: 'enclosed',
+      variant: 'enclosed',
       orientation: 'horizontal',
       class: {
         list: 'border-b border-neutral',
@@ -114,7 +112,7 @@ export const tabsStyle = tv({
       },
     },
     {
-      appearance: 'enclosed',
+      variant: 'enclosed',
       orientation: 'vertical',
       class: {
         list: 'border-e border-neutral',
@@ -122,57 +120,22 @@ export const tabsStyle = tv({
       },
     },
     {
-      appearance: 'pill',
-      variant: 'ghost',
-      class: { trigger: 'aria-selected:state-press' },
+      variant: 'segmented',
+      orientation: 'horizontal',
+      class: { list: 'w-fit' },
     },
+    { variant: 'segmented', orientation: 'vertical', class: { list: 'self-start' } },
     {
-      appearance: 'pill',
-      variant: 'soft',
-      class: {
-        trigger: 'aria-selected:bg-scheme-subtle aria-selected:text-on-scheme-subtle',
-      },
+      variant: 'segmented',
+      size: 'standard',
+      class: { trigger: segmentSurface.height.standard },
     },
-    {
-      appearance: 'pill',
-      variant: 'outline',
-      class: {
-        trigger: [
-          'aria-selected:bg-control-outline aria-selected:shadow-xs',
-          'aria-selected:inset-ring-1 aria-selected:inset-ring-control-outline',
-        ],
-      },
-    },
-    {
-      appearance: 'pill',
-      variant: 'solid',
-      class: {
-        trigger: [
-          'aria-selected:bg-scheme aria-selected:text-on-scheme',
-          'aria-selected:shadow-xs',
-        ],
-      },
-    },
-    {
-      appearance: 'pill',
-      variant: 'glossy',
-      class: {
-        trigger: [
-          'aria-selected:bg-scheme aria-selected:text-on-scheme',
-          'aria-selected:shadow-sm aria-selected:bg-linear-to-b',
-          'aria-selected:from-white/20 aria-selected:to-transparent',
-          'aria-selected:inset-shadow-[0_1px_0_rgb(255_255_255/0.35)]',
-          'aria-selected:inset-ring-1',
-          'aria-selected:inset-ring-black/20',
-        ],
-      },
-    },
+    { variant: 'segmented', size: 'tiny', class: { trigger: segmentSurface.height.tiny } },
   ],
   defaultVariants: {
     colorScheme: 'primary',
     orientation: 'horizontal',
-    appearance: 'underline',
-    variant: 'soft',
+    variant: 'underline',
     size: 'standard',
   },
 });

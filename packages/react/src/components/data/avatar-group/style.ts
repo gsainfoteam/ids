@@ -1,13 +1,13 @@
 import { tv } from '../../../utils';
 
-import type { AvatarGroupLayout } from './arrange';
+import type { AvatarGroupLayout } from './lib/arrange';
 import type { IdsSize } from '../../../tokens/types';
 
 export const avatarGroupStyle = tv({
   slots: {
     root: 'm-0 inline-flex list-none items-center p-0 [--ag-gap:2px]',
     item: 'flex',
-    overflow: 'text-neutral-bold tabular-nums',
+    overflow: 'text-neutral-strong tabular-nums',
   },
   variants: {
     digits: {

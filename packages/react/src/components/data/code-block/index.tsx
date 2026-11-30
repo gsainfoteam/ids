@@ -1,10 +1,12 @@
 import { type ComponentProps, type ReactNode } from 'react';
 
-import { CodeBlockCopy, type CodeBlockCopyProps } from './copy';
+import { CodeBlockCopy, type CodeBlockCopyProps } from './parts/copy';
+import { CodeBlockLineNumbers, type CodeBlockLineNumbersProps } from './parts/line-numbers';
+import { CodeBlockTitle, type CodeBlockTitleProps } from './parts/title';
 import { CodeBlockRoot } from './root';
 import { codeBlockStyle } from './style';
 
-import type { CodeBlockToken } from './highlight';
+import type { CodeBlockToken } from './lib/highlight';
 
 export function CodeBlock(props: CodeBlock.Props) {
   return <CodeBlockRoot {...props} />;
@@ -17,10 +19,7 @@ export namespace CodeBlock {
   export type Props = Omit<ComponentProps<'figure'>, 'children' | 'title'> & {
     children?: ReactNode;
     language?: string;
-    title?: ReactNode;
-    lineNumbers?: boolean;
     highlight?: readonly number[];
-    wrap?: boolean;
     variant?: Variant;
     collapsedLines?: number;
     expanded?: boolean;
@@ -28,7 +27,19 @@ export namespace CodeBlock {
     onExpandedChange?: (expanded: boolean) => void;
   };
 
+  export type TitleProps = CodeBlockTitleProps;
+  export type LineNumbersProps = CodeBlockLineNumbersProps;
   export type CopyProps = CodeBlockCopyProps;
+
+  export const Title = CodeBlockTitle;
+  export namespace Title {
+    export type Props = CodeBlockTitleProps;
+  }
+
+  export const LineNumbers = CodeBlockLineNumbers;
+  export namespace LineNumbers {
+    export type Props = CodeBlockLineNumbersProps;
+  }
 
   export const Copy = CodeBlockCopy;
   export namespace Copy {

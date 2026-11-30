@@ -1,34 +1,39 @@
 'use client';
 
-import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 
-import { ThemeContext, useIdsProvider, type ThemeMode } from './use-ids-provider';
-import { OverlayHost, PortalRootContext } from '../../../internal/overlay/host';
-import { LanguageContext, type IdsTranslate } from '../../../internal/translate';
-import { cn, mergeRefs } from '../../../utils';
-import { isDevelopment } from '../../../utils/dev';
+import { ThemeContext, useInternalIdsProvider, type ThemeMode } from './hooks/use-ids-provider';
+import { useInternalIdsProviderElement } from './hooks/use-ids-provider-element';
+import { useInternalIdsProviderLanguage } from './hooks/use-ids-provider-language';
+import { useInternalIdsProviderWarnings } from './hooks/use-ids-provider-warnings';
+import { PortalRootContext } from '../../../internal/overlay/context';
+import { OverlayHost } from '../../../internal/overlay/parts/host';
+import { LanguageContext } from '../../../internal/translate';
+import { cn } from '../../../utils';
 import { DefaultToaster } from '../../feedback/toast';
-import { TooltipDelayGroup } from '../../overlay/tooltip/delay-group';
+import { TooltipDelayGroup } from '../../overlay/tooltip/parts/delay-group';
 import { Slot } from '../slot';
 
-import type { IdsThemeOverrides } from './theme';
+import type { IdsThemeOverrides } from './lib/theme';
+import type { IdsLocale } from '../../../internal/locale';
 
-export type IdsProviderRootProps = Omit<ComponentProps<'div'>, 'color' | 'translate'> & {
+export type IdsProviderRootProps<Language extends string = string> = Omit<
+  ComponentProps<'div'>,
+  'color'
+> & {
   theme?: IdsThemeOverrides;
   mode?: ThemeMode;
   defaultMode?: ThemeMode;
   onModeChange?: (mode: ThemeMode) => void;
-  translate?: IdsTranslate;
-  locale?: string;
+  locale?: IdsLocale<Language>;
   asChild?: boolean;
 };
 
-export function IdsProviderRoot({
+export function IdsProviderRoot<const Language extends string = string>({
   theme,
   mode,
   defaultMode,
   onModeChange,
-  translate,
   locale,
   asChild = false,
   className,
@@ -36,48 +41,18 @@ export function IdsProviderRoot({
   ref,
   children,
   ...rest
-}: IdsProviderRootProps) {
-  const { context, ownVariables, ownScale, issues, outermost, paintsSurface } = useIdsProvider({
-    theme,
-    mode,
-    defaultMode,
-    onModeChange,
-  });
-  const inherited = use(LanguageContext);
-  const language = useMemo(
-    () => ({
-      translate: translate ?? inherited.translate,
-      locale: locale ?? inherited.locale,
-    }),
-    [translate, locale, inherited.translate, inherited.locale],
-  );
-  const elementRef = useRef<HTMLElement>(null);
-  const [element, setElement] = useState<HTMLElement | null>(null);
-  const mergedRef = useCallback(
-    (node: HTMLElement | null) => mergeRefs(elementRef, setElement, ref)(node),
-    [ref],
-  );
+}: IdsProviderRootProps<Language>) {
+  const { context, ownVariables, ownScale, issues, outermost, paintsSurface } =
+    useInternalIdsProvider({
+      theme,
+      mode,
+      defaultMode,
+      onModeChange,
+    });
+  const language = useInternalIdsProviderLanguage(locale);
+  const { elementRef, element, mergedRef } = useInternalIdsProviderElement(ref);
 
-  const hasPrimary = context.theme.primary !== undefined;
-
-  useEffect(() => {
-    if (!isDevelopment) return;
-    if (!hasPrimary)
-      console.error(
-        "[IDS] IdsProvider: the outermost IdsProvider needs a theme with a primary color, such as <IdsProvider theme={defineIdsTheme({ primary: '#0d9488' })}>. IdsProvider.Scope only changes the theme it inherits.",
-      );
-    for (const issue of issues)
-      console.warn(`[IDS] IdsProvider theme.${issue.path}: ${issue.message}`);
-  }, [hasPrimary, issues]);
-
-  useEffect(() => {
-    if (!isDevelopment || !hasPrimary || !elementRef.current) return;
-    const surface = getComputedStyle(elementRef.current).getPropertyValue('--ids-color-bg-neutral-subtlest');
-    if (surface.trim() === '')
-      console.warn(
-        '[IDS] IdsProvider: no IDS color tokens on this element. Import @gsainfoteam/ids-css after tailwindcss.',
-      );
-  }, [hasPrimary, context.resolvedMode]);
+  useInternalIdsProviderWarnings(context, issues, elementRef);
 
   const Root = asChild ? Slot : 'div';
   const host = outermost && (
@@ -96,7 +71,11 @@ export function IdsProviderRoot({
             ref={mergedRef}
             data-mode={context.resolvedMode}
             data-scale={ownScale}
-            className={cn('scheme-primary', paintsSurface && 'bg-neutral-subtlest text-neutral-bold', className)}
+            className={cn(
+              'scheme-primary',
+              paintsSurface && 'bg-base text-neutral-strong',
+              className,
+            )}
             style={{ colorScheme: context.resolvedMode, ...ownVariables, ...style }}
           >
             {asChild ? (

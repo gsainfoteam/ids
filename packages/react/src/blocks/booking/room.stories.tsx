@@ -10,7 +10,7 @@ import { CalendarDate } from '@internationalized/date';
 import { Button } from '../../components/action/button';
 import { Toggle } from '../../components/action/toggle';
 import { ToggleGroup } from '../../components/action/toggle-group';
-import { Calendar } from '../../components/data/calendar';
+import { Calendar, useCalendar } from '../../components/data/calendar';
 import { Card } from '../../components/data/card';
 import { Item } from '../../components/data/item';
 import { Alert } from '../../components/feedback/alert';
@@ -74,6 +74,13 @@ export const PC: Story = {
     const [date, setDate] = useState<CalendarDate | null>(TODAY.add({ days: 1 }));
     const [room, setRoom] = useState('b');
     const [slot, setSlot] = useState<string | null>('13:00');
+    const calendar = useCalendar({
+      availability: {
+        min: TODAY,
+        max: TODAY.add({ days: 14 }),
+        unavailable: { dayOfWeek: [0, 6] },
+      },
+    });
 
     const chosenRoom = ROOMS.find(({ id }) => id === room)!;
 
@@ -87,24 +94,24 @@ export const PC: Story = {
         </div>
 
         <div className="grid items-start gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
-          <Card className="justify-self-start">
-            <Card.Header>
-              <Card.Title asChild>
-                <h2>날짜</h2>
-              </Card.Title>
-              <Card.Description>2주 안의 평일만 고를 수 있어요.</Card.Description>
-            </Card.Header>
-            <Card.Content>
-              <Calendar
-                aria-label="예약 날짜"
-                value={date}
-                onValueChange={setDate}
-                min={TODAY}
-                max={TODAY.add({ days: 14 })}
-                disabled={{ dayOfWeek: [0, 6] }}
-              />
-            </Card.Content>
-          </Card>
+          <div className="justify-self-start">
+            <Card>
+              <Card.Header>
+                <Card.Title asChild>
+                  <h2>날짜</h2>
+                </Card.Title>
+                <Card.Description>2주 안의 평일만 고를 수 있어요.</Card.Description>
+              </Card.Header>
+              <Card.Content>
+                <Calendar
+                  aria-label="예약 날짜"
+                  value={date}
+                  onValueChange={setDate}
+                  calendar={calendar}
+                />
+              </Card.Content>
+            </Card>
+          </div>
 
           <div className="flex flex-col gap-6">
             <section aria-labelledby="rooms" className="flex flex-col gap-3">
@@ -141,17 +148,17 @@ export const PC: Story = {
               </h2>
               <ToggleGroup
                 variant="outline"
-                attached={false}
                 aria-labelledby="slots"
                 value={slot}
                 onValueChange={setSlot}
-                className="flex-wrap"
               >
-                {SLOTS.map((option) => (
-                  <Toggle key={option} value={option} disabled={TAKEN.includes(option)}>
-                    {option}
-                  </Toggle>
-                ))}
+                <div className="flex flex-wrap gap-2">
+                  {SLOTS.map((option) => (
+                    <Toggle key={option} value={option} disabled={TAKEN.includes(option)}>
+                      {option}
+                    </Toggle>
+                  ))}
+                </div>
               </ToggleGroup>
               <p className="text-caption-c1-regular">흐린 시간은 이미 예약됐어요.</p>
             </section>
@@ -168,15 +175,16 @@ export const PC: Story = {
                 </Card.Description>
               </Card.Header>
               <Card.Footer>
-                <Button
-                  className="w-full"
-                  disabled={!date || !slot}
-                  onClick={() =>
-                    toast.success('예약했어요', { description: '시작 10분 전에 알려 드릴게요.' })
-                  }
-                >
-                  예약하기
-                </Button>
+                <div className="grid flex-1">
+                  <Button
+                    disabled={!date || !slot}
+                    onClick={() =>
+                      toast.success('예약했어요', { description: '시작 10분 전에 알려 드릴게요.' })
+                    }
+                  >
+                    예약하기
+                  </Button>
+                </div>
               </Card.Footer>
             </Card>
 

@@ -5,11 +5,12 @@ import { CalendarDateTime } from '@internationalized/date';
 import { Button } from '../../components/action/button';
 import { Card } from '../../components/data/card';
 import { toast } from '../../components/feedback/toast';
-import { ChipField } from '../../components/form/chip-field';
+import { ChipField, useChipField } from '../../components/form/chip-field';
 import { DateTimeField } from '../../components/form/date-time-field';
 import { Editor } from '../../components/form/editor';
 import { Field } from '../../components/form/field';
-import { FileField } from '../../components/form/file-field';
+import { FileDropzone } from '../../components/form/file-dropzone';
+import { useFileField } from '../../components/form/file-field';
 import { RadioGroup } from '../../components/form/radio-group';
 import { Select } from '../../components/form/select';
 import { Switch } from '../../components/form/switch';
@@ -37,9 +38,11 @@ const DRAFT =
 
 export const PC: Story = {
   render: function Render() {
+    const tagChips = useChipField({ create: {} });
     const [title, setTitle] = useState('가을 축제 부스 운영 동아리 모집');
     const [body, setBody] = useState(DRAFT);
     const [scheduled, setScheduled] = useState(false);
+    const cover = useFileField({ limits: { maxSize: 10 * 1024 * 1024 } });
 
     return (
       <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-10 break-keep sm:px-6 lg:py-14">
@@ -81,7 +84,7 @@ export const PC: Story = {
                 <ChipField
                   name="tags"
                   defaultValue={['축제', '동아리']}
-                  creatable
+                  chipField={tagChips}
                   placeholder="태그 더하기"
                 >
                   {TAGS.map((tag) => (
@@ -93,39 +96,43 @@ export const PC: Story = {
               </Field>
             </div>
 
-            <Tabs defaultValue="write" className="flex flex-col gap-3">
+            <Tabs defaultValue="write">
               <Tabs.List aria-label="편집 보기">
                 <Tabs.Trigger value="write">쓰기</Tabs.Trigger>
                 <Tabs.Trigger value="preview">미리 보기</Tabs.Trigger>
               </Tabs.List>
               <Tabs.Content value="write" forceMount>
-                <Editor
-                  aria-label="본문"
-                  format="markdown"
-                  maxLength={5000}
-                  value={body}
-                  onValueChange={setBody}
-                >
-                  <Editor.BlockType />
-                  <Editor.Separator />
-                  <Editor.Bold />
-                  <Editor.Italic />
-                  <Editor.Strike />
-                  <Editor.Link />
-                  <Editor.Separator />
-                  <Editor.BulletList />
-                  <Editor.OrderedList />
-                  <Editor.Blockquote />
-                  <Editor.Content className="min-h-80" />
-                  <Editor.BubbleMenu />
-                  <Editor.Count />
-                </Editor>
+                <div className="grid min-h-96">
+                  <Editor
+                    aria-label="본문"
+                    format="markdown"
+                    maxLength={5000}
+                    value={body}
+                    onValueChange={setBody}
+                  >
+                    <Editor.BlockType />
+                    <Editor.Separator />
+                    <Editor.Bold />
+                    <Editor.Italic />
+                    <Editor.Strike />
+                    <Editor.Link />
+                    <Editor.Separator />
+                    <Editor.BulletList />
+                    <Editor.OrderedList />
+                    <Editor.Blockquote />
+                    <Editor.Content />
+                    <Editor.BubbleMenu />
+                    <Editor.Count />
+                  </Editor>
+                </div>
               </Tabs.Content>
               <Tabs.Content value="preview">
                 <Card>
                   <Card.Header>
                     <Card.Title asChild>
-                      <h2 className="text-headline-h4-bold">{title || '제목 없음'}</h2>
+                      <h2>
+                        <span className="text-headline-h4-bold block">{title || '제목 없음'}</span>
+                      </h2>
                     </Card.Title>
                   </Card.Header>
                   <Card.Content>
@@ -147,12 +154,9 @@ export const PC: Story = {
                 <Card.Description>목록과 공유 미리 보기에 보여요.</Card.Description>
               </Card.Header>
               <Card.Content>
-                <FileField
-                  aria-label="표지 그림"
-                  appearance="dropzone"
-                  accept="image/*"
-                  maxSize={10 * 1024 * 1024}
-                />
+                <FileDropzone aria-label="표지 그림" accept="image/*" fileField={cover}>
+                  <FileDropzone.Title>그림을 끌어다 놓거나 눌러서 고르세요</FileDropzone.Title>
+                </FileDropzone>
               </Card.Content>
             </Card>
 
@@ -194,28 +198,30 @@ export const PC: Story = {
                   <h2>설정</h2>
                 </Card.Title>
               </Card.Header>
-              <Card.Content className="flex flex-col gap-3">
-                <Label>
-                  <Switch name="comments" defaultChecked />
-                  댓글 받기
-                </Label>
-                <Label>
-                  <Switch name="pinned" />
-                  게시판 맨 위에 고정
-                </Label>
-                <Label>
-                  <Switch checked={scheduled} onCheckedChange={setScheduled} />
-                  나중에 올리기
-                </Label>
-                {scheduled && (
-                  <Field>
-                    <Field.Label>올릴 때</Field.Label>
-                    <DateTimeField
-                      name="publishAt"
-                      defaultValue={new CalendarDateTime(2026, 10, 2, 9, 0)}
-                    />
-                  </Field>
-                )}
+              <Card.Content>
+                <div className="flex flex-col gap-3">
+                  <Label>
+                    <Switch name="comments" defaultChecked />
+                    댓글 받기
+                  </Label>
+                  <Label>
+                    <Switch name="pinned" />
+                    게시판 맨 위에 고정
+                  </Label>
+                  <Label>
+                    <Switch checked={scheduled} onCheckedChange={setScheduled} />
+                    나중에 올리기
+                  </Label>
+                  {scheduled && (
+                    <Field>
+                      <Field.Label>올릴 때</Field.Label>
+                      <DateTimeField
+                        name="publishAt"
+                        defaultValue={new CalendarDateTime(2026, 10, 2, 9, 0)}
+                      />
+                    </Field>
+                  )}
+                </div>
               </Card.Content>
             </Card>
           </aside>

@@ -1,14 +1,10 @@
 import { type ComponentProps, type ReactNode } from 'react';
 
-import {
-  GroupRoot,
-  GroupSeparator,
-  type GroupOrientation,
-  type GroupContextValue,
-} from './root';
+import { GroupRoot, GroupSeparator } from './root';
 import { groupStyle } from './style';
 
-import type { SurfaceVariant } from '../../../internal/surfaces/control-surface';
+import type { GroupOrientation, GroupContextValue } from './context';
+import type { SurfaceVariant } from '../../../internal/surfaces/lib/control-surface';
 import type { IdsSize } from '../../../tokens/types';
 
 export function Group(props: Group.Props) {
@@ -18,7 +14,6 @@ export function Group(props: Group.Props) {
 export namespace Group {
   export type Props = ComponentProps<'div'> & {
     orientation?: GroupOrientation;
-    attached?: boolean;
     size?: IdsSize;
     variant?: SurfaceVariant;
     separator?: GroupContextValue['separator'];
@@ -35,9 +30,5 @@ export namespace Group {
   export const Style = groupStyle;
 }
 
-export {
-  useGroupContext,
-  useGroupNameWarning,
-  type GroupOrientation,
-  type GroupContextValue,
-} from './root';
+export { useInternalGroupContext, type GroupOrientation, type GroupContextValue } from './context';
+export { useInternalGroupNameWarning } from './hooks/use-group-name-warning';

@@ -395,22 +395,21 @@ void main() {
     });
 
     for (final mode in [IdsMode.light, IdsMode.dark]) {
-      testWidgets(
-        'pulses from bgNeutralSubtle to bgNeutralSubtler (${mode.name})',
-        (tester) async {
-          await pump(tester, const Skeleton(), mode: mode);
-          final colors = IdsProvider.of(
-            tester.element(find.byType(Skeleton)),
-          ).colors;
-          expect(painted(), paints..path(color: colors.bgNeutralSubtle));
+      testWidgets('pulses from bgNeutralSoft to bgBlock (${mode.name})', (
+        tester,
+      ) async {
+        await pump(tester, const Skeleton(), mode: mode);
+        final colors = IdsProvider.of(
+          tester.element(find.byType(Skeleton)),
+        ).colors;
+        expect(painted(), paints..path(color: colors.bgNeutralSoft));
 
-          await tester.pump(const Duration(seconds: 1));
-          expect(painted(), paints..path(color: colors.bgNeutralSubtler));
+        await tester.pump(const Duration(seconds: 1));
+        expect(painted(), paints..path(color: colors.bgBlock));
 
-          await tester.pump(const Duration(seconds: 1));
-          expect(painted(), paints..path(color: colors.bgNeutralSubtle));
-        },
-      );
+        await tester.pump(const Duration(seconds: 1));
+        expect(painted(), paints..path(color: colors.bgNeutralSoft));
+      });
     }
 
     testWidgets('stays still under reduced motion', (tester) async {

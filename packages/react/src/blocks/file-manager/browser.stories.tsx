@@ -1,17 +1,21 @@
 import { useState, type ReactNode } from 'react';
 
 import {
+  ArrowDownTrayIcon,
   ArrowUpTrayIcon,
   DocumentTextIcon,
   EllipsisHorizontalIcon,
+  FolderArrowDownIcon,
   FolderIcon,
   FolderPlusIcon,
   ListBulletIcon,
   MagnifyingGlassIcon,
+  PencilIcon,
   PhotoIcon,
   PresentationChartBarIcon,
   Squares2X2Icon,
   TableCellsIcon,
+  TrashIcon,
 } from '@heroicons/react/24/outline';
 
 import { Button } from '../../components/action/button';
@@ -25,7 +29,8 @@ import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { Progress } from '../../components/feedback/progress';
 import { toast } from '../../components/feedback/toast';
-import { FileField } from '../../components/form/file-field';
+import { FileDropzone } from '../../components/form/file-dropzone';
+import { useFileField } from '../../components/form/file-field';
 import { TextField } from '../../components/form/text-field';
 import { Breadcrumb } from '../../components/navigation/breadcrumb';
 import { Dialog } from '../../components/overlay/dialog';
@@ -82,6 +87,7 @@ export const PC: Story = {
   render: function Render() {
     const [view, setView] = useState<View>('grid');
     const [query, setQuery] = useState('');
+    const fileField = useFileField({ limits: { maxSize: 100 * 1024 * 1024 } });
 
     const shown = FILES.filter((file) => file.name.includes(query));
 
@@ -96,11 +102,23 @@ export const PC: Story = {
           />
         </Menu.Trigger>
         <Menu.Content>
-          <Menu.Item onSelect={() => toast(`${name}을 내려받아요`)}>내려받기</Menu.Item>
-          <Menu.Item>이름 바꾸기</Menu.Item>
-          <Menu.Item>옮기기</Menu.Item>
+          <Menu.Item onSelect={() => toast(`${name}을 내려받아요`)}>
+            <ArrowDownTrayIcon />
+            내려받기
+          </Menu.Item>
+          <Menu.Item>
+            <PencilIcon />
+            이름 바꾸기
+          </Menu.Item>
+          <Menu.Item>
+            <FolderArrowDownIcon />
+            옮기기
+          </Menu.Item>
           <Menu.Separator />
-          <Menu.Item onSelect={() => toast(`${name}을 휴지통으로 옮겼어요`)}>지우기</Menu.Item>
+          <Menu.Item onSelect={() => toast(`${name}을 휴지통으로 옮겼어요`)}>
+            <TrashIcon />
+            지우기
+          </Menu.Item>
         </Menu.Content>
       </Menu>
     );
@@ -137,12 +155,7 @@ export const PC: Story = {
                     <Dialog.Title>2026 가을에 올리기</Dialog.Title>
                     <Dialog.Description>파일을 끌어다 놓거나 골라요.</Dialog.Description>
                   </Dialog.Header>
-                  <FileField
-                    aria-label="올릴 파일"
-                    appearance="dropzone"
-                    multiple
-                    maxSize={100 * 1024 * 1024}
-                  />
+                  <FileDropzone aria-label="올릴 파일" multiple fileField={fileField} />
                   <Dialog.Footer>
                     <Dialog.Close asChild>
                       <Button variant="outline">취소</Button>
@@ -223,9 +236,9 @@ export const PC: Story = {
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((file) => (
                 <li key={file.id} className="flex">
-                  <Card size="tiny" className="w-full">
+                  <Card size="tiny">
                     <Card.Header>
-                      <Avatar name={file.name} shape="square" aria-hidden>
+                      <Avatar name={file.name} aria-hidden>
                         <Avatar.Fallback>{KIND_ICON[file.kind]}</Avatar.Fallback>
                       </Avatar>
                       <Card.Title>{file.name}</Card.Title>
@@ -258,17 +271,19 @@ export const PC: Story = {
           )}
         </section>
 
-        <Card variant="soft" size="tiny" className="sm:max-w-sm">
-          <Card.Header>
-            <Card.Title asChild>
-              <h2>저장 공간</h2>
-            </Card.Title>
-            <Card.Description>인포팀 공용 · 10GB 중 3.2GB</Card.Description>
-          </Card.Header>
-          <Card.Content>
-            <Progress value={32} aria-label="저장 공간 쓴 양" />
-          </Card.Content>
-        </Card>
+        <div className="sm:max-w-sm">
+          <Card variant="soft" size="tiny">
+            <Card.Header>
+              <Card.Title asChild>
+                <h2>저장 공간</h2>
+              </Card.Title>
+              <Card.Description>인포팀 공용 · 10GB 중 3.2GB</Card.Description>
+            </Card.Header>
+            <Card.Content>
+              <Progress value={32} aria-label="저장 공간 쓴 양" />
+            </Card.Content>
+          </Card>
+        </div>
       </main>
     );
   },
