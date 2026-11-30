@@ -328,6 +328,53 @@
       "cost": "Cost",
       "profit": "Profit",
       "month": "Month {month}"
+    },
+    "accordion": {
+      "faqs": [
+        {
+          "question": "How long does shipping take?",
+          "answer": "Standard shipping takes 2 to 3 days, express 1 day."
+        },
+        {
+          "question": "Can I return an order?",
+          "answer": "You can return it within 14 days of purchase."
+        },
+        {
+          "question": "Which payment methods are supported?",
+          "answer": "Cards and bank transfers."
+        }
+      ],
+      "openSection": "Open section",
+      "closedSection": "Closed section",
+      "content": "Content",
+      "openable": "A section you can open",
+      "locked": "A locked section",
+      "cannotSee": "You cannot see this.",
+      "allDisabled": "All disabled",
+      "stuckOpen": "It stays open.",
+      "second": "Second",
+      "alwaysOne": "One is always open",
+      "staysOpen": "Pressing it again does not close it.",
+      "profile": "Profile settings",
+      "profileBody": "Change your name and profile photo.",
+      "settings": [
+        {
+          "title": "General",
+          "body": "Change your language and time zone."
+        },
+        {
+          "title": "Notifications",
+          "body": "Turn mail and push notifications on and off."
+        },
+        {
+          "title": "Security",
+          "body": "Manage your password and two-step verification."
+        }
+      ],
+      "closeAll": "Close all",
+      "openAll": "Open all",
+      "comingSoon": "A question coming soon",
+      "inactive": "Inactive"
     }
   },
   "examples": {
@@ -429,6 +476,11 @@
     "table": {
       "selectARowOnPress": "A row with onPressed lightens under the pointer and presses anywhere. A selected row is painted primary soft. Keyboard and screen reader users reach the same action through a button in the row.",
       "scrollAWideTable": "A wide table scrolls sideways. A TableHead in the body is a row header."
+    },
+    "accordion": {
+      "openOneSectionAtATime": "Only one section opens at a time. Opening another closes the open one, and pressing the open one again closes it.",
+      "keepOneSectionOpen": "With collapsible false one section is always open. Its header still takes focus, so the arrow keys pass over it.",
+      "openAndCloseEverySectionAtOnce": "Accordion.multiple opens several sections together. The value is a list, so outside buttons can open and close them all at once."
     }
   },
   "notes": {

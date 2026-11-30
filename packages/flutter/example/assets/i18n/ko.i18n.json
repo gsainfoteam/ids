@@ -328,6 +328,53 @@
       "cost": "비용",
       "profit": "이익",
       "month": "{month}월"
+    },
+    "accordion": {
+      "faqs": [
+        {
+          "question": "배송은 얼마나 걸리나요?",
+          "answer": "일반 배송 2~3일, 빠른 배송 1일."
+        },
+        {
+          "question": "반품이 가능한가요?",
+          "answer": "구매 후 14일 안에 반품할 수 있습니다."
+        },
+        {
+          "question": "어떤 결제 수단을 지원하나요?",
+          "answer": "카드와 계좌 이체를 지원합니다."
+        }
+      ],
+      "openSection": "열린 섹션",
+      "closedSection": "닫힌 섹션",
+      "content": "내용",
+      "openable": "열 수 있는 섹션",
+      "locked": "잠긴 섹션",
+      "cannotSee": "볼 수 없습니다.",
+      "allDisabled": "전체 비활성",
+      "stuckOpen": "열린 채로 고정됩니다.",
+      "second": "두 번째",
+      "alwaysOne": "항상 하나는 열림",
+      "staysOpen": "다시 눌러도 닫히지 않습니다.",
+      "profile": "프로필 설정",
+      "profileBody": "이름과 프로필 사진을 바꿉니다.",
+      "settings": [
+        {
+          "title": "일반 설정",
+          "body": "언어와 시간대를 바꿉니다."
+        },
+        {
+          "title": "알림 설정",
+          "body": "메일과 푸시 알림을 켜고 끕니다."
+        },
+        {
+          "title": "보안 설정",
+          "body": "비밀번호와 2단계 인증을 관리합니다."
+        }
+      ],
+      "closeAll": "모두 닫기",
+      "openAll": "모두 열기",
+      "comingSoon": "준비 중인 질문",
+      "inactive": "비활성"
     }
   },
   "examples": {
@@ -429,6 +476,11 @@
     "table": {
       "selectARowOnPress": "onPressed가 있는 행은 포인터를 올리면 밝아지고 어디를 눌러도 됩니다. selected인 행은 primary soft로 칠해집니다. 키보드와 스크린 리더는 행 안의 버튼으로 같은 동작에 닿습니다.",
       "scrollAWideTable": "넓은 표는 가로로 스크롤합니다. 몸통의 TableHead는 행 머리글입니다."
+    },
+    "accordion": {
+      "openOneSectionAtATime": "한 번에 하나만 열립니다. 다른 섹션을 열면 열려 있던 섹션이 닫히고, 열린 섹션을 다시 누르면 닫힙니다.",
+      "keepOneSectionOpen": "collapsible이 false면 항상 하나가 열려 있습니다. 열린 섹션의 헤더도 포커스를 받아 화살표 키로 지나갈 수 있습니다.",
+      "openAndCloseEverySectionAtOnce": "Accordion.multiple은 여러 섹션을 함께 엽니다. 값은 목록이고, 바깥 버튼으로 한꺼번에 열고 닫을 수 있습니다."
     }
   },
   "notes": {

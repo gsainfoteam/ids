@@ -3,6 +3,7 @@ import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'catalog/addons.dart';
+import 'components/data/accordion.dart';
 import 'components/data/avatar.dart';
 import 'components/data/avatar_group.dart';
 import 'components/data/badge.dart';
@@ -37,6 +38,7 @@ final directories = <WidgetbookNode>[
       WidgetbookFolder(
         name: 'Data',
         children: [
+          accordion,
           avatar,
           avatarGroup,
           badge,
@@ -69,7 +71,12 @@ final directories = <WidgetbookNode>[
       ),
       WidgetbookFolder(
         name: 'Data',
-        children: [avatarChecks, avatarGroupChecks, badgeChecks],
+        children: [
+          accordionChecks,
+          avatarChecks,
+          avatarGroupChecks,
+          badgeChecks,
+        ],
       ),
       WidgetbookFolder(
         name: 'Feedback',
