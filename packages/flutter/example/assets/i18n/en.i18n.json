@@ -255,6 +255,20 @@
       "hard": "Hard",
       "saved": "Saved value: {value}",
       "rightToLeft": "Right to left"
+    },
+    "rating": {
+      "satisfaction": "Satisfaction",
+      "error": "Error",
+      "disabled": "Disabled",
+      "average": "Average rating",
+      "outOfTen": "Out of 10",
+      "heart": "Heart",
+      "dot": "Dot",
+      "difficulty": "Difficulty",
+      "fromTheRight": "From the right",
+      "halfHint": "Use the arrow keys to pick half points.",
+      "like": "Likes",
+      "previewing": "Previewing: {score}"
     }
   },
   "examples": {
@@ -343,6 +357,12 @@
       "labelTheSteps": "A SliderMark inside SliderMarks draws a tick and a label at its value. formatLabel makes the label, and a child given to SliderMark replaces it. SliderMarks alone draws a tick at every step.",
       "showTheValueWhileDragging": "The bubble above the thumb shows the value from formatLabel while the pointer is over it, while dragging and while it has keyboard focus.",
       "placeItVertically": "With orientation Axis.vertical it fills the parent's height and the bottom is the minimum. The up and down arrows change the value."
+    },
+    "rating": {
+      "pickHalfPoints": "With step 0.5, the leading half of a star is .5 and the trailing half is 1. The arrow keys move by half a point.",
+      "previewTheScoreOnHover": "Hovering fills up to that score and reports it through onHover. The value changes only on press. Touch picks the score on press.",
+      "showAnAverageScore": "readOnly draws a picture that cannot be changed. Screen readers read the name and score at once, and focus does not stop on it.",
+      "changeTheGlyph": "The widget itemBuilder returns becomes the shape of every place. index lets each place have its own shape."
     }
   },
   "notes": {
@@ -396,6 +416,9 @@
     },
     "radio": {
       "variantSize": "Each cell shows unchecked, then checked."
+    },
+    "rating": {
+      "glyphs": "Change the shape with itemBuilder."
     }
   }
 }

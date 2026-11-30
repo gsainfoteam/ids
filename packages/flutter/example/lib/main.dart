@@ -16,6 +16,7 @@ import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/form/radio.dart';
 import 'components/form/radio_group.dart';
+import 'components/form/rating.dart';
 import 'components/form/slider.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
@@ -29,7 +30,7 @@ final directories = <WidgetbookNode>[
     children: [
       WidgetbookFolder(
         name: 'Form',
-        children: [field, radio, radioGroup, slider],
+        children: [field, radio, radioGroup, rating, slider],
       ),
       WidgetbookFolder(
         name: 'Data',
