@@ -24,7 +24,186 @@
       "longText": "공지를 받을 학교 이메일 또는 개인 이메일 주소"
     },
     "spinner": {
-      "loadingList": "목록을 불러오는 중"
+      "loadingList": "목록을 불러오는 중",
+      "saving": "저장 중",
+      "refreshing": "새로고침 중",
+      "syncing": "동기화 중",
+      "username": "아이디",
+      "usernameValue": "infoteam",
+      "checkingAvailability": "사용할 수 있는지 확인하는 중",
+      "load": "불러오기",
+      "stop": "멈추기",
+      "loadingComments": "댓글을 불러오는 중",
+      "ready": "준비됨"
+    },
+    "item": {
+      "name": "김철수",
+      "more": "더보기",
+      "notifications": "알림",
+      "newComments": "새 댓글 3개",
+      "newCommentsLong": "새 댓글 3개와 멘션 1개가 있습니다. 확인하지 않은 알림이 더 있습니다.",
+      "inboxCount": "받은 편지 12통",
+      "chatMembers": "채팅 멤버",
+      "chatMember": "류현승",
+      "designSystem": "디자인 시스템",
+      "tokensDone": "토큰 정리 끝났습니다",
+      "longDescription": "설명이 두 줄을 넘으면 말줄임표로 줄고, 타일은 행 높이에 비례해 커집니다. 이 문장은 일부러 길게 썼습니다.",
+      "minutesAgo": "2분 전",
+      "settings": "설정",
+      "home": "홈",
+      "darkMode": "다크 모드",
+      "sentSlides": "오늘 회의 자료 보냈어요",
+      "archive": "보관",
+      "archivedCount": "보관 수",
+      "files": "파일",
+      "report": "보고서.pdf",
+      "budget": "예산안.xlsx",
+      "minutes": "회의록.md",
+      "longFile": "2026 상반기 예산 집행 결과 보고서 (최종 수정본).pdf",
+      "sitePhoto": "현장 사진.jpg",
+      "frequentPages": "자주 찾는 페이지",
+      "notices": "공지",
+      "noticesDescription": "학사, 장학, 행사 소식",
+      "shuttle": "셔틀",
+      "shuttleDescription": "오늘 운행 시간표",
+      "menu": "메뉴",
+      "inbox": "받은 편지함",
+      "attachments": "첨부 파일",
+      "remove": "{name} 삭제"
+    },
+    "itemGroup": {
+      "members": "멤버",
+      "memberNames": [
+        "김철수",
+        "이영희",
+        "박민수"
+      ],
+      "settings": "설정",
+      "notifications": "알림",
+      "notificationsDescription": "새 메시지 알림 받기",
+      "darkMode": "다크 모드",
+      "attachments": "첨부 파일",
+      "clear": "{name} 지우기"
+    },
+    "aspectRatio": {
+      "keepsItsRatio": "비율을 지키는 영역",
+      "picture": "그라데이션",
+      "changeWidth": "폭 바꾸기",
+      "tallContent": "콘텐츠가 커도 바깥 정사각형 비율은 그대로입니다."
+    },
+    "card": {
+      "newProjectTitle": "새 프로젝트 만들기",
+      "newProjectDescription": "프로젝트 정보를 입력해주세요.",
+      "newProjectContent": "이름과 설명을 채우면 바로 시작할 수 있습니다.",
+      "cancel": "취소",
+      "create": "만들기",
+      "notificationsTitle": "알림 설정",
+      "notificationsDescription": "받을 알림을 고릅니다.",
+      "notificationsUsage": "메일과 푸시로 받습니다.",
+      "notificationsChannels": "메일, 푸시, 문자",
+      "save": "저장",
+      "more": "더보기",
+      "body": "본문",
+      "confirm": "확인",
+      "photoBookTitle": "산책로 사진집",
+      "addToCart": "장바구니",
+      "walkTitle": "주말 산책",
+      "walkPhotos": "사진 3장",
+      "like": "좋아요",
+      "lastPhoto": "마지막에 오는 사진",
+      "monthlyRevenue": "이번 달 매출",
+      "inviteTitle": "팀 초대",
+      "inviteDescription": "링크를 가진 사람은 누구나 들어올 수 있습니다.",
+      "copyLink": "링크 복사",
+      "inviteMembers": "Alice Kim 외 3명",
+      "reviewTitle": "디자인 리뷰",
+      "reviewWhen": "오늘 오후 3시, 회의실 B",
+      "interested": "관심",
+      "interestedCount": "관심 수"
+    },
+    "empty": {
+      "projectsTitle": "아직 프로젝트가 없습니다",
+      "projectsDescription": "첫 프로젝트를 만들어 팀원과 함께 시작해 보세요.",
+      "createProject": "프로젝트 만들기",
+      "importProject": "가져오기",
+      "create": "만들기",
+      "noResults": "검색 결과 없음",
+      "noMessages": "받은 메시지가 없습니다",
+      "emptyFolderTitle": "이 폴더는 비어 있습니다",
+      "emptyFolderDescription": "파일을 끌어다 놓거나 업로드 버튼을 누르세요.",
+      "uploadFile": "파일 업로드",
+      "nothingToShow": "표시할 항목이 없습니다",
+      "inviteDescription": "팀원을 초대하면 여기에 표시됩니다.",
+      "invite": "초대하기",
+      "activityTitle": "최근 활동",
+      "activityDescription": "팀원이 남긴 기록을 모아 봅니다.",
+      "noActivityTitle": "아직 활동이 없습니다",
+      "noActivityDescription": "문서를 만들거나 댓글을 남기면 여기에 쌓입니다.",
+      "createDocument": "문서 만들기",
+      "members": "구성원",
+      "memberName": "이름",
+      "memberEmail": "이메일",
+      "memberRole": "역할",
+      "noMembersTitle": "구성원이 없습니다",
+      "noMembersDescription": "새 구성원을 초대해 시작하세요.",
+      "searchCities": "도시 검색",
+      "cityList": "도시",
+      "cities": [
+        "서울",
+        "부산",
+        "광주",
+        "대전",
+        "제주"
+      ],
+      "noMatchesTitle": "검색 결과가 없습니다",
+      "noMatchesDescription": "다른 검색어로 시도해 보세요.",
+      "clearQuery": "검색어 지우기"
+    },
+    "avatar": {
+      "koreanName": "류현승",
+      "spacedKoreanName": "홍 길동",
+      "companyName": "(주)아크메",
+      "noName": "이름 없음",
+      "unknownUser": "알 수 없는 사용자",
+      "emptyName": "빈 이름",
+      "useBrokenImage": "깨진 이미지로",
+      "useAnotherPhoto": "다른 사진으로",
+      "statusLog": "상태 기록"
+    },
+    "avatarGroup": {
+      "attendees": "회의 참석자",
+      "sizePropagation": "크기 전파",
+      "reviewers": "검토자",
+      "andMore": "그 밖에 {count}명"
+    },
+    "badge": {
+      "online": "온라인",
+      "offline": "오프라인",
+      "goOnline": "온라인으로",
+      "goOffline": "오프라인으로",
+      "inbox": "받은 편지함",
+      "done": "완료",
+      "notifications": "알림",
+      "unreadMail": "읽지 않은 메일 {count}통",
+      "newMail": "새 메일",
+      "markAllRead": "모두 읽음"
+    },
+    "skeleton": {
+      "noticeTitle": "2026 가을 학기 공지",
+      "noticeDescription": "수강 신청 일정과 유의 사항을 확인하세요.",
+      "details": "자세히 보기",
+      "finishLoading": "불러오기 끝내기",
+      "reload": "다시 불러오기",
+      "title": "학기 공지",
+      "body": "수강 신청은\n9월 1일 오전 10시에\n열립니다.",
+      "meta": "인포팀\n3분 전",
+      "membersLabel": "멤버",
+      "members": [
+        "김지스트",
+        "이인포",
+        "박팀장"
+      ],
+      "team": "인포팀"
     }
   },
   "examples": {
@@ -33,14 +212,68 @@
       "splitAToolbar": "툴바 Row를 IntrinsicHeight로 감싸면 세로 구분선이 글자 줄 높이만큼만 그려집니다."
     },
     "field": {
-      "reportAnInvalidValue": "값이 틀리면 invalid를 켭니다. 테두리와 오류 문구가 danger 색으로 바뀌고 오류 문구가 안내 문구를 대신합니다."
+      "reportAnInvalidValue": "값이 틀리면 invalid를 켭니다. 테두리와 오류 문구가 danger 색으로 바뀌고 오류 문구가 안내 문구를 대신합니다.",
+      "useYourOwnLabelWidget": "FieldLabel은 어떤 위젯이든 받습니다. 글자를 직접 꾸며도 크기와 required 표시는 Field가 그대로 맡습니다."
     },
     "spinner": {
-      "showProgressBesideText": "크기를 정하지 않은 스피너는 IconTheme을 따르므로 옆 글자와 크기와 색이 맞습니다."
+      "showProgressBesideText": "크기를 정하지 않은 스피너는 IconTheme을 따르므로 옆 글자와 크기와 색이 맞습니다.",
+      "showLoadingInAButton": "버튼은 크기를 주지 않은 아이콘을 자기 아이콘 크기로 맞춥니다. Spinner도 그 규칙을 그대로 따릅니다.",
+      "showLoadingInAFieldHint": "Field 안에서는 Field의 size를 따릅니다.",
+      "announceWhatIsLoading": "혼자 놓인 Spinner는 나타나고 잠시 뒤 live region에 이름을 적어 스크린 리더가 한 번 읽게 합니다. 이름은 semanticLabel로 바꿉니다.",
+      "keepItQuietInsideAControl": "버튼처럼 내용이 이름이 되는 컨트롤 안에서는 Spinner가 이름에 섞이지 않습니다. 상태는 버튼 글자가 전합니다."
     },
     "provider": {
       "nestScopes": "IdsProviderScope는 부모 테마를 물려받고 정한 값만 바꿉니다. mode를 정한 scope만 자기 모드를 가집니다.",
       "followTheAppLanguage": "IDS 언어를 앱 언어에 맞추려면 앱의 언어마다 IdsLocale을 하나 골라 locale로 넘깁니다. 언어를 바꿔도 scope 아래 상태는 유지됩니다."
+    },
+    "item": {
+      "openARowOnPress": "onPressed를 주면 행 어디를 눌러도 열립니다. ItemActions 안의 버튼을 눌러도 행은 열리지 않습니다.",
+      "selectARow": "selected는 행에 press 층을 깔고 스크린 리더에 선택 상태를 알립니다. ItemGroup은 목록이고 각 행을 목록 항목으로 감쌉니다.",
+      "linkARowToAPage": "ItemActions에 맨 아이콘을 두면 ItemMedia처럼 아이콘 크기와 흐린 색으로 그립니다. 링크 행의 끝 화살표에 씁니다.",
+      "buildANavigationList": "현재 페이지는 selected로 알립니다. ItemSeparator는 목록 항목으로 세지 않습니다.",
+      "listAttachedFiles": "타일과 그 둘레 여백은 행 높이에 비례해 함께 커지고, 왼쪽·위·아래 여백이 같습니다. ItemTitle의 truncate는 긴 파일 이름을 한 줄에서 말줄임표로 줄입니다. 타일 안의 이미지는 타일을 채웁니다."
+    },
+    "itemGroup": {
+      "chooseHowRowsAreSeparated": "bordered는 행 사이에 구분선을 긋고 행 모서리를 폅니다. separated는 행마다 테두리 카드(Item의 outline)로 8px 띄웁니다. ghost는 구분선도 간격도 없습니다."
+    },
+    "aspectRatio": {
+      "keepTheRatioWhileTheWidthChanges": "ratio 하나로 폭이 바뀌어도 비율을 지키는 칸을 얻습니다. 부모 폭이 바뀌면 레이아웃이 높이를 다시 계산하고, 크기를 재는 코드는 없습니다.",
+      "giveAnImageARatio": "비율이 없는 Image는 AspectRatio로 감싸 비율을 줍니다. 자식은 칸을 채우고, 3:1 그림을 1:1 칸에 넣어도 넘치는 좌우가 잘립니다(BoxFit.cover).",
+      "clipContentTallerThanTheFrame": "자식이 칸보다 커도 칸은 늘어나지 않고 비율을 지킵니다. 자식은 칸을 채우므로, 넘치는 부분은 자식(앱의 위젯)이 잘라냅니다."
+    },
+    "card": {
+      "putAnActionInTheHeader": "CardAction은 헤더의 끝 모서리에 붙고, 제목과 설명은 그 옆에서 줄바꿈됩니다.",
+      "showAPhotoEdgeToEdge": "카드의 패딩이 무엇이든 CardMedia는 가장자리까지 나갑니다. outline 카드에서는 1px 테두리 안쪽까지만 채웁니다.",
+      "openTheCardFromAnywhere": "onPressed만 주면 카드 어디를 눌러도 열리고, 스크린 리더는 헤더를 버튼의 이름으로 읽습니다. 카드 안의 버튼을 눌러도 카드가 함께 열리지 않습니다.",
+      "disableAPressableCard": "onPressed가 있는 카드에 disabled를 주면 카드가 흐려지고, 카드 어디를 눌러도 불리지 않습니다."
+    },
+    "empty": {
+      "showAnEmptyCard": "CardContent 안에 두면 카드의 빈 상태가 됩니다. 제목을 heading으로 읽히게 하려면 EmptyTitle에 headingLevel을 줍니다. Empty 자신은 알림으로 읽히지 않습니다.",
+      "fillAnEmptyTableBody": "표의 본문이 비면 열 전체를 덮는 자리에 Empty를 둡니다. tiny 크기가 좁은 자리에 맞습니다.",
+      "replaceAListWithNoMatches": "목록이 비었을 때 목록 대신 Empty를 그립니다. 동작은 EmptyActions의 버튼이 맡습니다."
+    },
+    "avatar": {
+      "reactToImageLoading": "이미지 상태는 loading, loaded, error입니다. onStatusChange가 바뀔 때마다 알려 줍니다.",
+      "showInitialsWhenTheImageFails": "깨진 이미지 대신 이니셜이 그 자리를 채웁니다. 이미지를 불러오는 동안에는 fallbackDelay(기본 600ms)를 기다렸다가 이니셜을 보여 주므로, 빨리 오는 이미지 앞에 글자가 번쩍이지 않습니다.",
+      "hideTheNameNextToIt": "이름을 바로 옆에 적었다면 excludeFromSemantics로 장식용임을 알립니다. 스크린 리더가 이름을 두 번 읽지 않습니다."
+    },
+    "avatarGroup": {
+      "gatherTheRestIntoACount": "max를 넘는 사람은 +N 하나로 모읍니다. +N은 \"외 N명\"이라는 이름을 가져서 스크린 리더가 숫자만 읽지 않습니다.",
+      "showATotalFromTheServer": "서버가 앞의 몇 명과 전체 수만 줄 때는 total을 넘깁니다. 그린 아바타를 뺀 나머지가 +N이 됩니다.",
+      "chooseWhichAvatarSitsOnTop": "firstOnTop(기본)은 앞사람이 위에 오고, lastOnTop은 뒷사람이 위에 옵니다. 아래에 깔린 아바타는 겹친 쪽이 오려져 있어 틈으로 배경이 보입니다.",
+      "setTheSizeForTheWholeGroup": "그룹의 size와 shape를 아바타가 따르고, 아바타에 직접 준 값이 이깁니다.",
+      "putTheCountFirst": "overflowFirst를 켜면 +N이 앞에 옵니다. overflowBuilder로 남은 수를 받아 직접 그리고, 이름은 overflowLabel로 바꿉니다."
+    },
+    "badge": {
+      "showAnUnreadCount": "Badge.count의 count가 max(기본 99)를 넘으면 99+가 됩니다. 0이면 감추고, showZero를 켜면 0도 그립니다.",
+      "announceTheCount": "semanticLabel을 주면 live region이 되어 바뀔 때마다 그 문장을 읽습니다. 주지 않으면 숫자가 붙은 버튼과 합쳐져 \"알림, 버튼, 3\"처럼 읽히고, 0이 되어 배지가 사라지면 숫자도 읽지 않습니다.",
+      "attachToAnyRoundedTarget": "둥근 대상에는 배지 중심을 원의 가장자리로 당겨 붙입니다. Avatar는 모양을 알아서 알려 주고, 다른 대상은 shape로 정합니다.",
+      "showOnlineStatus": "Badge.dot은 점입니다. invisible로 감췄다 보이고, semanticLabel을 바꾸면 live region이 바뀐 상태를 읽습니다."
+    },
+    "skeleton": {
+      "showACardWhileItLoads": "loading이면 자식은 보이지 않고 포커스와 스크린 리더에서 빠집니다. 끝나면 구조는 그대로라 화면이 밀리지 않고 자식이 다시 만들어지지 않습니다.",
+      "holdTheHeightOfText": "text 모양은 글자 스타일의 줄 높이 한 칸마다 1em 막대를 그립니다. 그래서 글이 들어와도 높이가 같습니다.",
+      "loadAList": "목록은 행 모양을 합성해 그리고, 끝나면 실제 Item으로 바꿉니다. 불러오는 중이라는 알림은 Spinner나 앱의 상태 문구가 한 번 맡습니다."
     }
   },
   "notes": {
@@ -48,11 +281,46 @@
       "vertical": "채울 높이가 없으면 글자 줄 높이만큼 그립니다."
     },
     "spinner": {
-      "size": "끄면 IconTheme의 크기를 따릅니다.",
-      "color": "색은 IconTheme에서 옵니다."
+      "size": "끄면 IconTheme의 크기를 따르고, 없으면 주변 글자 크기를 따릅니다. Field 안에서는 Field의 size를 따릅니다.",
+      "color": "색은 IconTheme에서 옵니다.",
+      "button": "컨트롤 안에서는 그 컨트롤의 아이콘 크기가 되고 글자색을 따릅니다."
     },
     "provider": {
       "familyByMode": "계열마다 solid 채움, soft 면, 글자를 IDS theme addon이 고른 테마로 그립니다."
+    },
+    "itemGroup": {
+      "separator": "ghost 그룹 안의 ItemSeparator는 목록 항목으로 세지 않는 구분선입니다."
+    },
+    "aspectRatio": {
+      "ratio": "폭이 같아도 높이는 비율을 따릅니다.",
+      "media": "Image는 칸을 채우고 넘치는 부분은 잘립니다(cover). 자식 Image에 fit을 주면 그 값이 이깁니다."
+    },
+    "card": {
+      "media": "CardMedia는 가장자리까지 채우고, 닿는 모서리는 카드의 둥근 모서리를 따릅니다. outline의 테두리는 가리지 않습니다.",
+      "sections": "CardHeader와 CardFooter에 divider를 주면 카드 너비만큼 구분선이 그어지고 간격이 맞춰집니다."
+    },
+    "empty": {
+      "media": "EmptyMedia가 없으면 inbox 아이콘을 soft 칸에 그립니다. 아이콘은 soft와 outline 칸에, 일러스트는 ghost로 그대로 둡니다."
+    },
+    "avatar": {
+      "fallback": "이미지가 없거나 깨지면 이름의 이니셜, 이름도 없으면 사람 아이콘을 그립니다.",
+      "customSize": "크기를 바꿔도 이니셜이 비율에 맞게 커집니다."
+    },
+    "avatarGroup": {
+      "stacking": "어느 쪽 아바타가 위에 오는지 정합니다.",
+      "anyBackground": "겹친 쪽은 투명하게 오려내므로 어떤 배경에서도 틈이 배경색 그대로 보입니다."
+    },
+    "badge": {
+      "placement": "모서리 위치는 논리 방향입니다. end는 오른쪽에서 왼쪽으로 쓰는 문서에서 왼쪽입니다.",
+      "shape": "둥근 대상에는 원의 가장자리로 당겨 붙습니다. Avatar는 모양을 알아서 알려 줍니다.",
+      "standalone": "child 없이 쓰면 제자리에 그립니다.",
+      "everyCorner": "대상마다 네 모서리에 숫자 배지와 점을 붙입니다."
+    },
+    "skeleton": {
+      "shape": "rect는 16px 높이에 너비를 채우고, circle은 Avatar와 같은 40px, text는 글자 스타일의 줄 높이를 따릅니다.",
+      "text": "줄마다 그 글자 스타일의 줄 높이 한 칸에 1em 막대를 그립니다. 여러 줄이면 마지막 줄은 60%입니다.",
+      "composition": "카드와 목록 행은 모양을 합성해서 만듭니다.",
+      "wrapping": "loading이면 자식의 크기 그대로 칠하고, 끝나면 같은 구조에서 자식이 보입니다."
     }
   }
 }

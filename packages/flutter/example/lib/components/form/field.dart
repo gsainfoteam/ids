@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ids_flutter/ids.dart';
-import 'package:widgetbook/widgetbook.dart';
+import 'package:widgetbook/widgetbook.dart' hide Field;
 
 import '../../catalog/showcase.dart';
 import '../../catalog/strings.dart';
@@ -14,7 +14,7 @@ final field = WidgetbookComponent(
         final strings = context.strings.demo.field;
         return SizedBox(
           width: context.dimension(320),
-          child: IdsField(
+          child: Field(
             size: context.knobs.object.segmented(
               label: 'size',
               options: IdsSize.values,
@@ -24,11 +24,11 @@ final field = WidgetbookComponent(
             disabled: context.knobs.boolean(label: 'disabled'),
             invalid: context.knobs.boolean(label: 'invalid'),
             children: [
-              IdsFieldLabel(child: Text(strings.label)),
-              IdsFieldDescription(child: Text(strings.description)),
+              FieldLabel(child: Text(strings.label)),
+              FieldDescription(child: Text(strings.description)),
               const _EmailInput(),
-              IdsFieldHint(child: Text(strings.hint)),
-              IdsFieldError(child: Text(strings.error)),
+              FieldHint(child: Text(strings.hint)),
+              FieldError(child: Text(strings.error)),
             ],
           ),
         );
@@ -38,9 +38,9 @@ final field = WidgetbookComponent(
       name: 'Usage',
       builder: (context) => SizedBox(
         width: context.dimension(320),
-        child: IdsField(
+        child: Field(
           children: [
-            IdsFieldLabel(child: Text(context.strings.demo.field.label)),
+            FieldLabel(child: Text(context.strings.demo.field.label)),
             const _EmailInput(),
           ],
         ),
@@ -61,15 +61,13 @@ final field = WidgetbookComponent(
                     children: [
                       SizedBox(
                         width: context.dimension(320),
-                        child: IdsField(
+                        child: Field(
                           size: size,
                           children: [
-                            IdsFieldLabel(child: Text(strings.label)),
-                            IdsFieldDescription(
-                              child: Text(strings.description),
-                            ),
+                            FieldLabel(child: Text(strings.label)),
+                            FieldDescription(child: Text(strings.description)),
                             const _EmailInput(),
-                            IdsFieldHint(child: Text(strings.hint)),
+                            FieldHint(child: Text(strings.hint)),
                           ],
                         ),
                       ),
@@ -91,15 +89,15 @@ final field = WidgetbookComponent(
                     children: [
                       SizedBox(
                         width: context.dimension(320),
-                        child: IdsField(
+                        child: Field(
                           required: required,
                           disabled: disabled,
                           invalid: invalid,
                           children: [
-                            IdsFieldLabel(child: Text(strings.label)),
+                            FieldLabel(child: Text(strings.label)),
                             const _EmailInput(),
-                            IdsFieldHint(child: Text(strings.hint)),
-                            IdsFieldError(child: Text(strings.error)),
+                            FieldHint(child: Text(strings.hint)),
+                            FieldError(child: Text(strings.error)),
                           ],
                         ),
                       ),
@@ -117,18 +115,36 @@ final field = WidgetbookComponent(
         final strings = context.strings.demo.field;
         return Example(
           description: context.strings.examples.field.reportAnInvalidValue,
-          child: IdsField(
+          child: Field(
             required: true,
             invalid: true,
             children: [
-              IdsFieldLabel(child: Text(strings.label)),
+              FieldLabel(child: Text(strings.label)),
               const _EmailInput(),
-              IdsFieldHint(child: Text(strings.hint)),
-              IdsFieldError(child: Text(strings.error)),
+              FieldHint(child: Text(strings.hint)),
+              FieldError(child: Text(strings.error)),
             ],
           ),
         );
       },
+    ),
+    WidgetbookUseCase(
+      name: 'Use your own label widget',
+      builder: (context) => Example(
+        description: context.strings.examples.field.useYourOwnLabelWidget,
+        child: Field(
+          required: true,
+          children: [
+            FieldLabel(
+              child: Text(
+                context.strings.demo.field.label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const _EmailInput(),
+          ],
+        ),
+      ),
     ),
   ],
 );
@@ -142,12 +158,12 @@ final fieldChecks = WidgetbookComponent(
         final strings = context.strings.demo.field;
         return SizedBox(
           width: context.dimension(200),
-          child: IdsField(
+          child: Field(
             required: true,
             children: [
-              IdsFieldLabel(child: Text(strings.longLabel)),
+              FieldLabel(child: Text(strings.longLabel)),
               const _EmailInput(),
-              IdsFieldHint(child: Text(strings.hint)),
+              FieldHint(child: Text(strings.hint)),
             ],
           ),
         );
@@ -163,7 +179,7 @@ class _EmailInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
     final colors = ids.colors;
-    final field = IdsField.maybeOf(context)!;
+    final field = Field.maybeOf(context)!;
     final tiny = field.size == IdsSize.tiny;
     final icon = ids.dimension(tiny ? 14 : 16);
     return Container(

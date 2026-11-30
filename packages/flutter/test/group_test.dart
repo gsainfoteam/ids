@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
-import 'package:ids_flutter/src/components/group/ids_group.dart';
+import 'package:ids_flutter/src/components/group/group.dart';
 
 import 'test_theme.dart';
 
@@ -25,38 +25,38 @@ void main() {
   testWidgets('attached children touch and share the tallest height', (
     tester,
   ) async {
-    await pump(tester, const IdsGroup(children: [a, b]));
+    await pump(tester, const Group(children: [a, b]));
     expect(rectOf(tester, 'a'), const Rect.fromLTWH(0, 0, 40, 36));
     expect(rectOf(tester, 'b'), const Rect.fromLTWH(40, 0, 30, 36));
   });
 
   testWidgets('separated children keep 8px apart', (tester) async {
-    await pump(tester, const IdsGroup(attached: false, children: [a, b]));
+    await pump(tester, const Group(attached: false, children: [a, b]));
     expect(rectOf(tester, 'b').left, 48);
   });
 
   testWidgets('vertical stacks and shares the widest width', (tester) async {
     await pump(
       tester,
-      const IdsGroup(orientation: Axis.vertical, children: [a, b]),
+      const Group(orientation: Axis.vertical, children: [a, b]),
     );
     expect(rectOf(tester, 'a'), const Rect.fromLTWH(0, 0, 40, 20));
     expect(rectOf(tester, 'b'), const Rect.fromLTWH(0, 20, 40, 36));
   });
 
   testWidgets('separator crosses an attached group', (tester) async {
-    await pump(tester, const IdsGroup(children: [a, IdsGroupSeparator(), b]));
-    expect(tester.getSize(find.byType(IdsDivider)), const Size(1, 36));
+    await pump(tester, const Group(children: [a, GroupSeparator(), b]));
+    expect(tester.getSize(find.byType(Divider)), const Size(1, 36));
     expect(rectOf(tester, 'b').left, 41);
 
     await pump(
       tester,
-      const IdsGroup(
+      const Group(
         orientation: Axis.vertical,
-        children: [a, IdsGroupSeparator(), b],
+        children: [a, GroupSeparator(), b],
       ),
     );
-    expect(tester.getSize(find.byType(IdsDivider)), const Size(40, 1));
+    expect(tester.getSize(find.byType(Divider)), const Size(40, 1));
   });
 
   testWidgets('spaced separator is a short line centered in the gap', (
@@ -64,9 +64,9 @@ void main() {
   ) async {
     await pump(
       tester,
-      const IdsGroup(attached: false, children: [a, IdsGroupSeparator(), b]),
+      const Group(attached: false, children: [a, GroupSeparator(), b]),
     );
-    final line = tester.getRect(find.byType(IdsDivider));
+    final line = tester.getRect(find.byType(Divider));
     expect(line.size, const Size(1, 20));
     expect(line.left, 48);
     expect(line.center.dy, rectOf(tester, 'b').center.dy);
@@ -74,13 +74,13 @@ void main() {
 
     await pump(
       tester,
-      const IdsGroup(
+      const Group(
         attached: false,
         size: IdsSize.tiny,
-        children: [a, IdsGroupSeparator(), b],
+        children: [a, GroupSeparator(), b],
       ),
     );
-    expect(tester.getSize(find.byType(IdsDivider)), const Size(1, 16));
+    expect(tester.getSize(find.byType(Divider)), const Size(1, 16));
   });
 
   testWidgets('vertical spaced separator is a short horizontal line', (
@@ -88,13 +88,13 @@ void main() {
   ) async {
     await pump(
       tester,
-      const IdsGroup(
+      const Group(
         orientation: Axis.vertical,
         attached: false,
-        children: [a, IdsGroupSeparator(), b],
+        children: [a, GroupSeparator(), b],
       ),
     );
-    final line = tester.getRect(find.byType(IdsDivider));
+    final line = tester.getRect(find.byType(Divider));
     expect(line.size, const Size(20, 1));
     expect(line.top, 28);
     expect(line.center.dx, rectOf(tester, 'a').center.dx);
@@ -103,18 +103,18 @@ void main() {
   testWidgets('a nested group takes the outer size', (tester) async {
     await pump(
       tester,
-      const IdsGroup(
+      const Group(
         size: IdsSize.tiny,
         children: [
-          IdsGroup(attached: false, children: [a, IdsGroupSeparator(), b]),
+          Group(attached: false, children: [a, GroupSeparator(), b]),
         ],
       ),
     );
-    expect(tester.getSize(find.byType(IdsDivider)), const Size(1, 16));
+    expect(tester.getSize(find.byType(Divider)), const Size(1, 16));
   });
 
   testWidgets('separator outside a group fails', (tester) async {
-    await pump(tester, const IdsGroupSeparator());
+    await pump(tester, const GroupSeparator());
     expect(tester.takeException(), isAssertionError);
   });
 
@@ -122,10 +122,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pump(
       tester,
-      const IdsGroup(
-        semanticLabel: '글자 모양',
-        children: [Text('굵게'), Text('기울임')],
-      ),
+      const Group(semanticLabel: '글자 모양', children: [Text('굵게'), Text('기울임')]),
     );
     expect(find.semantics.byLabel('글자 모양'), findsOne);
     expect(find.semantics.byLabel('굵게'), findsOne);

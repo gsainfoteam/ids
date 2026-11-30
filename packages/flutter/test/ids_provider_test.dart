@@ -351,7 +351,7 @@ void main() {
         IdsProvider(
           theme: testTheme,
           locale: locale,
-          child: IdsSpinner(semanticLabel: label, decorative: decorative),
+          child: Spinner(semanticLabel: label, decorative: decorative),
         ),
       );
       await tester.pumpWidget(build(IdsLocale.en));
@@ -454,7 +454,7 @@ void main() {
                       icons = IconTheme.of(context);
                       locale = Localizations.localeOf(context);
                       textScale = MediaQuery.textScalerOf(context).scale(10);
-                      return const IdsLabel(child: Text('IDS'));
+                      return const Label(child: Text('IDS'));
                     },
                   ),
                 ),

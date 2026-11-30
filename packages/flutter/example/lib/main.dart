@@ -3,8 +3,17 @@ import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'catalog/addons.dart';
+import 'components/data/avatar.dart';
+import 'components/data/avatar_group.dart';
+import 'components/data/badge.dart';
+import 'components/data/card.dart';
+import 'components/data/empty.dart';
+import 'components/data/item.dart';
+import 'components/data/item_group.dart';
+import 'components/feedback/skeleton.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
+import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
 import 'components/typography/label.dart';
 import 'components/utility/provider.dart';
@@ -15,8 +24,12 @@ final directories = <WidgetbookNode>[
     isInitiallyExpanded: true,
     children: [
       WidgetbookFolder(name: 'Form', children: [field]),
-      WidgetbookFolder(name: 'Feedback', children: [spinner]),
-      WidgetbookFolder(name: 'Layout', children: [divider]),
+      WidgetbookFolder(
+        name: 'Data',
+        children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
+      ),
+      WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
+      WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
       WidgetbookFolder(name: 'Typography', children: [label]),
       WidgetbookFolder(name: 'Utility', children: [provider]),
     ],
@@ -26,7 +39,14 @@ final directories = <WidgetbookNode>[
     isInitiallyExpanded: false,
     children: [
       WidgetbookFolder(name: 'Form', children: [fieldChecks]),
-      WidgetbookFolder(name: 'Feedback', children: [spinnerChecks]),
+      WidgetbookFolder(
+        name: 'Data',
+        children: [avatarChecks, avatarGroupChecks, badgeChecks],
+      ),
+      WidgetbookFolder(
+        name: 'Feedback',
+        children: [skeletonChecks, spinnerChecks],
+      ),
       WidgetbookFolder(name: 'Layout', children: [dividerChecks]),
       WidgetbookFolder(name: 'Typography', children: [labelChecks]),
       WidgetbookFolder(name: 'Utility', children: [providerChecks]),

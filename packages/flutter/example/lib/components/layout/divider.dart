@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -21,7 +21,7 @@ final divider = WidgetbookComponent(
           label: 'child',
           initialValue: context.strings.demo.divider.or,
         );
-        final line = IdsDivider(
+        final line = Divider(
           orientation: orientation,
           decorative: decorative,
           child: label == null ? null : Text(label),
@@ -42,7 +42,7 @@ final divider = WidgetbookComponent(
           spacing: context.dimension(16),
           children: [
             Text(context.strings.demo.divider.above),
-            const IdsDivider(),
+            const Divider(),
             Text(context.strings.demo.divider.below),
           ],
         ),
@@ -62,7 +62,7 @@ final divider = WidgetbookComponent(
                   children: [
                     SizedBox(
                       width: context.dimension(320),
-                      child: const IdsDivider(),
+                      child: const Divider(),
                     ),
                   ],
                 ),
@@ -71,7 +71,7 @@ final divider = WidgetbookComponent(
                   children: [
                     SizedBox(
                       width: context.dimension(320),
-                      child: IdsDivider(child: Text(strings.or)),
+                      child: Divider(child: Text(strings.or)),
                     ),
                   ],
                 ),
@@ -89,7 +89,7 @@ final divider = WidgetbookComponent(
                       spacing: context.dimension(12),
                       children: [
                         Text(strings.account),
-                        const IdsDivider(orientation: Axis.vertical),
+                        const Divider(orientation: Axis.vertical),
                         Text(strings.settings),
                       ],
                     ),
@@ -100,7 +100,7 @@ final divider = WidgetbookComponent(
                   children: [
                     SizedBox(
                       height: context.dimension(120),
-                      child: IdsDivider(
+                      child: Divider(
                         orientation: Axis.vertical,
                         child: Text(strings.or),
                       ),
@@ -126,7 +126,7 @@ final divider = WidgetbookComponent(
               spacing: context.dimension(16),
               children: [
                 Text(strings.signInWithSchool),
-                IdsDivider(child: Text(strings.or)),
+                Divider(child: Text(strings.or)),
                 Text(strings.signInWithEmail),
               ],
             ),
@@ -145,9 +145,9 @@ final divider = WidgetbookComponent(
               spacing: context.dimension(12),
               children: [
                 Text(strings.account),
-                const IdsDivider(orientation: Axis.vertical, decorative: true),
+                const Divider(orientation: Axis.vertical, decorative: true),
                 Text(strings.settings),
-                const IdsDivider(orientation: Axis.vertical, decorative: true),
+                const Divider(orientation: Axis.vertical, decorative: true),
                 Text(strings.help),
               ],
             ),
@@ -170,12 +170,12 @@ final dividerChecks = WidgetbookComponent(
           child: Column(
             spacing: context.dimension(24),
             children: [
-              IdsDivider(child: Text(context.strings.demo.divider.or)),
+              Divider(child: Text(context.strings.demo.divider.or)),
               Row(
                 spacing: context.dimension(12),
                 children: [
                   Text(context.strings.demo.divider.account),
-                  const IdsDivider(orientation: Axis.vertical),
+                  const Divider(orientation: Axis.vertical),
                   Text(context.strings.demo.divider.settings),
                 ],
               ),
@@ -188,7 +188,7 @@ final dividerChecks = WidgetbookComponent(
       name: 'Long child',
       builder: (context) => SizedBox(
         width: context.dimension(240),
-        child: IdsDivider(child: Text(context.strings.demo.field.longLabel)),
+        child: Divider(child: Text(context.strings.demo.field.longLabel)),
       ),
     ),
   ],

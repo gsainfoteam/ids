@@ -10,7 +10,7 @@ final label = WidgetbookComponent(
   useCases: [
     WidgetbookUseCase(
       name: 'Playground',
-      builder: (context) => IdsLabel(
+      builder: (context) => Label(
         size: context.knobs.object.segmented(
           label: 'size',
           options: IdsSize.values,
@@ -28,8 +28,7 @@ final label = WidgetbookComponent(
     ),
     WidgetbookUseCase(
       name: 'Usage',
-      builder: (context) =>
-          IdsLabel(child: Text(context.strings.demo.label.text)),
+      builder: (context) => Label(child: Text(context.strings.demo.label.text)),
     ),
     WidgetbookUseCase(
       name: 'Gallery',
@@ -41,7 +40,7 @@ final label = WidgetbookComponent(
               ShowcaseMatrix(
                 rows: IdsSize.values,
                 columns: const ['default', 'required', 'disabled'],
-                builder: (size, state) => IdsLabel(
+                builder: (size, state) => Label(
                   size: size,
                   required: state == 'required',
                   disabled: state == 'disabled',
@@ -63,7 +62,7 @@ final labelChecks = WidgetbookComponent(
       name: 'Long text wraps before the asterisk',
       builder: (context) => SizedBox(
         width: context.dimension(200),
-        child: IdsLabel(
+        child: Label(
           required: true,
           child: Text(context.strings.demo.label.longText),
         ),
@@ -73,7 +72,7 @@ final labelChecks = WidgetbookComponent(
       name: 'Right to left',
       builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
-        child: IdsLabel(
+        child: Label(
           required: true,
           child: Text(context.strings.demo.label.text),
         ),

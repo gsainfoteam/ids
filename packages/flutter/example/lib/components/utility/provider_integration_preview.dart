@@ -120,7 +120,7 @@ class _ScopeReadoutState extends State<ScopeReadout> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IdsLabel(
+              Label(
                 child: Text('${widget.name} ${context.strings.demo.specimen}'),
               ),
               Text(
