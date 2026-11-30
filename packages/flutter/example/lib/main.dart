@@ -10,6 +10,7 @@ import 'components/data/card.dart';
 import 'components/data/empty.dart';
 import 'components/data/item.dart';
 import 'components/data/item_group.dart';
+import 'components/feedback/progress.dart';
 import 'components/feedback/skeleton.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
@@ -28,7 +29,10 @@ final directories = <WidgetbookNode>[
         name: 'Data',
         children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
       ),
-      WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
+      WidgetbookFolder(
+        name: 'Feedback',
+        children: [progress, skeleton, spinner],
+      ),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
       WidgetbookFolder(name: 'Typography', children: [label]),
       WidgetbookFolder(name: 'Utility', children: [provider]),
@@ -45,7 +49,7 @@ final directories = <WidgetbookNode>[
       ),
       WidgetbookFolder(
         name: 'Feedback',
-        children: [skeletonChecks, spinnerChecks],
+        children: [progressChecks, skeletonChecks, spinnerChecks],
       ),
       WidgetbookFolder(name: 'Layout', children: [dividerChecks]),
       WidgetbookFolder(name: 'Typography', children: [labelChecks]),

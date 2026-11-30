@@ -204,6 +204,24 @@
         "Lead Park"
       ],
       "team": "Info team"
+    },
+    "progress": {
+      "uploading": "Uploading",
+      "uploadingPhotos": "Uploading photos",
+      "notStarted": "Not started",
+      "done": "Done",
+      "processing": "Processing",
+      "profileCompletion": "Profile completion",
+      "itemCount": "{value} / {max} items",
+      "report": "report.pdf",
+      "preparing": "Preparing",
+      "converting": "Converting",
+      "sync": "Syncing",
+      "over": "Over",
+      "under": "Negative",
+      "almost": "Almost",
+      "rtlUploading": "تحميل",
+      "rtlWaiting": "انتظار"
     }
   },
   "examples": {
@@ -274,6 +292,11 @@
       "showACardWhileItLoads": "While loading, the child is hidden and kept out of focus and screen readers. When it ends the structure stays the same, so nothing shifts and the child is not rebuilt.",
       "holdTheHeightOfText": "The text shape draws a 1em bar in each line height of the text style, so the height holds when the text arrives.",
       "loadAList": "The list draws rows composed from shapes, then swaps in real Items when done. A Spinner or the app's status text announces the loading once."
+    },
+    "progress": {
+      "showBytesInsteadOfAPercent": "The sentence getValueLabel returns becomes the semantics value and the default content of ProgressValue, so the screen reader and the screen say the same thing.",
+      "waitWithoutAKnownValue": "Without a value it moves without a progress amount and leaves the semantics value empty. Under reduced motion it rests as a faded bar.",
+      "followALiveValue": "When the value changes, the bar slides instead of recalculating its width."
     }
   },
   "notes": {
@@ -321,6 +344,9 @@
       "text": "Each line draws a 1em bar in one line height of the text style. With several lines the last is 60%.",
       "composition": "Cards and list rows are composed from shapes.",
       "wrapping": "While loading, it paints the child's size as is. When it ends the child shows in the same structure."
+    },
+    "progress": {
+      "parts": "Children before ProgressTrack sit above the bar, children after it below."
     }
   }
 }
