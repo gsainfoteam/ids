@@ -287,6 +287,47 @@
         "막대를 끌면 내용이 따라옵니다.",
         "트랙을 누르면 누른 쪽으로 한 쪽씩 넘어갑니다."
       ]
+    },
+    "table": {
+      "members": "멤버",
+      "name": "이름",
+      "email": "이메일",
+      "role": "역할",
+      "balance": "잔액",
+      "won": "{amount}원",
+      "total": "합계",
+      "asOf": "2026년 9월 기준",
+      "people": [
+        {
+          "name": "김철수",
+          "email": "kim@example.com",
+          "role": "관리자"
+        },
+        {
+          "name": "이영희",
+          "email": "lee@example.com",
+          "role": "멤버"
+        },
+        {
+          "name": "박민수",
+          "email": "park@example.com",
+          "role": "멤버"
+        },
+        {
+          "name": "최지은",
+          "email": "choi@example.com",
+          "role": "게스트"
+        }
+      ],
+      "first": "가",
+      "second": "나",
+      "third": "다",
+      "monthly": "월별 매출",
+      "item": "항목",
+      "sales": "매출",
+      "cost": "비용",
+      "profit": "이익",
+      "month": "{month}월"
     }
   },
   "examples": {
@@ -384,6 +425,10 @@
     },
     "scrollArea": {
       "fadeTheEdgesThatHideContent": "fade는 내용이 더 남은 가장자리만 흐립니다. 맨 위에서는 위가 선명하고, 내리면 위가 흐려지고, 끝에 닿으면 아래가 선명해집니다."
+    },
+    "table": {
+      "selectARowOnPress": "onPressed가 있는 행은 포인터를 올리면 밝아지고 어디를 눌러도 됩니다. selected인 행은 primary soft로 칠해집니다. 키보드와 스크린 리더는 행 안의 버튼으로 같은 동작에 닿습니다.",
+      "scrollAWideTable": "넓은 표는 가로로 스크롤합니다. 몸통의 TableHead는 행 머리글입니다."
     }
   },
   "notes": {

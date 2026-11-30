@@ -287,6 +287,47 @@
         "Dragging the bar moves the content.",
         "Pressing the track moves a page toward the press."
       ]
+    },
+    "table": {
+      "members": "Members",
+      "name": "Name",
+      "email": "Email",
+      "role": "Role",
+      "balance": "Balance",
+      "won": "₩{amount}",
+      "total": "Total",
+      "asOf": "As of September 2026",
+      "people": [
+        {
+          "name": "Kim Cheolsu",
+          "email": "kim@example.com",
+          "role": "Admin"
+        },
+        {
+          "name": "Lee Younghee",
+          "email": "lee@example.com",
+          "role": "Member"
+        },
+        {
+          "name": "Park Minsu",
+          "email": "park@example.com",
+          "role": "Member"
+        },
+        {
+          "name": "Choi Jieun",
+          "email": "choi@example.com",
+          "role": "Guest"
+        }
+      ],
+      "first": "A",
+      "second": "B",
+      "third": "C",
+      "monthly": "Monthly sales",
+      "item": "Item",
+      "sales": "Sales",
+      "cost": "Cost",
+      "profit": "Profit",
+      "month": "Month {month}"
     }
   },
   "examples": {
@@ -384,6 +425,10 @@
     },
     "scrollArea": {
       "fadeTheEdgesThatHideContent": "fade fades only the edges with more content. At the top the top is sharp, scrolling down fades it, and reaching the end sharpens the bottom."
+    },
+    "table": {
+      "selectARowOnPress": "A row with onPressed lightens under the pointer and presses anywhere. A selected row is painted primary soft. Keyboard and screen reader users reach the same action through a button in the row.",
+      "scrollAWideTable": "A wide table scrolls sideways. A TableHead in the body is a row header."
     }
   },
   "notes": {

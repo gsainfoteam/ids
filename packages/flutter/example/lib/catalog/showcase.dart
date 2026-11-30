@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/ids.dart' hide Table, TableCell, TableRow;
 
 String showcaseLabel(Object? value) => value is Enum ? value.name : '$value';
 
