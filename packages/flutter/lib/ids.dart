@@ -33,6 +33,7 @@ export 'src/components/progress/progress.dart';
 export 'src/components/radio/radio.dart';
 export 'src/components/radio_group/radio_group.dart';
 export 'src/components/rating/rating.dart';
+export 'src/components/scroll_area/scroll_area.dart';
 export 'src/components/skeleton/skeleton.dart';
 export 'src/components/slider/slider.dart';
 export 'src/components/spinner/spinner.dart';

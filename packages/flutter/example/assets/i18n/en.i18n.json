@@ -269,6 +269,24 @@
       "halfHint": "Use the arrow keys to pick half points.",
       "like": "Likes",
       "previewing": "Previewing: {score}"
+    },
+    "scrollArea": {
+      "paragraphs": [
+        "A scroll area keeps the platform's own scrolling. The wheel, trackpad, touch and keyboard move it as usual.",
+        "Instead of the system's gray bar, it draws a thin bar over the content. The bar takes no width, so the content does not shift.",
+        "Inside a rounded corner, the bar ends pull in so they do not cross the curve.",
+        "Dragging the bar moves the content, and pressing the track moves a page toward the press.",
+        "Long text with nothing to focus can be entered with Tab and read with the arrows and PageDown.",
+        "In dark mode, the tokens change the bar color."
+      ],
+      "usage": [
+        "A scroll area keeps the platform's own scrolling.",
+        "The wheel, trackpad, touch and keyboard move it as usual.",
+        "It draws a thin bar over the content instead of the system bar.",
+        "The bar takes no width, so the content does not shift.",
+        "Dragging the bar moves the content.",
+        "Pressing the track moves a page toward the press."
+      ]
     }
   },
   "examples": {
@@ -363,6 +381,9 @@
       "previewTheScoreOnHover": "Hovering fills up to that score and reports it through onHover. The value changes only on press. Touch picks the score on press.",
       "showAnAverageScore": "readOnly draws a picture that cannot be changed. Screen readers read the name and score at once, and focus does not stop on it.",
       "changeTheGlyph": "The widget itemBuilder returns becomes the shape of every place. index lets each place have its own shape."
+    },
+    "scrollArea": {
+      "fadeTheEdgesThatHideContent": "fade fades only the edges with more content. At the top the top is sharp, scrolling down fades it, and reaching the end sharpens the bottom."
     }
   },
   "notes": {
@@ -419,6 +440,10 @@
     },
     "rating": {
       "glyphs": "Change the shape with itemBuilder."
+    },
+    "scrollArea": {
+      "variantSize": "hover shows while the pointer is over it or it scrolls, auto while it overflows, always with its track. none draws no bar.",
+      "fade": "Only the edges with more content are faded. The fade grows with the hidden distance and stops at 24px for standard and 16px for tiny."
     }
   }
 }

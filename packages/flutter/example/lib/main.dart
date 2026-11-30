@@ -20,6 +20,7 @@ import 'components/form/rating.dart';
 import 'components/form/slider.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
+import 'components/layout/scroll_area.dart';
 import 'components/typography/label.dart';
 import 'components/utility/provider.dart';
 
@@ -40,7 +41,10 @@ final directories = <WidgetbookNode>[
         name: 'Feedback',
         children: [progress, skeleton, spinner],
       ),
-      WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
+      WidgetbookFolder(
+        name: 'Layout',
+        children: [aspectRatio, divider, scrollArea],
+      ),
       WidgetbookFolder(name: 'Typography', children: [label]),
       WidgetbookFolder(name: 'Utility', children: [provider]),
     ],
