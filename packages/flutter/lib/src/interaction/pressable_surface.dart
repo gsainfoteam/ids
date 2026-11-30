@@ -4,23 +4,17 @@ import '../../tokens/ids_color_roles.dart';
 import 'interactive.dart';
 
 abstract final class SurfaceLayer {
-  static const _hover = 0.04;
-  static const _active = 0.08;
-  static const _selected = 0.06;
-  static const _selectedHover = 0.10;
-
   static Color over(
     Color base,
     IdsColors colors,
     InteractiveState state, {
     bool selected = false,
   }) => Color.alphaBlend(
-    colors.onSurface.withValues(
+    colors.textNeutralBold.withValues(
       alpha: switch ((selected, state)) {
-        (_, InteractiveState(active: true)) => _active,
-        (true, InteractiveState(hovered: true)) => _selectedHover,
-        (_, InteractiveState(hovered: true)) => _hover,
-        (true, _) => _selected,
+        (true, _) ||
+        (_, InteractiveState(active: true)) => IdsStateOpacity.press,
+        (_, InteractiveState(hovered: true)) => IdsStateOpacity.hover,
         _ => 0,
       },
     ),

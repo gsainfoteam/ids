@@ -566,7 +566,7 @@ void main() {
     testWidgets('outline, soft and ghost fill the surface', (tester) async {
       await pump(tester, const Card(children: [CardContent(child: _box)]));
       final theme = themeOf(tester);
-      expect(surfaceOf(tester).color, theme.surface);
+      expect(surfaceOf(tester).color, theme.bgNeutralSubtlest);
       expect(surfaceOf(tester).shadows, isNotEmpty);
       expect(cornerOf(surfaceOf(tester)), BorderRadius.circular(16));
 
@@ -577,7 +577,7 @@ void main() {
           children: [CardContent(child: _box)],
         ),
       );
-      expect(surfaceOf(tester).color, theme.bgNeutralSoft);
+      expect(surfaceOf(tester).color, theme.bgNeutralSubtle);
       expect(surfaceOf(tester).shadows, isEmpty);
 
       await pump(
@@ -614,7 +614,18 @@ void main() {
 
         await pump(tester, card(CardVariant.outline), mode: mode);
         final colors = themeOf(tester);
-        expect(surfaceOf(tester).color, colors.surface);
+        final ids = IdsProvider.of(tester.element(find.byType(Card)));
+        expect(
+          surfaceOf(tester).color,
+          mode == IdsMode.dark
+              ? colors.bgNeutralSubtler
+              : colors.bgNeutralSubtlest,
+        );
+        expect(surfaceOf(tester).shadows, ids.componentShadows.shadowPanel);
+        expect(
+          surfaceOf(tester).shadows,
+          mode == IdsMode.dark ? isEmpty : isNotEmpty,
+        );
         expect(sideOf(edgeOf(tester)), BorderSide(color: colors.borderNeutral));
         expect(
           lineOf(tester, find.byKey(const ValueKey('header'))),
@@ -624,12 +635,12 @@ void main() {
           lineOf(tester, find.byKey(const ValueKey('footer'))),
           Border(top: BorderSide(color: colors.borderNeutral)),
         );
-        expect(colorOf('Title'), colors.onSurface);
+        expect(colorOf('Title'), colors.textNeutralBold);
         expect(colorOf('Description'), colors.textNeutral);
-        expect(colorOf('Body'), colors.onSurface);
+        expect(colorOf('Body'), colors.textNeutralBold);
 
         await pump(tester, card(CardVariant.soft), mode: mode);
-        expect(surfaceOf(tester).color, colors.bgNeutralSoft);
+        expect(surfaceOf(tester).color, colors.bgNeutralSubtle);
       });
     }
 
@@ -770,8 +781,8 @@ void main() {
       expect(
         surfaceOf(tester).color,
         Color.alphaBlend(
-          theme.onSurface.withValues(alpha: 0.04),
-          theme.surface,
+          theme.textNeutralBold.withValues(alpha: IdsStateOpacity.hover),
+          theme.bgNeutralSubtlest,
         ),
       );
 
@@ -780,8 +791,8 @@ void main() {
       expect(
         surfaceOf(tester).color,
         Color.alphaBlend(
-          theme.onSurface.withValues(alpha: 0.08),
-          theme.surface,
+          theme.textNeutralBold.withValues(alpha: IdsStateOpacity.press),
+          theme.bgNeutralSubtlest,
         ),
       );
       await mouse.up();
@@ -871,7 +882,7 @@ void main() {
 
       await pump(tester, card(disabled: true));
       await tester.pumpAndSettle();
-      expect(surfaceOf(tester).color, themeOf(tester).surface);
+      expect(surfaceOf(tester).color, themeOf(tester).bgNeutralSubtlest);
     });
 
     testWidgets('a disabled card fades and ignores presses', (tester) async {

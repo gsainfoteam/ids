@@ -209,11 +209,11 @@ void main() {
         ).colors;
         expect(
           (surfaceOf(tester).decoration! as ShapeDecoration).color,
-          colors.bgNeutralSoft,
+          colors.bgNeutralSubtle,
         );
         expect(
           ringOf(tester),
-          BorderSide(color: colors.onSurface.withValues(alpha: 0.08)),
+          BorderSide(color: colors.textNeutralBold.withValues(alpha: 0.08)),
         );
         expect(
           DefaultTextStyle.of(tester.element(find.text('AK'))).style.color,

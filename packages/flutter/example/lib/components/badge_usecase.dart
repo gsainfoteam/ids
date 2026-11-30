@@ -25,7 +25,7 @@ class _Box extends StatelessWidget {
     width: 40,
     height: 40,
     decoration: BoxDecoration(
-      color: ids.IdsProvider.of(context).colors.bgNeutralSoft,
+      color: ids.IdsProvider.of(context).colors.bgNeutralSubtle,
       borderRadius: BorderRadius.circular(
         radius ?? ids.IdsProvider.of(context).radius.standard,
       ),

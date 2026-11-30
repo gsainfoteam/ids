@@ -83,7 +83,9 @@ class _SpinnerState extends State<Spinner>
     final inheritedIcon = context
         .dependOnInheritedWidgetOfExactType<IconTheme>();
     final color =
-        inheritedIcon?.data.color ?? scope?.colors.onSurface ?? icon.color!;
+        inheritedIcon?.data.color ??
+        scope?.colors.textNeutralBold ??
+        icon.color!;
     final token = _sizes[widget.size ?? Field.maybeOf(context)?.size];
     final dimension = token != null
         ? scope?.dimension(token) ?? token

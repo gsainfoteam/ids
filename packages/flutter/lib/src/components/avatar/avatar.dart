@@ -192,13 +192,13 @@ class _AvatarState extends State<Avatar> {
     final surface = Container(
       clipBehavior: Clip.antiAlias,
       decoration: ShapeDecoration(
-        color: colors.bgNeutralSoft,
+        color: colors.bgNeutralSubtle,
         shape: outline(),
       ),
       foregroundDecoration: ShapeDecoration(
         shape: outline(
           side: BorderSide(
-            color: colors.onSurface.withValues(alpha: _ringAlpha),
+            color: colors.textNeutralBold.withValues(alpha: _ringAlpha),
           ),
         ),
       ),

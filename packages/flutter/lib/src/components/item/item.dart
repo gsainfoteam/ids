@@ -79,8 +79,8 @@ class Item extends StatelessWidget {
           );
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final base = variant == ItemVariant.soft
-        ? colors.bgNeutralSoft
-        : colors.surface.withValues(alpha: 0);
+        ? colors.bgNeutralSubtle
+        : colors.bgNeutralSubtlest.withValues(alpha: 0);
     final separate =
         onPressed != null && children.any((child) => child is ItemContent);
     final grow = children.indexWhere((child) => child is ItemContent);
@@ -107,7 +107,7 @@ class Item extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.all(pad),
           child: DefaultTextStyle.merge(
-            style: TextStyle(color: colors.onSurface),
+            style: TextStyle(color: colors.textNeutralBold),
             child: _ItemRow(
               rule: (
                 gap: ids.dimension(_gaps[size]!),
@@ -201,7 +201,7 @@ class ItemMedia extends StatelessWidget {
               child: DecoratedBox(
                 decoration: ShapeDecoration(
                   color: variant == ItemVariant.soft
-                      ? colors.bgNeutralSoft
+                      ? colors.bgNeutralSubtle
                       : null,
                   shape: ids.shape(
                     side: variant == ItemVariant.outline
@@ -210,7 +210,10 @@ class ItemMedia extends StatelessWidget {
                   ),
                 ),
                 child: IconTheme.merge(
-                  data: IconThemeData(size: side / 2, color: colors.onSurface),
+                  data: IconThemeData(
+                    size: side / 2,
+                    color: colors.textNeutralBold,
+                  ),
                   child: child is Image
                       ? coveringItsBox(child!)
                       : Center(child: child),
@@ -259,7 +262,7 @@ class ItemTitle extends StatelessWidget {
     final size = _ItemScope.sizeOf(context, 'ItemTitle');
     final ids = IdsProvider.of(context);
     return DefaultTextStyle(
-      style: ids.textStyle(_styles[size]!, color: ids.colors.onSurface),
+      style: ids.textStyle(_styles[size]!, color: ids.colors.textNeutralBold),
       maxLines: truncate ? 1 : null,
       softWrap: !truncate,
       overflow: truncate ? TextOverflow.ellipsis : TextOverflow.clip,

@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
-import 'package:ids_flutter/src/color/oklch.dart';
 
 import 'test_theme.dart';
 
@@ -316,7 +315,7 @@ void main() {
       expect(fill(tester), theme.bgDanger);
 
       await pump(tester, const Badge.count(count: 3));
-      expect(fill(tester), theme.onSurface);
+      expect(fill(tester), theme.bgNeutralBold);
     });
 
     testWidgets('soft takes the soft fill of its scheme', (tester) async {
@@ -330,28 +329,8 @@ void main() {
         ),
       );
       final theme = IdsProvider.of(tester.element(find.byType(Badge))).colors;
-      expect(fill(tester), theme.bgDangerSoft);
+      expect(fill(tester), theme.bgDangerSubtle);
     });
-
-    testWidgets(
-      'neutral soft mixes 16% of on-surface into the surface in oklab',
-      (tester) async {
-        await pump(
-          tester,
-          const Badge.count(
-            count: 3,
-            variant: BadgeVariant.soft,
-            colorScheme: IdsColorScheme.neutral,
-            child: _anchor,
-          ),
-        );
-        final color = fill(tester);
-        expect(
-          [color.r, color.g, color.b].map((c) => (c * 255).round()),
-          orderedEquals([213, 213, 213]),
-        );
-      },
-    );
 
     testWidgets('outline draws on the surface', (tester) async {
       await pump(
@@ -364,7 +343,7 @@ void main() {
         ),
       );
       final theme = IdsProvider.of(tester.element(find.byType(Badge))).colors;
-      expect(fill(tester), theme.surface);
+      expect(fill(tester), theme.bgNeutralSubtlest);
     });
 
     for (final mode in [IdsMode.light, IdsMode.dark]) {
@@ -390,24 +369,19 @@ void main() {
             final neutral = scheme == IdsColorScheme.neutral;
             final (background, foreground, edge) = switch (variant) {
               BadgeVariant.solid => (
-                neutral ? colors.onSurface : colors['bg-$family'],
-                neutral ? colors.surface : colors['text-on-$family'],
+                neutral ? colors.bgNeutralBold : colors['bg-$family'],
+                neutral ? colors.textOnNeutralBold : colors['text-on-$family'],
                 null,
               ),
               BadgeVariant.soft => (
-                neutral
-                    ? mixOklab(colors.surface, colors.onSurface, 0.16)
-                    : colors['bg-$family-soft'],
-                neutral ? colors.onSurface : colors['text-on-$family-soft'],
+                colors['bg-$family-subtle'],
+                colors['text-on-$family-subtle'],
                 null,
               ),
               BadgeVariant.outline => (
-                colors.surface,
-                neutral ? colors.onSurface : colors['text-$family'],
-                BorderSide(
-                  color: (neutral ? colors.onSurface : colors['border-$family'])
-                      .withValues(alpha: 0.45),
-                ),
+                colors.bgNeutralSubtlest,
+                neutral ? colors.textNeutralBold : colors['text-$family'],
+                BorderSide(color: colors.borderNeutral),
               ),
             };
             final reason = '$family ${variant.name}';

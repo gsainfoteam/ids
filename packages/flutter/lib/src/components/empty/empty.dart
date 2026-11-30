@@ -75,7 +75,7 @@ class _EmptyState extends State<Empty> {
             : AlignmentDirectional.topStart,
         heightFactor: 1,
         child: DefaultTextStyle.merge(
-          style: TextStyle(color: colors.onSurface),
+          style: TextStyle(color: colors.textNeutralBold),
           textAlign: centered ? TextAlign.center : TextAlign.start,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -108,7 +108,7 @@ class _EmptyState extends State<Empty> {
         ),
         EmptyVariant.soft => DecoratedBox(
           decoration: ShapeDecoration(
-            color: colors.bgNeutralSoft,
+            color: colors.bgNeutralSubtle,
             shape: ids.shape(radius: ids.radius.container),
           ),
           child: body,
@@ -164,15 +164,15 @@ class EmptyMedia extends StatelessWidget {
             decoration: ShapeDecoration(
               color: variant == EmptyMediaVariant.soft
                   ? (scope.variant == EmptyVariant.soft
-                        ? colors.surface
-                        : colors.bgNeutralSoft)
+                        ? colors.bgNeutralSubtlest
+                        : colors.bgNeutralSubtle)
                   : null,
               shape: outline,
             ),
             child: IconTheme.merge(
               data: IconThemeData(
                 size: ids.dimension(_icons[scope.size]!),
-                color: colors.onSurface,
+                color: colors.textNeutralBold,
               ),
               child: glyph is Image
                   ? coveringItsBox(glyph)
@@ -206,7 +206,7 @@ class EmptyTitle extends StatelessWidget {
     final size = _EmptyScope.of(context, 'EmptyTitle').size;
     final ids = IdsProvider.of(context);
     final title = DefaultTextStyle.merge(
-      style: ids.textStyle(_styles[size]!, color: ids.colors.onSurface),
+      style: ids.textStyle(_styles[size]!, color: ids.colors.textNeutralBold),
       child: child,
     );
     return headingLevel == null

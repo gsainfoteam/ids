@@ -65,7 +65,7 @@ class AvatarGroup extends StatelessWidget {
           softWrap: false,
           style: TextStyle(
             fontSize: math.max(min, box.maxWidth * factor),
-            color: IdsProvider.of(context).colors.onSurface,
+            color: IdsProvider.of(context).colors.textNeutralBold,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
           child:

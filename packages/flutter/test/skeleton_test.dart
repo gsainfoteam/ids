@@ -396,19 +396,19 @@ void main() {
 
     for (final mode in [IdsMode.light, IdsMode.dark]) {
       testWidgets(
-        'pulses from bgNeutralSoft to bgNeutralSoftHover (${mode.name})',
+        'pulses from bgNeutralSubtle to bgNeutralSubtler (${mode.name})',
         (tester) async {
           await pump(tester, const Skeleton(), mode: mode);
           final colors = IdsProvider.of(
             tester.element(find.byType(Skeleton)),
           ).colors;
-          expect(painted(), paints..path(color: colors.bgNeutralSoft));
+          expect(painted(), paints..path(color: colors.bgNeutralSubtle));
 
           await tester.pump(const Duration(seconds: 1));
-          expect(painted(), paints..path(color: colors.bgNeutralSoftHover));
+          expect(painted(), paints..path(color: colors.bgNeutralSubtler));
 
           await tester.pump(const Duration(seconds: 1));
-          expect(painted(), paints..path(color: colors.bgNeutralSoft));
+          expect(painted(), paints..path(color: colors.bgNeutralSubtle));
         },
       );
     }

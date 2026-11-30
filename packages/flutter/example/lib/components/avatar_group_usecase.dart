@@ -143,7 +143,7 @@ final avatarGroupUseCases = [
               title: 'Any background',
               description: '겹친 쪽은 투명하게 오려내므로 어떤 배경에서도 틈이 배경색 그대로 보입니다.',
               children: [
-                _onBackground('muted', color: theme.bgNeutralSoft),
+                _onBackground('muted', color: theme.bgNeutralSubtle),
                 _onBackground('primary', color: theme.bgPrimary),
                 _onBackground(
                   'gradient',

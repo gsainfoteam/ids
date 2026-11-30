@@ -32,16 +32,16 @@ WidgetbookComponent docs(
                 brightness: scope.isDark ? Brightness.dark : Brightness.light,
                 fontFamily: ids.IdsTypography.sansFontFamily,
                 package: ids.IdsTypography.sansFontPackage,
-                iconTheme: IconThemeData(color: theme.onSurface),
+                iconTheme: IconThemeData(color: theme.textNeutralBold),
               ),
               child: Builder(
                 builder: (context) => Material(
-                  color: theme.surface,
+                  color: theme.bgNeutralSubtlest,
                   textStyle: Theme.of(context).textTheme.bodyLarge!.copyWith(
                     fontSize: 16,
                     height: 1.5,
                     letterSpacing: 0,
-                    color: theme.onSurface,
+                    color: theme.textNeutralBold,
                   ),
                   child: SizedBox.expand(
                     child: SingleChildScrollView(
@@ -372,7 +372,7 @@ class StandInButton extends StatelessWidget {
       ids.IdsVariant.solid || ids.IdsVariant.glossy => FilledButton.new,
       ids.IdsVariant.soft => FilledButton.tonal,
       ids.IdsVariant.outline => OutlinedButton.new,
-      ids.IdsVariant.ghost => TextButton.new,
+      ids.IdsVariant.ghost || ids.IdsVariant.transparent => TextButton.new,
     };
     return button(onPressed: onPressed, style: style, child: label);
   }

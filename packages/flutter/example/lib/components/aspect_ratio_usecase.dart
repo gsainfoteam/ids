@@ -159,7 +159,7 @@ class _Tile extends StatelessWidget {
     final theme = ids.IdsProvider.of(context).colors;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.bgPrimarySoft,
+        color: theme.bgPrimarySubtle,
         borderRadius: BorderRadius.circular(
           ids.IdsProvider.of(context).radius.standard,
         ),
@@ -168,7 +168,7 @@ class _Tile extends StatelessWidget {
         child: Text(
           label,
           style: ids.IdsTypography.bodyB3Medium.copyWith(
-            color: theme.textOnPrimarySoft,
+            color: theme.textOnPrimarySubtle,
           ),
         ),
       ),
@@ -189,7 +189,7 @@ class _Rounded extends StatelessWidget {
     ),
     child: muted
         ? ColoredBox(
-            color: ids.IdsProvider.of(context).colors.bgNeutralSoft,
+            color: ids.IdsProvider.of(context).colors.bgNeutralSubtle,
             child: child,
           )
         : child,

@@ -111,7 +111,7 @@ final spinnerUseCases = [
           description: '색은 currentColor입니다.',
           children: [
             const ShowcaseRow(
-              label: 'on-surface',
+              label: 'text-neutral-bold',
               children: [ids.Spinner(size: ids.IdsSize.standard)],
             ),
             ShowcaseRow(
@@ -263,7 +263,9 @@ class _AnnouncementState extends State<_Announcement> {
       ),
       if (_loading)
         IconTheme.merge(
-          data: IconThemeData(color: ids.IdsProvider.of(context).colors.textNeutral),
+          data: IconThemeData(
+            color: ids.IdsProvider.of(context).colors.textNeutral,
+          ),
           child: const ids.Spinner(semanticLabel: '댓글을 불러오는 중'),
         )
       else

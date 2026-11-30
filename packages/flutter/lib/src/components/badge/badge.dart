@@ -8,7 +8,6 @@ import '../../../tokens/ids_color_roles.dart';
 import '../../../tokens/ids_enums.dart';
 import '../../../tokens/ids_motion.dart';
 import '../../../tokens/ids_typography.dart';
-import '../../color/oklch.dart';
 import '../avatar/avatar.dart';
 import '../avatar/avatar_scope.dart';
 
@@ -83,8 +82,6 @@ class Badge extends StatelessWidget {
 
   static const _circularInset = 0.146;
   static const _ringWidth = 2.0;
-  static const _outlineAlpha = 0.45;
-  static const _tintAmount = 0.16;
   static const _dotSizes = {IdsSize.standard: 10.0, IdsSize.tiny: 8.0};
   static const _heights = {IdsSize.standard: 20.0, IdsSize.tiny: 16.0};
   static const _paddings = {IdsSize.standard: 6.0, IdsSize.tiny: 4.0};
@@ -121,22 +118,21 @@ class Badge extends StatelessWidget {
     final family = scheme.name;
     return switch (variant) {
       BadgeVariant.solid => (
-        background: neutral ? colors.onSurface : colors['bg-$family'],
-        foreground: neutral ? colors.surface : colors['text-on-$family'],
+        background: neutral ? colors.bgNeutralBold : colors['bg-$family'],
+        foreground: neutral
+            ? colors.textOnNeutralBold
+            : colors['text-on-$family'],
         edge: null,
       ),
       BadgeVariant.soft => (
-        background: neutral
-            ? mixOklab(colors.surface, colors.onSurface, _tintAmount)
-            : colors['bg-$family-soft'],
-        foreground: neutral ? colors.onSurface : colors['text-on-$family-soft'],
+        background: colors['bg-$family-subtle'],
+        foreground: colors['text-on-$family-subtle'],
         edge: null,
       ),
       BadgeVariant.outline => (
-        background: colors.surface,
-        foreground: neutral ? colors.onSurface : colors['text-$family'],
-        edge: (neutral ? colors.onSurface : colors['border-$family'])
-            .withValues(alpha: _outlineAlpha),
+        background: colors.bgNeutralSubtlest,
+        foreground: neutral ? colors.textNeutralBold : colors['text-$family'],
+        edge: colors.borderNeutral,
       ),
     };
   }
@@ -174,7 +170,7 @@ class Badge extends StatelessWidget {
         shape: StadiumBorder(
           side: attached
               ? BorderSide(
-                  color: roles.surface,
+                  color: roles.bgNeutralSubtlest,
                   width: _ringWidth,
                   strokeAlign: BorderSide.strokeAlignOutside,
                 )

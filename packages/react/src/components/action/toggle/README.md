@@ -2,7 +2,7 @@
 
 눌린 상태를 유지하는 버튼입니다. 서식 툴바의 굵게, 보기 전환, 사이드바 열기처럼 켜고 끄는 명령에 씁니다.
 
-- **꺼지면 조용하게.** 꺼진 토글은 배경이 없고, 켜지면 hover 보다 한 단계 진한 회색으로 채워져 hover 와 구별됩니다. 테마 색으로 강조하려면 `soft` 나 `solid` 를 고릅니다.
+- **꺼지면 조용하게.** 꺼진 토글은 배경이 없고, 켜지면 글자색 층을 press 세기(`state-press`, 10%)로 얹어 hover(`state-hover`, 6%)와 구별됩니다. 테마 색으로 강조하려면 `soft` 나 `solid` 를 고릅니다.
 - **상태가 DOM 에.** `aria-pressed` 로 스크린 리더에 알리고, 같은 상태가 `data-pressed` 로 붙어 CSS 만으로 꾸밀 수 있습니다.
 - **제어와 비제어.** `defaultPressed` 로 두거나 `pressed` 와 `onPressedChange` 로 제어합니다.
 - **취소할 수 있는 클릭.** `onClick` 이 먼저 돌고, 거기서 `preventDefault` 하면 상태가 바뀌지 않습니다.
@@ -45,6 +45,7 @@ import { Toggle } from '@gsainfoteam/ids-react';
 
 - 꺼진 모습은 모두 같고 `outline` 만 테두리가 있습니다. variant 는 켜진 모습의 강도입니다.
 - `glossy` 는 켜진 모습이 Button 의 `glossy` 와 같습니다. 꺼져 있을 때는 다른 variant 처럼 배경이 없습니다.
+- `transparent` 는 없습니다. 배경 없이 글자 색만 바뀌면 켜짐을 색으로만 알리게 됩니다. 배경 없는 토글은 IconToggle 의 `transparent` 에 채운 아이콘을 씁니다.
 - `colorScheme` 을 주면 `soft`, `solid`, `glossy` 가 그 색으로 켜지고, 상태 색에서는 꺼진 글자도 그 색입니다.
 
 ## 아이콘
@@ -77,6 +78,7 @@ import { Toggle } from '@gsainfoteam/ids-react';
 | `disabled`     | `data-disabled`      | 비활성               |
 
 - 켜진 토글에는 `data-hovered` 와 `data-active` 가 붙지 않습니다. 켜진 배경이 hover 배경과 다투지 않게 하기 위해서입니다.
+- 켜진 동안 올리거나 누르면 `data-pressed-hovered`, `data-pressed-active` 가 붙습니다. `data-hovered`, `data-active` 는 켜진 동안 붙지 않습니다.
 - 루트에는 `data-variant`, `data-size` 가 붙고, `ToggleGroup` 안에서는 `data-value` 도 붙습니다.
 
 ## 키보드

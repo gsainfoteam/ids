@@ -25,7 +25,7 @@ class _Code extends StatelessWidget {
     text,
     style: TextStyle(
       inherit: false,
-      color: ids.IdsProvider.of(context).colors.onSurface,
+      color: ids.IdsProvider.of(context).colors.textNeutralBold,
       fontFamily: 'monospace',
       fontFamilyFallback: const ['Menlo', 'Consolas'],
       fontSize: ids.IdsTypography.bodyB3Regular.fontSize,

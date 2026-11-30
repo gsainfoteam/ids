@@ -14,7 +14,7 @@ class _Panel extends StatelessWidget {
     width: 96,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      color: ids.IdsProvider.of(context).colors.bgNeutralSoft,
+      color: ids.IdsProvider.of(context).colors.bgNeutralSubtle,
       borderRadius: BorderRadius.circular(
         ids.IdsProvider.of(context).radius.standard,
       ),

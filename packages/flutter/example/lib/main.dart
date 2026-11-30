@@ -10,6 +10,7 @@ import 'components/card_usecase.dart';
 import 'components/divider_usecase.dart';
 import 'components/empty_usecase.dart';
 import 'components/field_usecase.dart';
+import 'components/item_group_usecase.dart';
 import 'components/item_usecase.dart';
 import 'components/label_usecase.dart';
 import 'components/skeleton_usecase.dart';
@@ -33,6 +34,7 @@ final directories = [
       docs('Card', cardUseCases),
       docs('Empty', emptyUseCases),
       docs('Item', itemUseCases),
+      docs('ItemGroup', itemGroupUseCases),
     ],
   ),
   WidgetbookFolder(

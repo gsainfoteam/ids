@@ -36,11 +36,6 @@ class Card extends StatelessWidget {
     IdsSize.standard: IdsTypography.bodyB3Regular,
     IdsSize.tiny: IdsTypography.captionC1Regular,
   };
-  static const _shadow = BoxShadow(
-    color: Color(0x0D000000),
-    offset: Offset(0, 1),
-    blurRadius: 2,
-  );
 
   bool get _interactive => onPressed != null;
 
@@ -90,9 +85,9 @@ class Card extends StatelessWidget {
     final pad = ids.dimension(_paddings[size]!);
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final base = switch (variant) {
-      CardVariant.outline => colors.surface,
-      CardVariant.soft => colors.bgNeutralSoft,
-      CardVariant.ghost => colors.surface.withValues(alpha: 0),
+      CardVariant.outline => ids.componentColors.bgPanel,
+      CardVariant.soft => colors.bgNeutralSubtle,
+      CardVariant.ghost => colors.bgNeutralSubtlest.withValues(alpha: 0),
     };
     ShapeBorder outline(BorderSide side) =>
         ids.shape(radius: ids.radius.container, side: side);
@@ -103,7 +98,9 @@ class Card extends StatelessWidget {
       decoration: ShapeDecoration(
         color: SurfaceLayer.over(base, colors, state),
         shape: outline(FocusRing.around(colors, state)),
-        shadows: [if (variant == CardVariant.outline) _shadow],
+        shadows: variant == CardVariant.outline
+            ? ids.componentShadows.shadowPanel
+            : const [],
       ),
       foregroundDecoration: variant == CardVariant.outline
           ? ShapeDecoration(
@@ -111,7 +108,7 @@ class Card extends StatelessWidget {
             )
           : null,
       child: DefaultTextStyle.merge(
-        style: ids.textStyle(_textStyles[size]!, color: colors.onSurface),
+        style: ids.textStyle(_textStyles[size]!, color: colors.textNeutralBold),
         child: _CardBody(
           gap: pad,
           growing: {
@@ -201,7 +198,7 @@ class CardTitle extends StatelessWidget {
       child: DefaultTextStyle.merge(
         style: ids.textStyle(
           _styles[_CardScope.sizeOf(context, 'CardTitle')]!,
-          color: ids.colors.onSurface,
+          color: ids.colors.textNeutralBold,
         ),
         child: child,
       ),

@@ -193,7 +193,7 @@ final skeletonUseCases = [
               ],
             ),
             ShowcaseRow(
-              label: 'Item.Group',
+              label: 'ItemGroup',
               children: [
                 SizedBox(
                   width: 320,

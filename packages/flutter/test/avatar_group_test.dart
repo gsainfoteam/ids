@@ -256,7 +256,7 @@ void main() {
           DefaultTextStyle.of(tester.element(find.text('+2'))).style.color,
           IdsProvider.of(
             tester.element(find.byType(AvatarGroup)),
-          ).colors.onSurface,
+          ).colors.textNeutralBold,
         );
       });
     }

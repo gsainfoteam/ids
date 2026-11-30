@@ -602,10 +602,10 @@ void main() {
         tester,
         const Item(variant: ItemVariant.soft, children: [_content]),
       );
-      expect(surfaceOf(tester).color, theme.bgNeutralSoft);
+      expect(surfaceOf(tester).color, theme.bgNeutralSubtle);
     });
 
-    testWidgets('a selected row lays 6%, 10% hovered, 8% pressed', (
+    testWidgets('a selected row keeps the press layer under hover and press', (
       tester,
     ) async {
       await pump(
@@ -614,21 +614,21 @@ void main() {
       );
       final theme = themeOf(tester);
       Color layer(double alpha) => Color.alphaBlend(
-        theme.onSurface.withValues(alpha: alpha),
-        theme.surface.withValues(alpha: 0),
+        theme.textNeutralBold.withValues(alpha: alpha),
+        theme.bgNeutralSubtlest.withValues(alpha: 0),
       );
-      expect(surfaceOf(tester).color, layer(0.06));
+      expect(surfaceOf(tester).color, layer(IdsStateOpacity.press));
 
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       addTearDown(mouse.removePointer);
       await mouse.addPointer(location: Offset.zero);
       await mouse.moveTo(tester.getCenter(find.byType(Item)));
       await tester.pumpAndSettle();
-      expect(surfaceOf(tester).color, layer(0.10));
+      expect(surfaceOf(tester).color, layer(IdsStateOpacity.press));
 
       await mouse.down(tester.getCenter(find.byType(Item)));
       await tester.pumpAndSettle();
-      expect(surfaceOf(tester).color, layer(0.08));
+      expect(surfaceOf(tester).color, layer(IdsStateOpacity.press));
       await mouse.up();
     });
 
