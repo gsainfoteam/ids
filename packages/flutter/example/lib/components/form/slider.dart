@@ -1,0 +1,424 @@
+import 'package:flutter/material.dart' hide Slider;
+import 'package:ids_flutter/ids.dart';
+import 'package:widgetbook/widgetbook.dart' hide Field;
+
+import '../../catalog/showcase.dart';
+import '../../catalog/strings.dart';
+
+Widget _single({
+  double initial = 50,
+  double min = 0,
+  double max = 100,
+  double step = 1,
+  Axis orientation = Axis.horizontal,
+  IdsSize? size,
+  bool enabled = true,
+  bool readOnly = false,
+  bool invalid = false,
+  String Function(double value)? formatLabel,
+  String? semanticLabel,
+  SliderMarks? marks,
+}) => Controlled<double>(
+  initial: initial,
+  builder: (value, onChanged) => Slider(
+    value: value,
+    onChanged: enabled ? onChanged : null,
+    min: min,
+    max: max,
+    step: step,
+    orientation: orientation,
+    size: size,
+    readOnly: readOnly,
+    invalid: invalid,
+    formatLabel: formatLabel,
+    semanticLabel: semanticLabel,
+    marks: marks,
+  ),
+);
+
+Widget _range({
+  RangeValues initial = const RangeValues(20, 70),
+  Axis orientation = Axis.horizontal,
+  IdsSize? size,
+  String? semanticLabel,
+}) => Controlled<RangeValues>(
+  initial: initial,
+  builder: (values, onChanged) => Slider.range(
+    values: values,
+    onChanged: onChanged,
+    orientation: orientation,
+    size: size,
+    semanticLabel: semanticLabel,
+  ),
+);
+
+final slider = WidgetbookComponent(
+  name: 'Slider',
+  useCases: [
+    WidgetbookUseCase(
+      name: 'Playground',
+      builder: (context) {
+        final min = context.knobs.double.input(label: 'min', initialValue: 0);
+        final max = context.knobs.double.input(label: 'max', initialValue: 100);
+        final step = context.knobs.double.input(label: 'step', initialValue: 1);
+        return Padding(
+          padding: EdgeInsets.only(top: context.dimension(32)),
+          child: SizedBox(
+            width: context.dimension(320),
+            child: _single(
+              orientation: context.knobs.object.segmented(
+                label: 'orientation',
+                options: Axis.values.reversed.toList(),
+                labelBuilder: (axis) => axis.name,
+              ),
+              size: context.knobs.objectOrNull.segmented(
+                label: 'size',
+                options: IdsSize.values,
+                labelBuilder: (size) => size.name,
+                defaultToNull: true,
+              ),
+              enabled: context.knobs.boolean(
+                label: 'onChanged',
+                initialValue: true,
+              ),
+              readOnly: context.knobs.boolean(label: 'readOnly'),
+              invalid: context.knobs.boolean(label: 'invalid'),
+              min: min,
+              max: max > min ? max : min + 1,
+              step: step > 0 ? step : 1,
+              marks: context.knobs.boolean(label: 'marks')
+                  ? const SliderMarks()
+                  : null,
+              semanticLabel: context.knobs.stringOrNull(
+                label: 'semanticLabel',
+                initialValue: context.strings.demo.slider.volume,
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
+      name: 'Usage',
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(top: context.dimension(32)),
+        child: SizedBox(
+          width: context.dimension(320),
+          child: Field(
+            children: [
+              FieldLabel(child: Text(context.strings.demo.slider.volume)),
+              _single(
+                initial: 40,
+                semanticLabel: context.strings.demo.slider.volume,
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Gallery',
+      builder: (context) {
+        final strings = context.strings.demo.slider;
+        final width = context.dimension(256);
+        return Showcase(
+          children: [
+            ShowcaseSection(
+              title: 'Size × Mode',
+              children: [
+                ShowcaseMatrix(
+                  rows: IdsSize.values,
+                  columns: const ['single', 'range'],
+                  builder: (size, mode) => SizedBox(
+                    width: width,
+                    child: mode == 'range'
+                        ? _range(
+                            size: size,
+                            semanticLabel: '${size.name} range',
+                          )
+                        : _single(
+                            initial: 40,
+                            size: size,
+                            semanticLabel: '${size.name} single',
+                          ),
+                  ),
+                ),
+              ],
+            ),
+            ShowcaseSection(
+              title: 'States',
+              children: [
+                for (final (label, invalid, enabled, readOnly) in const [
+                  ('invalid', true, true, false),
+                  ('disabled', false, false, false),
+                  ('readOnly', false, true, true),
+                ])
+                  ShowcaseRow(
+                    label: label,
+                    children: [
+                      SizedBox(
+                        width: width,
+                        child: _single(
+                          initial: 60,
+                          invalid: invalid,
+                          enabled: enabled,
+                          readOnly: readOnly,
+                          semanticLabel: label,
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            ShowcaseSection(
+              title: 'Marks and labels',
+              children: [
+                ShowcaseRow(
+                  label: 'marks',
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: _single(
+                        step: 25,
+                        formatLabel: (value) => '${value.toInt()}%',
+                        semanticLabel: strings.steps,
+                        marks: const SliderMarks(
+                          children: [
+                            SliderMark(value: 0),
+                            SliderMark(value: 25),
+                            SliderMark(value: 50),
+                            SliderMark(value: 75),
+                            SliderMark(value: 100),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                ShowcaseRow(
+                  label: 'step ticks',
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: _single(
+                        initial: 3,
+                        max: 10,
+                        semanticLabel: strings.ticks,
+                        marks: const SliderMarks(),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            ShowcaseSection(
+              title: 'Layout',
+              children: [
+                ShowcaseRow(
+                  label: 'vertical',
+                  children: [
+                    SizedBox(
+                      height: context.dimension(192),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: context.dimension(32),
+                        children: [
+                          _single(
+                            initial: 60,
+                            orientation: Axis.vertical,
+                            semanticLabel: strings.vertical,
+                          ),
+                          _range(
+                            initial: const RangeValues(20, 80),
+                            orientation: Axis.vertical,
+                            semanticLabel: strings.verticalRange,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                ShowcaseRow(
+                  label: 'rtl',
+                  children: [
+                    Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: SizedBox(
+                        width: width,
+                        child: _single(
+                          initial: 30,
+                          semanticLabel: strings.fromTheRight,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                ShowcaseRow(
+                  label: 'Field',
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: Field(
+                        children: [
+                          FieldLabel(child: Text(strings.brightness)),
+                          _single(
+                            initial: 70,
+                            semanticLabel: strings.brightness,
+                          ),
+                          FieldHint(child: Text(strings.screenBrightness)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    ),
+
+    WidgetbookUseCase(
+      name: 'Choose a range',
+      builder: (context) => Example(
+        description: context.strings.examples.slider.chooseARange,
+        child: Padding(
+          padding: EdgeInsets.only(top: context.dimension(32)),
+          child: SizedBox(
+            width: context.dimension(320),
+            child: Controlled<RangeValues>(
+              initial: const RangeValues(40, 60),
+              builder: (values, onChanged) => Slider.range(
+                values: values,
+                onChanged: onChanged,
+                step: 5,
+                semanticLabel: context.strings.demo.slider.priceRange,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Save when the drag ends',
+      builder: (context) => Example(
+        description: context.strings.examples.slider.saveWhenTheDragEnds,
+        child: Padding(
+          padding: EdgeInsets.only(top: context.dimension(32)),
+          child: SizedBox(
+            width: context.dimension(320),
+            child: Controlled<(double, double?)>(
+              initial: (50, null),
+              builder: (state, onChanged) => Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: context.dimension(12),
+                children: [
+                  Slider(
+                    value: state.$1,
+                    onChanged: (value) => onChanged((value, state.$2)),
+                    onChangeEnd: (value) => onChanged((state.$1, value)),
+                    semanticLabel: context.strings.demo.slider.volume,
+                  ),
+                  if (state.$2 case final saved?)
+                    Text(
+                      context.strings.demo.slider.saved(value: saved.round()),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Label the steps',
+      builder: (context) {
+        final strings = context.strings.demo.slider;
+        final names = ['', strings.easy, '', strings.normal, '', strings.hard];
+        return Example(
+          description: context.strings.examples.slider.labelTheSteps,
+          child: SizedBox(
+            width: context.dimension(320),
+            child: _single(
+              initial: 3,
+              min: 1,
+              max: 5,
+              formatLabel: (value) => names[value.round()],
+              semanticLabel: strings.difficulty,
+              marks: const SliderMarks(
+                children: [
+                  SliderMark(value: 1),
+                  SliderMark(value: 3),
+                  SliderMark(value: 5),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
+      name: 'Show the value while dragging',
+      builder: (context) => Example(
+        description: context.strings.examples.slider.showTheValueWhileDragging,
+        child: Padding(
+          padding: EdgeInsets.only(top: context.dimension(32)),
+          child: SizedBox(
+            width: context.dimension(320),
+            child: _single(
+              formatLabel: (value) => '${value.round()}%',
+              semanticLabel: context.strings.demo.slider.brightness,
+            ),
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Place it vertically',
+      builder: (context) => Example(
+        description: context.strings.examples.slider.placeItVertically,
+        child: SizedBox(
+          height: context.dimension(192),
+          child: _single(
+            initial: 60,
+            orientation: Axis.vertical,
+            semanticLabel: context.strings.demo.slider.vertical,
+          ),
+        ),
+      ),
+    ),
+  ],
+);
+
+final sliderChecks = WidgetbookComponent(
+  name: 'Slider',
+  useCases: [
+    WidgetbookUseCase(
+      name: 'Keyboard',
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(top: context.dimension(32)),
+        child: SizedBox(
+          width: context.dimension(320),
+          child: _single(semanticLabel: context.strings.demo.slider.volume),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Right to left',
+      builder: (context) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.only(top: context.dimension(32)),
+          child: SizedBox(
+            width: context.dimension(320),
+            child: _single(
+              initial: 20,
+              semanticLabel: context.strings.demo.slider.rightToLeft,
+            ),
+          ),
+        ),
+      ),
+    ),
+  ],
+);

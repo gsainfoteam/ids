@@ -16,6 +16,7 @@ import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/form/radio.dart';
 import 'components/form/radio_group.dart';
+import 'components/form/slider.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
 import 'components/typography/label.dart';
@@ -26,7 +27,10 @@ final directories = <WidgetbookNode>[
     name: 'Components',
     isInitiallyExpanded: true,
     children: [
-      WidgetbookFolder(name: 'Form', children: [field, radio, radioGroup]),
+      WidgetbookFolder(
+        name: 'Form',
+        children: [field, radio, radioGroup, slider],
+      ),
       WidgetbookFolder(
         name: 'Data',
         children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
@@ -44,7 +48,10 @@ final directories = <WidgetbookNode>[
     name: 'Checks',
     isInitiallyExpanded: false,
     children: [
-      WidgetbookFolder(name: 'Form', children: [fieldChecks, radioGroupChecks]),
+      WidgetbookFolder(
+        name: 'Form',
+        children: [fieldChecks, radioGroupChecks, sliderChecks],
+      ),
       WidgetbookFolder(
         name: 'Data',
         children: [avatarChecks, avatarGroupChecks, badgeChecks],

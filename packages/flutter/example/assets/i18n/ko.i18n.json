@@ -238,6 +238,23 @@
       "team": "Team",
       "description": "언제든 바꿀 수 있습니다.",
       "partlyDisabled": "일부 비활성"
+    },
+    "slider": {
+      "volume": "볼륨",
+      "steps": "단계",
+      "ticks": "눈금",
+      "vertical": "세로",
+      "verticalRange": "세로 범위",
+      "fromTheRight": "오른쪽에서",
+      "brightness": "밝기",
+      "screenBrightness": "화면 밝기",
+      "priceRange": "가격 범위",
+      "difficulty": "난이도",
+      "easy": "쉬움",
+      "normal": "보통",
+      "hard": "어려움",
+      "saved": "저장된 값: {value}",
+      "rightToLeft": "오른쪽에서 왼쪽"
     }
   },
   "examples": {
@@ -319,6 +336,13 @@
     },
     "radioGroup": {
       "showAChoiceThatCannotChange": "읽기 전용이면 선택이 바뀌지 않습니다. 화살표 키로 포커스는 옮겨 다닐 수 있습니다."
+    },
+    "slider": {
+      "chooseARange": "Slider.range에 RangeValues를 주면 thumb이 둘인 범위 슬라이더입니다. 두 thumb은 서로를 넘지 않습니다.",
+      "saveWhenTheDragEnds": "저장이나 요청은 onChangeEnd에 겁니다. 트랙 어디를 눌러도 가까운 thumb이 오고 그대로 끌 수 있으며, 끄는 동안은 onChanged만, 손을 떼면 onChangeEnd가 한 번 불립니다.",
+      "labelTheSteps": "SliderMarks 안의 SliderMark가 그 값에 눈금과 라벨을 그립니다. 라벨은 formatLabel이 만들고, SliderMark에 child를 주면 그것을 씁니다. SliderMarks만 두면 step마다 눈금만 그립니다.",
+      "showTheValueWhileDragging": "thumb 위 말풍선은 포인터를 올렸을 때, 끄는 동안, 키보드 포커스가 있을 때 formatLabel로 만든 값을 띄웁니다.",
+      "placeItVertically": "orientation이 Axis.vertical이면 부모 높이를 채우고 아래가 최솟값입니다. 위아래 화살표가 값을 바꿉니다."
     }
   },
   "notes": {

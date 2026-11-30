@@ -238,6 +238,23 @@
       "team": "Team",
       "description": "You can change it at any time.",
       "partlyDisabled": "Partly disabled"
+    },
+    "slider": {
+      "volume": "Volume",
+      "steps": "Steps",
+      "ticks": "Ticks",
+      "vertical": "Vertical",
+      "verticalRange": "Vertical range",
+      "fromTheRight": "From the right",
+      "brightness": "Brightness",
+      "screenBrightness": "Screen brightness",
+      "priceRange": "Price range",
+      "difficulty": "Difficulty",
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard",
+      "saved": "Saved value: {value}",
+      "rightToLeft": "Right to left"
     }
   },
   "examples": {
@@ -319,6 +336,13 @@
     },
     "radioGroup": {
       "showAChoiceThatCannotChange": "When read only, the choice does not change. Arrow keys still move focus between radios."
+    },
+    "slider": {
+      "chooseARange": "Slider.range with RangeValues draws a range slider with two thumbs. The thumbs never pass each other.",
+      "saveWhenTheDragEnds": "Hang saves and requests on onChangeEnd. Pressing anywhere on the track brings the nearest thumb and keeps dragging it. While dragging only onChanged runs, and on release onChangeEnd runs once.",
+      "labelTheSteps": "A SliderMark inside SliderMarks draws a tick and a label at its value. formatLabel makes the label, and a child given to SliderMark replaces it. SliderMarks alone draws a tick at every step.",
+      "showTheValueWhileDragging": "The bubble above the thumb shows the value from formatLabel while the pointer is over it, while dragging and while it has keyboard focus.",
+      "placeItVertically": "With orientation Axis.vertical it fills the parent's height and the bottom is the minimum. The up and down arrows change the value."
     }
   },
   "notes": {

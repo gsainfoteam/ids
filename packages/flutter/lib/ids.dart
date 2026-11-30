@@ -14,6 +14,7 @@ export 'theme/ids_palette.dart';
 export 'theme/ids_resolved_theme.dart';
 
 export 'src/layout/ids_axis.dart';
+export 'package:flutter/material.dart' show RangeValues;
 export 'package:flutter/widgets.dart' show Spacer;
 
 export 'src/interaction/interactive.dart';
@@ -32,4 +33,5 @@ export 'src/components/progress/progress.dart';
 export 'src/components/radio/radio.dart';
 export 'src/components/radio_group/radio_group.dart';
 export 'src/components/skeleton/skeleton.dart';
+export 'src/components/slider/slider.dart';
 export 'src/components/spinner/spinner.dart';
