@@ -41,3 +41,4 @@ export 'src/components/skeleton/skeleton.dart';
 export 'src/components/spinner/spinner.dart';
 export 'src/components/text_field/text_field.dart';
 export 'src/components/toggle/toggle.dart';
+export 'src/components/toggle_group/toggle_group.dart';
