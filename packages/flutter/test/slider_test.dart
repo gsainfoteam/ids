@@ -195,6 +195,19 @@ void main() {
     await pump(tester, const Price());
     expect(find.semantics.byLabel('Start'), findsOne);
     expect(find.semantics.byLabel('End'), findsOne);
+    await pump(
+      tester,
+      Slider.range(
+        values: const RangeValues(20, 60),
+        onChanged: (_) {},
+        semanticLabel: 'price',
+        thumbSemanticLabels: (start: 'lowest', end: 'highest'),
+      ),
+    );
+    expect(find.semantics.byLabel('price'), findsOne);
+    expect(find.semantics.byLabel('lowest'), findsOne);
+    expect(find.semantics.byLabel('highest'), findsOne);
+    expect(find.semantics.byLabel('Start'), findsNothing);
     semantics.dispose();
   });
 
@@ -233,6 +246,57 @@ void main() {
     );
     expect(find.text('0%'), findsOne);
     expect(find.text('100%'), findsOne);
+    final thumb = tester.getRect(find.byType(AnimatedContainer));
+    final tick = tester.getRect(
+      find
+          .descendant(
+            of: find.byType(SliderMark),
+            matching: find.byType(ColoredBox),
+          )
+          .first,
+    );
+    expect(tick.top - thumb.bottom, 4);
+    expect(tester.getSize(find.byType(Slider)).height, 54);
+  });
+
+  testWidgets('vertical marks sit 4px past the thumb on the start side', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      await pump(
+        tester,
+        SizedBox(
+          height: 176,
+          child: Align(
+            alignment: AlignmentDirectional.topStart,
+            child: Slider(
+              value: 50,
+              orientation: Axis.vertical,
+              onChanged: (_) {},
+              semanticLabel: 'vertical',
+              marks: const SliderMarks(),
+            ),
+          ),
+        ),
+        direction: direction,
+      );
+      final thumb = tester.getRect(find.byType(AnimatedContainer));
+      final tick = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(SliderMark),
+              matching: find.byType(ColoredBox),
+            )
+            .first,
+      );
+      expect(
+        direction == TextDirection.ltr
+            ? tick.left - thumb.right
+            : thumb.left - tick.right,
+        4,
+        reason: '$direction',
+      );
+    }
   });
 
   testWidgets('follows the Figma geometry', (tester) async {

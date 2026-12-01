@@ -33,6 +33,7 @@ class Slider extends StatefulWidget {
          largeStep == null || largeStep > 0,
          'Slider: largeStep must be positive.',
        ),
+       thumbSemanticLabels = null,
        _values = [value],
        _onChanged = onChanged == null
            ? null
@@ -56,6 +57,7 @@ class Slider extends StatefulWidget {
     this.invalid = false,
     this.formatLabel,
     this.semanticLabel,
+    this.thumbSemanticLabels,
     this.marks,
   }) : assert(min < max, 'Slider: min must be less than max.'),
        assert(step > 0, 'Slider: step must be positive.'),
@@ -84,6 +86,7 @@ class Slider extends StatefulWidget {
   final bool invalid;
   final String Function(double value)? formatLabel;
   final String? semanticLabel;
+  final ({String start, String end})? thumbSemanticLabels;
   final SliderMarks? marks;
 
   @override
@@ -432,8 +435,10 @@ class _SliderState extends State<Slider> {
                         spoken: _spoken(value),
                         semanticsLabel: _range
                             ? (index == 0
-                                  ? messages.sliderStart
-                                  : messages.sliderEnd)
+                                  ? widget.thumbSemanticLabels?.start ??
+                                        messages.sliderStart
+                                  : widget.thumbSemanticLabels?.end ??
+                                        messages.sliderEnd)
                             : widget.semanticLabel,
                         readOnly: widget.readOnly,
                         onIncrease: nudge(index, value + widget.step),
@@ -452,25 +457,28 @@ class _SliderState extends State<Slider> {
 
     final marks = widget.marks;
     if (marks != null) {
-      final unboundedLength = vertical ? ids.dimension(_verticalLength) : null;
-      final flex = Flex(
-        direction: vertical ? Axis.horizontal : Axis.vertical,
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ids.dimension(_marksGap),
-        children: [
-          slider,
-          SizedBox(
-            width: vertical ? ids.dimension(_marksWidth) : null,
-            height: vertical ? null : ids.dimension(_marksHeight),
-            child: _SliderScope(slider: widget, label: _label, child: marks),
-          ),
-        ],
-      );
-      slider = LayoutBuilder(
-        builder: (context, constraints) => SizedBox(
-          height: constraints.hasBoundedHeight ? null : unboundedLength,
-          child: flex,
+      final marksStart = (cross + thumb) / 2 + ids.dimension(_marksGap);
+      final marksExtent = ids.dimension(vertical ? _marksWidth : _marksHeight);
+      final beyond = marksStart + marksExtent - cross;
+      slider = Padding(
+        padding: EdgeInsetsDirectional.only(
+          end: vertical ? beyond : 0,
+          bottom: vertical ? 0 : beyond,
+        ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            PositionedDirectional(
+              start: vertical ? marksStart : 0,
+              end: vertical ? null : 0,
+              top: vertical ? 0 : marksStart,
+              bottom: vertical ? 0 : null,
+              width: vertical ? marksExtent : null,
+              height: vertical ? null : marksExtent,
+              child: _SliderScope(slider: widget, label: _label, child: marks),
+            ),
+            slider,
+          ],
         ),
       );
     }
@@ -715,9 +723,9 @@ class SliderMarks extends StatelessWidget {
             children: [
               for (final mark in marks)
                 vertical
-                    ? Positioned(
+                    ? PositionedDirectional(
                         bottom: center(mark.value),
-                        left: 0,
+                        start: 0,
                         child: FractionalTranslation(
                           translation: const Offset(0, 0.5),
                           child: mark,
