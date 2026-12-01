@@ -479,6 +479,16 @@
       "thisWeek": "이번 주",
       "thisMonth": "이번 달",
       "passwordAndAccountClosure": "비밀번호와 탈퇴"
+    },
+    "switchControl": {
+      "airplaneMode": "비행기 모드",
+      "notifications": "알림",
+      "marketing": "마케팅 메일",
+      "email": "이메일 알림",
+      "push": "푸시 알림",
+      "terms": "약관 동의",
+      "sound": "소리",
+      "muted": "음소거"
     }
   },
   "examples": {
@@ -555,6 +565,12 @@
       "showACardWhileItLoads": "loading이면 자식은 보이지 않고 포커스와 스크린 리더에서 빠집니다. 끝나면 구조는 그대로라 화면이 밀리지 않고 자식이 다시 만들어지지 않습니다.",
       "holdTheHeightOfText": "text 모양은 글자 스타일의 줄 높이 한 칸마다 1em 막대를 그립니다. 그래서 글이 들어와도 높이가 같습니다.",
       "loadAList": "목록은 행 모양을 합성해 그리고, 끝나면 실제 Item으로 바꿉니다. 불러오는 중이라는 알림은 Spinner나 앱의 상태 문구가 한 번 맡습니다."
+    },
+    "switchControl": {
+      "turnASettingOnOrOff": "새 값은 onCheckedChange로 받아 상태에 둡니다. checked를 넘기면 부모가 값을 정합니다.",
+      "labelItWithAField": "스위치 위에 FieldLabel을 둡니다. 라벨이 스크린 리더에 스위치의 이름이 됩니다.",
+      "showAnIconInTheThumb": "SwitchThumb은 child를 받습니다. 아이콘은 손잡이 색을 따라갑니다.",
+      "reportAnInvalidSwitch": "invalid는 트랙을 danger 색으로 그립니다. required는 스위치가 켜질 때까지 Form을 막습니다."
     }
   },
   "notes": {
@@ -602,6 +618,9 @@
       "text": "줄마다 그 글자 스타일의 줄 높이 한 칸에 1em 막대를 그립니다. 여러 줄이면 마지막 줄은 60%입니다.",
       "composition": "카드와 목록 행은 모양을 합성해서 만듭니다.",
       "wrapping": "loading이면 자식의 크기 그대로 칠하고, 끝나면 같은 구조에서 자식이 보입니다."
+    },
+    "switchControl": {
+      "thumb": "켜지면 손잡이가 글의 끝 쪽에 놓입니다. 오른쪽에서 왼쪽으로 쓰는 글에서는 왼쪽으로 갑니다."
     }
   }
 }

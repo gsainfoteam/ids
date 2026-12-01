@@ -479,6 +479,16 @@
       "thisWeek": "This week",
       "thisMonth": "This month",
       "passwordAndAccountClosure": "Password and account closure"
+    },
+    "switchControl": {
+      "airplaneMode": "Airplane mode",
+      "notifications": "Notifications",
+      "marketing": "Marketing emails",
+      "email": "Email alerts",
+      "push": "Push alerts",
+      "terms": "Accept the terms",
+      "sound": "Sound",
+      "muted": "Muted"
     }
   },
   "examples": {
@@ -555,6 +565,12 @@
       "showACardWhileItLoads": "While loading, the child is hidden and kept out of focus and screen readers. When it ends the structure stays the same, so nothing shifts and the child is not rebuilt.",
       "holdTheHeightOfText": "The text shape draws a 1em bar in each line height of the text style, so the height holds when the text arrives.",
       "loadAList": "The list draws rows composed from shapes, then swaps in real Items when done. A Spinner or the app's status text announces the loading once."
+    },
+    "switchControl": {
+      "turnASettingOnOrOff": "Read the new value from onCheckedChange and keep it in your state. Pass checked to control it.",
+      "labelItWithAField": "Put a FieldLabel above the switch. The label names the switch for screen readers.",
+      "showAnIconInTheThumb": "SwitchThumb takes a child. Its icon follows the thumb color.",
+      "reportAnInvalidSwitch": "invalid draws the track in the danger scheme. required blocks a Form until the switch is on."
     }
   },
   "notes": {
@@ -602,6 +618,9 @@
       "text": "Each line draws a 1em bar in one line height of the text style. With several lines the last is 60%.",
       "composition": "Cards and list rows are composed from shapes.",
       "wrapping": "While loading, it paints the child's size as is. When it ends the child shows in the same structure."
+    },
+    "switchControl": {
+      "thumb": "The thumb sits at the logical end when on, so it moves to the left in right-to-left text."
     }
   }
 }

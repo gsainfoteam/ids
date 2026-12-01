@@ -40,6 +40,7 @@ export 'src/components/kbd/kbd.dart';
 export 'src/components/label/label.dart';
 export 'src/components/skeleton/skeleton.dart';
 export 'src/components/spinner/spinner.dart';
+export 'src/components/switch/switch.dart';
 export 'src/components/tabs/tabs.dart';
 export 'src/components/text_field/text_field.dart';
 export 'src/components/toggle/toggle.dart';

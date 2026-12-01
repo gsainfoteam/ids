@@ -25,6 +25,7 @@ import 'components/icon_toggle_usecase.dart';
 import 'components/tabs_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
+import 'components/form/switch.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
 import 'components/typography/label.dart';
@@ -39,8 +40,6 @@ final directories = <WidgetbookNode>[
         name: 'Action',
         children: [
           WidgetbookComponent(name: 'Button', useCases: buttonUseCases),
-          WidgetbookComponent(name: 'IconButton', useCases: iconButtonUseCases),
-          WidgetbookComponent(name: 'IconButton', useCases: iconButtonUseCases),
           WidgetbookComponent(
             name: 'ButtonGroup',
             useCases: buttonGroupUseCases,
@@ -49,46 +48,43 @@ final directories = <WidgetbookNode>[
             name: 'FloatingButton',
             useCases: floatingButtonUseCases,
           ),
+          WidgetbookComponent(name: 'IconButton', useCases: iconButtonUseCases),
+          WidgetbookComponent(name: 'IconToggle', useCases: iconToggleUseCases),
           WidgetbookComponent(name: 'Toggle', useCases: toggleUseCases),
           WidgetbookComponent(
             name: 'ToggleGroup',
             useCases: toggleGroupUseCases,
           ),
-          WidgetbookComponent(name: 'IconToggle', useCases: iconToggleUseCases),
         ],
       ),
-      WidgetbookFolder(name: 'Form', children: [field]),
+      WidgetbookFolder(
+        name: 'Form',
+        children: [
+          WidgetbookComponent(name: 'Checkbox', useCases: checkboxUseCases),
+          WidgetbookComponent(
+            name: 'CheckboxGroup',
+            useCases: checkboxGroupUseCases,
+          ),
+          field,
+          switchControl,
+          WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
+        ],
+      ),
       WidgetbookFolder(
         name: 'Data',
         children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
       ),
       WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
-      WidgetbookFolder(name: 'Typography', children: [label]),
       WidgetbookFolder(
         name: 'Navigation',
         children: [WidgetbookComponent(name: 'Tabs', useCases: tabsUseCases)],
       ),
       WidgetbookFolder(
-        name: 'Form',
-        children: [
-          field,
-          WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
-          WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
-          WidgetbookComponent(name: 'Checkbox', useCases: checkboxUseCases),
-          WidgetbookComponent(
-            name: 'CheckboxGroup',
-            useCases: checkboxGroupUseCases,
-          ),
-        ],
-      ),
-      WidgetbookFolder(name: 'Feedback', children: [spinner]),
-      WidgetbookFolder(name: 'Layout', children: [divider]),
-      WidgetbookFolder(
         name: 'Typography',
         children: [
-          label,
           WidgetbookComponent(name: 'Kbd', useCases: kbdUseCases),
+          label,
         ],
       ),
       WidgetbookFolder(name: 'Utility', children: [provider]),
@@ -98,7 +94,7 @@ final directories = <WidgetbookNode>[
     name: 'Checks',
     isInitiallyExpanded: false,
     children: [
-      WidgetbookFolder(name: 'Form', children: [fieldChecks]),
+      WidgetbookFolder(name: 'Form', children: [fieldChecks, switchChecks]),
       WidgetbookFolder(
         name: 'Data',
         children: [avatarChecks, avatarGroupChecks, badgeChecks],
