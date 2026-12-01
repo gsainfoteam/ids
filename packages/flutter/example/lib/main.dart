@@ -7,6 +7,7 @@ import 'components/button_usecase.dart';
 import 'components/data/avatar.dart';
 import 'components/data/avatar_group.dart';
 import 'components/data/badge.dart';
+import 'components/data/chip.dart';
 import 'components/data/card.dart';
 import 'components/data/empty.dart';
 import 'components/data/item.dart';
@@ -79,7 +80,16 @@ final directories = <WidgetbookNode>[
       ),
       WidgetbookFolder(
         name: 'Data',
-        children: [avatar, avatarGroup, badge, card, empty, item, itemGroup],
+        children: [
+          avatar,
+          avatarGroup,
+          badge,
+          card,
+          chip,
+          empty,
+          item,
+          itemGroup,
+        ],
       ),
       WidgetbookFolder(name: 'Feedback', children: [alert, skeleton, spinner]),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
@@ -112,7 +122,7 @@ final directories = <WidgetbookNode>[
       ),
       WidgetbookFolder(
         name: 'Data',
-        children: [avatarChecks, avatarGroupChecks, badgeChecks],
+        children: [avatarChecks, avatarGroupChecks, badgeChecks, chipChecks],
       ),
       WidgetbookFolder(
         name: 'Feedback',

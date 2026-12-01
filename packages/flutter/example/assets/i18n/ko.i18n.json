@@ -524,6 +524,16 @@
       "viewPlan": "요금제 보기",
       "dismiss": "닫기",
       "reopen": "알림 다시 보기"
+    },
+    "chip": {
+      "design": "디자인",
+      "engineering": "개발",
+      "research": "리서치",
+      "product": "기획",
+      "online": "온라인",
+      "starred": "즐겨찾기",
+      "long": "줄임표로 잘려야 할 만큼 아주 긴 이름표 글",
+      "reset": "태그 되돌리기"
     }
   },
   "examples": {
@@ -628,6 +638,11 @@
       "announceAStatus": "warning과 danger 알림은 바로 읽어 줍니다. 나머지는 스크린 리더가 쉴 때 읽습니다.",
       "letPeopleDismissIt": "AlertClose를 더하면 버튼이나 Escape 키로 알림을 닫을 수 있습니다. open과 onOpenChange를 넘기면 상태를 직접 들고 있습니다.",
       "offerANextStep": "AlertActions 안에 버튼을 둡니다. 줄이 좁으면 글 아래로 줄바꿈됩니다."
+    },
+    "chip": {
+      "pickTags": "Chip에 onSelectedChange(또는 selected)를 주면 토글이 됩니다. 선택된 칩은 colorScheme 색으로 채워집니다.",
+      "removeATag": "onRemove는 닫기 버튼을 더합니다. 포커스가 있을 때 Backspace와 Delete로도 칩을 지웁니다. 목록은 부모가 정합니다.",
+      "markAStatusWithADot": "children이 없는 Chip은 점입니다. semanticLabel을 주면 보조 기술이 상태를 읽습니다."
     }
   },
   "notes": {
@@ -693,6 +708,10 @@
     "alert": {
       "icon": "아이콘은 colorScheme을 따릅니다. neutral은 AlertIcon을 더하지 않으면 없습니다.",
       "variants": "solid와 soft는 테마 색을 입습니다. outline과 ghost는 중립이고 아이콘과 제목에만 색을 줍니다."
+    },
+    "chip": {
+      "states": "선택됨, 지울 수 있음, 누를 수 있음, 비활성 칩을 나란히 둡니다.",
+      "size": "standard는 높이 22px, tiny는 18px입니다."
     }
   }
 }

@@ -30,6 +30,7 @@ export 'src/components/button_group/button_group.dart';
 export 'src/components/card/card.dart';
 export 'src/components/checkbox/checkbox.dart';
 export 'src/components/checkbox_group/checkbox_group.dart';
+export 'src/components/chip/chip.dart';
 export 'src/components/divider/divider.dart';
 export 'src/components/empty/empty.dart';
 export 'src/components/field/field.dart';

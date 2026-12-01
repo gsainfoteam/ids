@@ -524,6 +524,16 @@
       "viewPlan": "View plan",
       "dismiss": "Dismiss",
       "reopen": "Show the alert again"
+    },
+    "chip": {
+      "design": "Design",
+      "engineering": "Engineering",
+      "research": "Research",
+      "product": "Product",
+      "online": "Online",
+      "starred": "Starred",
+      "long": "A very long label that has to be cut with an ellipsis",
+      "reset": "Bring the tags back"
     }
   },
   "examples": {
@@ -628,6 +638,11 @@
       "announceAStatus": "A warning or danger alert is announced right away. The others wait until the screen reader is idle.",
       "letPeopleDismissIt": "Add an AlertClose and the alert can be dismissed with its button or the Escape key. Pass open and onOpenChange to keep the state yourself.",
       "offerANextStep": "Put buttons in AlertActions. They wrap under the text when the line is narrow."
+    },
+    "chip": {
+      "pickTags": "Give a Chip onSelectedChange (or selected) and it becomes a toggle. A selected chip is filled with its color scheme.",
+      "removeATag": "onRemove adds a close button. Backspace and Delete remove the chip when it has focus. The parent decides what happens to the list.",
+      "markAStatusWithADot": "A Chip with no children is a dot. Give it semanticLabel so assistive technology reads the status."
     }
   },
   "notes": {
@@ -693,6 +708,10 @@
     "alert": {
       "icon": "The icon follows the color scheme. Neutral has none unless you add an AlertIcon.",
       "variants": "solid and soft carry the theme color. outline and ghost stay neutral and color only the icon and title."
+    },
+    "chip": {
+      "states": "Selected, removable, interactive and disabled chips side by side.",
+      "size": "standard is 22px high and tiny is 18px."
     }
   }
 }
