@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide IconButton, TextField;
+import 'package:flutter/material.dart' hide Checkbox, IconButton, TextField;
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -16,6 +16,7 @@ import 'components/icon_button_usecase.dart';
 import 'components/kbd_usecase.dart';
 import 'components/text_field_usecase.dart';
 import 'components/button_group_usecase.dart';
+import 'components/checkbox_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -53,6 +54,8 @@ final directories = <WidgetbookNode>[
         children: [
           field,
           WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
+          WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
+          WidgetbookComponent(name: 'Checkbox', useCases: checkboxUseCases),
         ],
       ),
       WidgetbookFolder(name: 'Feedback', children: [spinner]),

@@ -163,7 +163,7 @@ controlSurface(
     (true, _) => status ? roles.softHover : colors.bgNeutralSoftHover,
     (_, true) => status ? roles.soft : colors.bgNeutralSoft,
     _ when variant == IdsVariant.outline =>
-      toggle ? colors.bgSurface : outlineControlBackground(theme),
+      toggle ? colors.bgSurface : theme.componentColors.bgControlOutline,
     _ => _transparent,
   };
 

@@ -9,6 +9,7 @@ class Field extends StatefulWidget {
   const Field({
     super.key,
     this.size = IdsSize.standard,
+    this.orientation = Axis.vertical,
     this.required = false,
     this.disabled = false,
     this.invalid = false,
@@ -16,6 +17,7 @@ class Field extends StatefulWidget {
   });
 
   final IdsSize size;
+  final Axis orientation;
   final bool required;
   final bool disabled;
   final bool invalid;
@@ -118,13 +120,36 @@ class _FieldState extends State<Field> {
         child: DefaultTextStyle(
           style: theme.textStyle(style, color: theme.colors.textNeutralStrong),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: widget.orientation == Axis.horizontal
+                ? MainAxisSize.min
+                : MainAxisSize.max,
+            crossAxisAlignment: widget.orientation == Axis.horizontal
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.stretch,
             spacing: theme.dimension(8),
-            children: [
-              for (final child in widget.children)
-                if (!(invalid ? child is FieldHint : child is FieldError))
-                  child,
-            ],
+            children: widget.orientation == Axis.horizontal
+                ? [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: theme.dimension(8),
+                      children: [
+                        for (final child in widget.children)
+                          if (child is! FieldDescription &&
+                              child is! FieldHint &&
+                              child is! FieldError)
+                            Flexible(child: child),
+                      ],
+                    ),
+                    for (final child in widget.children)
+                      if (child is FieldDescription ||
+                          (invalid ? child is FieldError : child is FieldHint))
+                        child,
+                  ]
+                : [
+                    for (final child in widget.children)
+                      if (!(invalid ? child is FieldHint : child is FieldError))
+                        child,
+                  ],
           ),
         ),
       ),
@@ -144,6 +169,7 @@ class FieldLabel extends StatelessWidget {
     final field = scope.field;
     return Align(
       alignment: AlignmentDirectional.centerStart,
+      widthFactor: field.orientation == Axis.horizontal ? 1 : null,
       child: GestureDetector(
         excludeFromSemantics: true,
         onTap: field.disabled
