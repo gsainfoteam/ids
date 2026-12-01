@@ -514,6 +514,16 @@
       "price": "Price",
       "percent": "Opacity",
       "ratio": "Ratio"
+    },
+    "alert": {
+      "title": "Your changes are saved",
+      "description": "We backed them up to your account.",
+      "warningTitle": "Storage is almost full",
+      "warningDescription": "Free some space or upgrade your plan.",
+      "undo": "Undo",
+      "viewPlan": "View plan",
+      "dismiss": "Dismiss",
+      "reopen": "Show the alert again"
     }
   },
   "examples": {
@@ -613,6 +623,11 @@
       "stepByATenth": "A step of 0.1 lands on 0.3 after three presses, not 0.30000000000000004. Hold a step button to repeat.",
       "formatACurrency": "Pass a NumberFormat to show and read the value your way. Typing follows the format of the locale.",
       "putTheButtonsOnBothSides": "Put NumberFieldDecrement in leading and NumberFieldIncrement in trailing for a plus and minus layout."
+    },
+    "alert": {
+      "announceAStatus": "A warning or danger alert is announced right away. The others wait until the screen reader is idle.",
+      "letPeopleDismissIt": "Add an AlertClose and the alert can be dismissed with its button or the Escape key. Pass open and onOpenChange to keep the state yourself.",
+      "offerANextStep": "Put buttons in AlertActions. They wrap under the text when the line is narrow."
     }
   },
   "notes": {
@@ -674,6 +689,10 @@
     "numberField": {
       "stepper": "With no leading or trailing, a stacked NumberFieldStepper is drawn at the end.",
       "bounds": "A value outside min and max marks the field invalid while you type. Leaving the field snaps it back."
+    },
+    "alert": {
+      "icon": "The icon follows the color scheme. Neutral has none unless you add an AlertIcon.",
+      "variants": "solid and soft carry the theme color. outline and ghost stay neutral and color only the icon and title."
     }
   }
 }

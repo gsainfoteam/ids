@@ -514,6 +514,16 @@
       "price": "가격",
       "percent": "불투명도",
       "ratio": "비율"
+    },
+    "alert": {
+      "title": "변경 사항을 저장했습니다",
+      "description": "계정에 백업해 두었습니다.",
+      "warningTitle": "저장 공간이 거의 찼습니다",
+      "warningDescription": "공간을 비우거나 요금제를 올려 주세요.",
+      "undo": "실행 취소",
+      "viewPlan": "요금제 보기",
+      "dismiss": "닫기",
+      "reopen": "알림 다시 보기"
     }
   },
   "examples": {
@@ -613,6 +623,11 @@
       "stepByATenth": "0.1 단계는 세 번 누르면 0.30000000000000004가 아니라 0.3이 됩니다. 단계 버튼을 누르고 있으면 반복합니다.",
       "formatACurrency": "NumberFormat을 넘기면 값을 원하는 형식으로 보이고 읽습니다. 입력은 로케일의 형식을 따릅니다.",
       "putTheButtonsOnBothSides": "leading에 NumberFieldDecrement, trailing에 NumberFieldIncrement를 두면 더하기·빼기 배치가 됩니다."
+    },
+    "alert": {
+      "announceAStatus": "warning과 danger 알림은 바로 읽어 줍니다. 나머지는 스크린 리더가 쉴 때 읽습니다.",
+      "letPeopleDismissIt": "AlertClose를 더하면 버튼이나 Escape 키로 알림을 닫을 수 있습니다. open과 onOpenChange를 넘기면 상태를 직접 들고 있습니다.",
+      "offerANextStep": "AlertActions 안에 버튼을 둡니다. 줄이 좁으면 글 아래로 줄바꿈됩니다."
     }
   },
   "notes": {
@@ -674,6 +689,10 @@
     "numberField": {
       "stepper": "leading과 trailing이 없으면 끝에 겹쳐진 NumberFieldStepper가 그려집니다.",
       "bounds": "min과 max를 벗어난 값은 입력하는 동안 필드를 invalid로 표시합니다. 필드를 벗어나면 범위 안으로 돌아옵니다."
+    },
+    "alert": {
+      "icon": "아이콘은 colorScheme을 따릅니다. neutral은 AlertIcon을 더하지 않으면 없습니다.",
+      "variants": "solid와 soft는 테마 색을 입습니다. outline과 ghost는 중립이고 아이콘과 제목에만 색을 줍니다."
     }
   }
 }
