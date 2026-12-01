@@ -539,6 +539,24 @@
       "label": "Pages",
       "showing": "Showing page",
       "of": "of"
+    },
+    "marquee": {
+      "label": "Partners",
+      "items": [
+        "Acme",
+        "Globex",
+        "Initech",
+        "Umbrella",
+        "Hooli",
+        "Stark"
+      ],
+      "headlines": [
+        "Build passes on every branch",
+        "New release is out",
+        "Docs moved to a new home",
+        "Design tokens are in sync"
+      ],
+      "news": "Latest news"
     }
   },
   "examples": {
@@ -653,6 +671,11 @@
       "moveThroughALongList": "Pass page and onPageChange to keep the page yourself. The arrow keys, Home and End move between pages and keep focus on the current one.",
       "addFirstAndLastButtons": "Put your own parts in children: PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext and PaginationLast.",
       "showFewerPages": "siblingCount and boundaryCount set how many pages show next to the current one and at both ends."
+    },
+    "marquee": {
+      "scrollALogoStrip": "Give the strip an accessible name. It repeats once so the loop has no gap and pauses while the pointer or focus is on it.",
+      "letPeoplePauseIt": "Put a MarqueePause in children for a play and pause button. Pass playing and onPlayingChange to keep the state yourself.",
+      "runItVertically": "up and down scroll a column. The Marquee needs a height to scroll in."
     }
   },
   "notes": {
@@ -725,6 +748,10 @@
     },
     "pagination": {
       "variant": "variant draws the current page. Every other page is ghost."
+    },
+    "marquee": {
+      "reduced": "With reduced motion nothing moves. The items wrap and center, and the pause button is not drawn.",
+      "speed": "slow is 25, normal 50 and fast 100 pixels per second. pixelsPerSecond sets your own."
     }
   }
 }

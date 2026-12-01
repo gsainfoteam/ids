@@ -539,6 +539,24 @@
       "label": "페이지",
       "showing": "현재 페이지",
       "of": "/"
+    },
+    "marquee": {
+      "label": "파트너",
+      "items": [
+        "에이콤",
+        "글로벡스",
+        "이니텍",
+        "엄브렐라",
+        "훌리",
+        "스타크"
+      ],
+      "headlines": [
+        "모든 브랜치에서 빌드가 통과했습니다",
+        "새 버전이 나왔습니다",
+        "문서가 새 주소로 옮겨졌습니다",
+        "디자인 토큰이 동기화되었습니다"
+      ],
+      "news": "최신 소식"
     }
   },
   "examples": {
@@ -653,6 +671,11 @@
       "moveThroughALongList": "page와 onPageChange를 넘기면 페이지를 직접 들고 있습니다. 방향키, Home, End로 페이지를 옮기고 포커스는 현재 페이지에 남습니다.",
       "addFirstAndLastButtons": "children에 PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext, PaginationLast를 직접 놓습니다.",
       "showFewerPages": "siblingCount와 boundaryCount는 현재 페이지 옆과 양 끝에 보이는 페이지 수를 정합니다."
+    },
+    "marquee": {
+      "scrollALogoStrip": "띠에는 접근성 이름을 줍니다. 한 번 더 반복해 이음새가 없고, 포인터나 포커스가 올라가면 멈춥니다.",
+      "letPeoplePauseIt": "children에 MarqueePause를 두면 재생·일시 정지 버튼이 생깁니다. playing과 onPlayingChange를 넘기면 상태를 직접 들고 있습니다.",
+      "runItVertically": "up과 down은 세로로 흐릅니다. 흐를 높이가 있어야 합니다."
     }
   },
   "notes": {
@@ -725,6 +748,10 @@
     },
     "pagination": {
       "variant": "variant는 현재 페이지를 그립니다. 나머지 페이지는 ghost입니다."
+    },
+    "marquee": {
+      "reduced": "동작 줄이기가 켜져 있으면 움직이지 않습니다. 항목은 줄바꿈되어 가운데에 모이고 일시 정지 버튼도 그리지 않습니다.",
+      "speed": "slow는 초당 25, normal은 50, fast는 100픽셀입니다. pixelsPerSecond로 직접 정합니다."
     }
   }
 }

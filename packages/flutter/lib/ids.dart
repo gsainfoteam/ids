@@ -43,6 +43,7 @@ export 'src/components/item/item.dart';
 export 'src/components/kbd/kbd.dart';
 export 'src/components/label/label.dart';
 export 'src/components/skeleton/skeleton.dart';
+export 'src/components/marquee/marquee.dart';
 export 'src/components/number_field/number_field.dart';
 export 'src/components/pagination/pagination.dart';
 export 'src/components/password_field/password_field.dart';
