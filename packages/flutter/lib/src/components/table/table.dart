@@ -94,9 +94,8 @@ class _TableState extends State<Table> {
     );
     final sections = [
       for (final section in _Section.values)
-        for (final child in widget.children)
-          if (_sectionOf(child) == section)
-            (section, (child as _TableSection).children),
+        for (final child in widget.children.whereType<_TableSection>())
+          if (child._section == section) (section, child.children),
     ];
     final caption = widget.children.whereType<TableCaption>().firstOrNull;
 
@@ -110,10 +109,7 @@ class _TableState extends State<Table> {
       required Color foreground,
     }) {
       final head = part is TableHead;
-      final align = switch (part) {
-        TableHead(:final align) || TableCell(:final align) => align,
-        _ => TableAlign.start,
-      };
+      final align = part is _TableCellPart ? part.align : TableAlign.start;
       final style = ids.textStyle(
         head
             ? (standard
@@ -126,10 +122,7 @@ class _TableState extends State<Table> {
             ? colors.textNeutral
             : foreground,
       );
-      final child = switch (part) {
-        TableHead(:final child) || TableCell(:final child) => child,
-        _ => part,
-      };
+      final child = part is _TableCellPart ? part.child : part;
       final border = switch (section) {
         _Section.header => Border(bottom: line),
         _Section.body when lastInSection => null,
@@ -229,11 +222,9 @@ class _TableState extends State<Table> {
           while (taken.contains(column)) {
             column++;
           }
-          final (askedRows, columnSpan) = switch (part) {
-            TableHead(:final rowSpan, :final colSpan) ||
-            TableCell(:final rowSpan, :final colSpan) => (rowSpan, colSpan),
-            _ => (1, 1),
-          };
+          final (askedRows, columnSpan) = part is _TableCellPart
+              ? (part.rowSpan, part.colSpan)
+              : (1, 1);
           final rowSpan = math.min(askedRows, sectionRows.length - index);
           for (var spanned = 0; spanned < rowSpan; spanned++) {
             covered[position + spanned] =
@@ -365,13 +356,6 @@ class _TableState extends State<Table> {
     );
   }
 }
-
-_Section? _sectionOf(Widget child) => switch (child) {
-  TableHeader() => _Section.header,
-  TableBody() => _Section.body,
-  TableFooter() => _Section.footer,
-  _ => null,
-};
 
 class _GridCellData extends ContainerBoxParentData<RenderBox> {
   int row = 0;
@@ -521,12 +505,12 @@ class _RenderGrid extends RenderBox
     markNeedsLayout();
   }
 
-  int get _freeColumns => [
+  List<int> get _free => [
     for (var column = 0; column < _columns; column++)
       if (_fixedAt(column) == null) column,
-  ].length;
+  ];
 
-  double get _fixedLayoutMin => _fixedTotal + _freeColumns * _freeColumnMin;
+  double get _fixedLayoutMin => _fixedTotal + _free.length * _freeColumnMin;
 
   double? _fixedAt(int column) =>
       column < _fixedWidths.length ? _fixedWidths[column] : null;
@@ -646,14 +630,9 @@ class _RenderGrid extends RenderBox
     super.detach();
   }
 
-  Iterable<(RenderBox, _GridCellData)> get _cells sync* {
-    var child = firstChild;
-    while (child != null) {
-      final data = child.parentData! as _GridCellData;
-      yield (child, data);
-      child = data.nextSibling;
-    }
-  }
+  Iterable<(RenderBox, _GridCellData)> get _cells => getChildrenAsList().map(
+    (child) => (child, child.parentData! as _GridCellData),
+  );
 
   (List<double>, List<double>) _contentWidths() {
     final mins = List.filled(_columns, 0.0);
@@ -675,10 +654,7 @@ class _RenderGrid extends RenderBox
     }
     void spread(List<double> widths, _GridCellData data, double needed) {
       final end = math.min(data.column + data.columnSpan, _columns);
-      var have = 0.0;
-      for (var column = data.column; column < end; column++) {
-        have += widths[column];
-      }
+      final have = _sumOf(widths, data.column, end);
       if (needed <= have) return;
       final extra = (needed - have) / (end - data.column);
       for (var column = data.column; column < end; column++) {
@@ -700,10 +676,7 @@ class _RenderGrid extends RenderBox
 
   List<double> _columnWidths(double width) {
     if (_columns == 0) return const [];
-    final free = [
-      for (var column = 0; column < _columns; column++)
-        if (_fixedAt(column) == null) column,
-    ];
+    final free = _free;
     if (_layout == TableLayout.fixed) {
       final fixedTotal = _fixedTotal;
       if (free.isEmpty && fixedTotal > 0 && width > fixedTotal) {
@@ -714,7 +687,7 @@ class _RenderGrid extends RenderBox
       }
       final share = free.isEmpty
           ? 0.0
-          : math.max(_freeColumnMin, (width - _fixedTotal) / free.length);
+          : math.max(_freeColumnMin, (width - fixedTotal) / free.length);
       return [
         for (var column = 0; column < _columns; column++)
           _fixedAt(column) ?? share,
@@ -749,14 +722,14 @@ class _RenderGrid extends RenderBox
     return mins;
   }
 
-  double _spanWidth(List<double> widths, _GridCellData data) {
-    var width = 0.0;
-    final end = math.min(data.column + data.columnSpan, _columns);
-    for (var column = data.column; column < end; column++) {
-      width += widths[column];
-    }
-    return width;
-  }
+  static double _sumOf(List<double> values, int from, int to) =>
+      values.sublist(from, to).fold(0.0, (sum, value) => sum + value);
+
+  double _spanWidth(List<double> widths, _GridCellData data) => _sumOf(
+    widths,
+    data.column,
+    math.min(data.column + data.columnSpan, _columns),
+  );
 
   List<double> _rowHeights(
     List<double> widths,
@@ -775,10 +748,7 @@ class _RenderGrid extends RenderBox
     }
     for (final (data, height) in spanning) {
       final end = math.min(data.row + data.rowSpan, _rows);
-      var have = 0.0;
-      for (var row = data.row; row < end; row++) {
-        have += heights[row];
-      }
+      final have = _sumOf(heights, data.row, end);
       if (height > have) heights[end - 1] += height - have;
     }
     return heights;
@@ -823,14 +793,16 @@ class _RenderGrid extends RenderBox
       child.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
       return child.size.height;
     });
-    final tops = [0.0];
-    for (final height in heights) {
-      tops.add(tops.last + height);
+    List<double> edges(List<double> sizes) {
+      final edges = [0.0];
+      for (final size in sizes) {
+        edges.add(edges.last + size);
+      }
+      return edges;
     }
-    final lefts = [0.0];
-    for (final value in widths) {
-      lefts.add(lefts.last + value);
-    }
+
+    final tops = edges(heights);
+    final lefts = edges(widths);
     _tops = tops;
     final rtl = _textDirection == TextDirection.rtl;
     for (final (child, data) in _cells) {
@@ -1000,13 +972,7 @@ class _RenderTableBox extends RenderBox
     if (child.parentData is! _TableBoxData) child.parentData = _TableBoxData();
   }
 
-  Iterable<RenderBox> get _boxes sync* {
-    var child = firstChild;
-    while (child != null) {
-      yield child;
-      child = childAfter(child);
-    }
-  }
+  Iterable<RenderBox> get _boxes => getChildrenAsList();
 
   double _most(double Function(RenderBox child) measure) =>
       _boxes.map(measure).fold(0.0, math.max);
@@ -1076,21 +1042,24 @@ abstract class _TablePart extends StatelessWidget {
 }
 
 abstract class _TableSection extends _TablePart {
-  const _TableSection({super.key, required this.children});
+  const _TableSection(this._section, {super.key, required this.children});
 
+  final _Section _section;
   final List<TableRow> children;
 }
 
 class TableHeader extends _TableSection {
-  const TableHeader({super.key, required super.children});
+  const TableHeader({super.key, required super.children})
+    : super(_Section.header);
 }
 
 class TableBody extends _TableSection {
-  const TableBody({super.key, required super.children});
+  const TableBody({super.key, required super.children}) : super(_Section.body);
 }
 
 class TableFooter extends _TableSection {
-  const TableFooter({super.key, required super.children});
+  const TableFooter({super.key, required super.children})
+    : super(_Section.footer);
 }
 
 class TableRow extends _TablePart {
@@ -1108,8 +1077,8 @@ class TableRow extends _TablePart {
   final List<Widget> children;
 }
 
-class TableHead extends _TablePart {
-  const TableHead({
+abstract class _TableCellPart extends _TablePart {
+  const _TableCellPart({
     super.key,
     this.align = TableAlign.start,
     this.colSpan = 1,
@@ -1123,19 +1092,24 @@ class TableHead extends _TablePart {
   final Widget child;
 }
 
-class TableCell extends _TablePart {
+class TableHead extends _TableCellPart {
+  const TableHead({
+    super.key,
+    super.align,
+    super.colSpan,
+    super.rowSpan,
+    required super.child,
+  });
+}
+
+class TableCell extends _TableCellPart {
   const TableCell({
     super.key,
-    this.align = TableAlign.start,
-    this.colSpan = 1,
-    this.rowSpan = 1,
-    required this.child,
-  }) : assert(colSpan > 0 && rowSpan > 0);
-
-  final TableAlign align;
-  final int colSpan;
-  final int rowSpan;
-  final Widget child;
+    super.align,
+    super.colSpan,
+    super.rowSpan,
+    required super.child,
+  });
 }
 
 class TableCaption extends _TablePart {
