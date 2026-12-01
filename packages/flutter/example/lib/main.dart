@@ -13,6 +13,7 @@ import 'components/data/item.dart';
 import 'components/data/item_group.dart';
 import 'components/feedback/skeleton.dart';
 import 'components/icon_button_usecase.dart';
+import 'components/kbd_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -40,6 +41,15 @@ final directories = <WidgetbookNode>[
       WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
       WidgetbookFolder(name: 'Typography', children: [label]),
+      WidgetbookFolder(name: 'Feedback', children: [spinner]),
+      WidgetbookFolder(name: 'Layout', children: [divider]),
+      WidgetbookFolder(
+        name: 'Typography',
+        children: [
+          label,
+          WidgetbookComponent(name: 'Kbd', useCases: kbdUseCases),
+        ],
+      ),
       WidgetbookFolder(name: 'Utility', children: [provider]),
     ],
   ),
