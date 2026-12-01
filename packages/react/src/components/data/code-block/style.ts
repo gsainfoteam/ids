@@ -13,38 +13,75 @@ export const codeTokens = cn(
   '[&_[data-token=punctuation]]:text-neutral',
 );
 
+const codeText = cn('font-mono text-body-b3-regular leading-b2');
+
+const revealsCopyIcon = cn(
+  '[--code-block-copy-shown:0]',
+  'group-hover/code-block:[--code-block-copy-shown:1]',
+  'has-focus-visible:[--code-block-copy-shown:1] has-data-copied:[--code-block-copy-shown:1]',
+  '[@media(hover:none)]:[--code-block-copy-shown:1]',
+);
+
+const touchTarget = cn(
+  "[@media(hover:none)]:after:absolute [@media(hover:none)]:after:-inset-2.25 [@media(hover:none)]:after:content-['']",
+);
+
+const edgeInForcedColors = cn('forced-colors:outline-1 forced-colors:-outline-offset-1');
+
 export const codeBlockStyle = tv({
   slots: {
-    root: 'relative flex w-full min-w-0 flex-col rounded-container whitespace-pre text-neutral-strong',
-    caption: [
-      'flex min-h-[calc(var(--ids-size-control-tiny)+--spacing(3))] min-w-0 items-center gap-2',
-      'ps-4 pe-[calc(var(--ids-size-control-tiny)+--spacing(3))]',
+    root: [
+      'group/code-block relative isolate flex w-full min-w-0 flex-col',
+      'rounded-container whitespace-pre text-neutral-strong',
+      edgeInForcedColors,
     ],
-    divider: '',
-    title: 'min-w-0 truncate text-body-b3-medium',
-    language: 'ms-auto shrink-0 font-mono text-caption-c1-regular text-neutral first:ms-0',
-    copy: 'absolute end-1.5 top-1.5',
+    caption: '',
+    title: ['min-w-0 truncate', codeText],
+    path: 'flex min-w-0',
+    directory: 'min-w-0 shrink-[9999] truncate text-neutral',
+    file: 'min-w-0 truncate',
+    language: 'font-mono',
+    copyFrame: [
+      'pointer-events-none absolute end-0 top-3.25 z-1 flex ps-6 pe-2',
+      'transition-opacity duration-(--ids-motion-fast) motion-reduce:transition-none',
+      revealsCopyIcon,
+    ],
+    copy: [
+      'pointer-events-auto relative inline-flex h-6.5 items-center gap-0 rounded-full px-2',
+      'text-caption-c1-regular whitespace-nowrap select-none',
+      touchTarget,
+    ],
+    copyIcon: [
+      'inline-flex shrink-0 overflow-hidden',
+      'transition-[width,margin,opacity,scale] duration-(--ids-motion-fast) ease-out motion-reduce:transition-none',
+    ],
     status: 'sr-only',
-    scroller: 'min-w-0 rounded-[inherit]',
-    pre: 'rounded-[inherit] py-3 font-mono text-body-b3-regular [white-space:inherit]',
+    scroller: 'min-w-0 rounded-[inherit] [--scroll-area-fade-size:--spacing(4)]',
+    pre: [
+      'rounded-[inherit] py-3.5 [white-space:inherit]',
+      'rtl:[--scroll-area-fade-x-direction:to_right]',
+      codeText,
+    ],
     code: ['block w-fit min-w-full wrap-anywhere [--code-block-gutter:0px]', codeTokens],
     line: [
-      'inline-block min-h-lh w-full pe-4 align-top',
+      'relative inline-block min-h-lh w-full pe-4 align-top',
       'ps-[calc(--spacing(4)+var(--code-block-gutter))]',
-      'data-highlighted:shadow-[inset_2px_0_0_var(--ids-color-bg-primary-solid)]',
+      'data-highlighted:state-layer data-highlighted:state-hover',
+      "data-highlighted:after:absolute data-highlighted:after:inset-y-0 data-highlighted:after:start-0 data-highlighted:after:content-['']",
+      'data-highlighted:after:border-s-2 data-highlighted:after:border-current',
+      'data-[change=inserted]:bg-success-soft data-[change=deleted]:bg-danger-soft',
     ],
-    fold: 'flex justify-center px-4 pb-3',
+    sign: 'inline-block w-[2ch]',
+    fold: 'flex justify-center',
   },
   variants: {
     variant: {
       outline: {
-        root: 'p-px shadow-xs inset-ring-1 inset-ring-neutral',
-        line: 'data-highlighted:bg-neutral-soft',
+        root: 'p-px inset-ring-1 inset-ring-neutral',
+        copyFrame: 'end-px top-3.5 pe-1.75',
       },
       soft: {
         root: 'bg-block',
-        divider: 'bg-base',
-        line: 'data-highlighted:bg-base',
       },
     },
     lineNumbers: {
@@ -62,21 +99,58 @@ export const codeBlockStyle = tv({
       },
     },
     captioned: {
-      false: { line: 'first:pe-[calc(var(--ids-size-control-tiny)+--spacing(3))]' },
+      true: {
+        caption: [
+          'flex min-w-0 ps-4 pt-3.5 pe-[calc(var(--code-block-copy-length)*1ch+--spacing(12))]',
+          codeText,
+        ],
+        pre: 'pt-1.5',
+      },
+      false: {
+        caption: 'sr-only',
+        copyFrame:
+          '[background-image:linear-gradient(to_right,transparent,var(--ids-bg-current)_--spacing(6))]',
+        line: 'first:pe-[calc(var(--code-block-copy-length)*1ch+--spacing(17))]',
+      },
+    },
+    labelled: {
+      true: {
+        copyIcon: [
+          'w-[calc(var(--code-block-copy-shown)*var(--ids-size-icon-tiny))]',
+          'me-[calc(var(--code-block-copy-shown)*--spacing(1.5))]',
+          'scale-[calc(0.75+var(--code-block-copy-shown)*0.25)] opacity-(--code-block-copy-shown)',
+        ],
+      },
+      false: {
+        copyFrame: 'opacity-(--code-block-copy-shown)',
+      },
+    },
+    copied: {
+      false: {
+        copy: 'text-neutral data-hovered:text-neutral-strong focus-visible:text-neutral-strong focus-visible:state-hover',
+      },
     },
     collapsed: {
       true: {
-        pre: [
-          'max-h-[calc((var(--code-block-collapsed-lines)+1)*1lh+--spacing(3))]',
-          '[mask-image:linear-gradient(to_bottom,#000_calc(100%-1.5lh),transparent)]',
+        pre: 'max-h-[calc((var(--code-block-collapsed-lines)+1)*1lh+--spacing(3.5))]',
+        code: [
+          '[--code-block-collapsed-height:calc((var(--code-block-collapsed-lines)+1)*1lh)]',
+          '[--code-block-fade:min(4lh,var(--code-block-collapsed-height)/2)]',
+          '[mask-image:linear-gradient(to_bottom,#000_calc(var(--code-block-collapsed-height)-var(--code-block-fade)),transparent_calc(var(--code-block-collapsed-height)-0.5lh))]',
         ],
+        fold: 'absolute inset-x-0 bottom-1 z-1',
+      },
+      false: {
+        fold: 'pb-3.5',
       },
     },
   },
   defaultVariants: {
-    variant: 'outline',
+    variant: 'soft',
     lineNumbers: false,
     captioned: true,
+    labelled: true,
+    copied: false,
     collapsed: false,
   },
 });

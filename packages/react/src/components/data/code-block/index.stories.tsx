@@ -2,11 +2,13 @@ import { expect, waitFor } from 'storybook/test';
 
 import { Showcase } from '~story-kit';
 
+import { Card } from '../card';
+
 import { CodeBlock } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const variants = ['outline', 'soft'] as const;
+const variants = ['soft', 'outline'] as const;
 
 const BUTTON = `import { Button } from '@gsainfoteam/ids-react';
 
@@ -41,8 +43,10 @@ pnpm --filter @gsainfoteam/ids-react storybook`,
   padding: 16px;
   border-radius: var(--ids-radius-container);
 }`,
-  diff: `- <Button variant="ghost">취소</Button>
-+ <Button variant="outline">취소</Button>`,
+  diff: `  <Card.Footer>
+-   <Button variant="ghost">취소</Button>
++   <Button variant="outline">취소</Button>
+  </Card.Footer>`,
 } as const;
 
 const RUST = `fn main() {
@@ -94,7 +98,7 @@ const meta = {
   },
   args: {
     language: 'tsx',
-    variant: 'outline',
+    variant: 'soft',
   },
   decorators: [
     (Story) => (
@@ -126,6 +130,7 @@ export const Usage: Story = {
   ),
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('figcaption')).toHaveTextContent('설치bash');
+    await expect(canvasElement.querySelector('figcaption button')).toBeNull();
     await expect(codeOf(canvasElement).textContent).toBe(INSTALL);
   },
 };
@@ -135,7 +140,7 @@ export const Gallery: Story = {
     <Showcase>
       <Showcase.Section
         title="Variant"
-        description="outline 은 테두리 있는 표면, soft 는 옅은 바탕입니다. 둘 다 표면 위 글자 대비 4.5:1 을 넘습니다."
+        description="soft 는 회색 판 하나입니다. outline 은 바탕 없이 테두리만 그려 Card 나 Editor 안에 씁니다."
       >
         {variants.map((variant) => (
           <Showcase.Row key={variant} label={variant}>
@@ -163,13 +168,19 @@ export const Gallery: Story = {
       </Showcase.Section>
 
       <Showcase.Section
-        title="Caption"
-        description="Title 과 language 가 figcaption 이 됩니다. 둘 다 없으면 복사 버튼만 코드 위에 뜹니다."
+        title="Title × Language"
+        description="Title 은 판의 첫 줄이고 경로는 파일 이름만 진합니다. 언어 이름은 복사 버튼이고, 언어가 없으면 가리킬 때 아이콘만 나옵니다."
       >
         <Showcase.Row label="Title + language">
           <CodeBlock language="bash">
             <CodeBlock.Title>터미널</CodeBlock.Title>
             {INSTALL}
+          </CodeBlock>
+        </Showcase.Row>
+        <Showcase.Row label="path">
+          <CodeBlock language="tsx">
+            <CodeBlock.Title>src/components/form/save.tsx</CodeBlock.Title>
+            {BUTTON}
           </CodeBlock>
         </Showcase.Row>
         <Showcase.Row label="language">
@@ -180,12 +191,35 @@ export const Gallery: Story = {
         </Showcase.Row>
       </Showcase.Section>
 
-      <Showcase.Section title="Overflow" description="긴 줄은 가로로 스크롤합니다.">
-        <CodeBlock language="ts">
-          <CodeBlock.Title>scroll</CodeBlock.Title>
-          <CodeBlock.LineNumbers />
-          {LONG_LINE}
-        </CodeBlock>
+      <Showcase.Section
+        title="Overflow"
+        description="긴 줄은 가로로 스크롤하고, 넘친 쪽 끝이 흐려집니다."
+      >
+        <Showcase.Row label="Title">
+          <CodeBlock language="ts">
+            <CodeBlock.Title>scroll</CodeBlock.Title>
+            <CodeBlock.LineNumbers />
+            {LONG_LINE}
+          </CodeBlock>
+        </Showcase.Row>
+        <Showcase.Row label="language">
+          <CodeBlock language="ts">{LONG_LINE}</CodeBlock>
+        </Showcase.Row>
+      </Showcase.Section>
+
+      <Showcase.Section
+        title="Diff"
+        description="바뀐 줄은 폭 전체에 바탕이 깔리고 부호는 왼쪽 2ch 칸에 섭니다."
+      >
+        {variants.map((variant) => (
+          <Showcase.Row key={variant} label={variant}>
+            <CodeBlock variant={variant} language="diff">
+              <CodeBlock.Title>save.tsx</CodeBlock.Title>
+              <CodeBlock.LineNumbers />
+              {SAMPLES.diff}
+            </CodeBlock>
+          </Showcase.Row>
+        ))}
       </Showcase.Section>
 
       <Showcase.Section
@@ -243,7 +277,7 @@ export const NameTheFile: Story = {
     docs: {
       description: {
         story:
-          '`CodeBlock.Title` 은 파일 이름이나 설명을 figcaption 에 적고, 그 옆에 `language` 가 붙습니다. figcaption 이 figure 의 이름이 됩니다.',
+          '`CodeBlock.Title` 은 파일 이름이나 설명을 판의 첫 줄에 적습니다. Title 과 `language` 가 figure 의 이름이 되고, 복사 버튼의 이름은 섞이지 않습니다.',
       },
     },
   },
@@ -251,6 +285,32 @@ export const NameTheFile: Story = {
     await expect(canvasElement.querySelector('figcaption')).toHaveTextContent('save.tsxtsx');
     await expect(canvas.getByText('save.tsx').parentElement?.tagName).toBe('FIGCAPTION');
     await expect(codeOf(canvasElement).textContent).toBe(BUTTON);
+  },
+};
+
+export const ShowTheFilePath: Story = {
+  render: () => (
+    <div className="w-80">
+      <CodeBlock language="tsx">
+        <CodeBlock.Title>packages/react/src/components/form/save.tsx</CodeBlock.Title>
+        {BUTTON}
+      </CodeBlock>
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`CodeBlock.Title` 에 경로를 문자열로 넘기면 폴더는 흐리게, 파일 이름은 진하게 보입니다. 자리가 모자라면 폴더부터 말줄임표로 줄어 파일 이름이 남습니다.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const file = canvas.getByText('save.tsx');
+    await expect(file.scrollWidth).toBe(file.clientWidth);
+    await expect(canvasElement.querySelector('figcaption')).toHaveTextContent(
+      'packages/react/src/components/form/save.tsxtsx',
+    );
   },
 };
 
@@ -265,7 +325,7 @@ export const CopyTheCode: Story = {
     docs: {
       description: {
         story:
-          '복사 버튼은 코드를 그대로 클립보드에 넣고, 잠깐 체크로 바뀌며 스크린 리더에 알립니다. 줄 번호는 들어가지 않습니다. Clipboard API 가 없는 곳에서는 보이지 않습니다.',
+          '언어 이름이 복사 버튼입니다. 블록을 가리키거나 버튼에 초점이 가면 아이콘이 펼쳐지고, 누르면 코드를 그대로 클립보드에 넣은 뒤 잠깐 체크와 "복사했습니다" 로 바뀝니다. Clipboard API 가 없는 곳에서는 언어 이름이 글자로 남습니다.',
       },
     },
   },
@@ -275,7 +335,7 @@ export const CopyTheCode: Story = {
       configurable: true,
       value: { writeText: async (text: string) => void copied.push(text) },
     });
-    await userEvent.click(await canvas.findByRole('button', { name: '복사' }));
+    await userEvent.click(await canvas.findByRole('button', { name: 'bash 복사' }));
     await waitFor(() => expect(copied).toEqual([INSTALL]));
     await expect(canvas.getByRole('status')).toHaveTextContent('복사했습니다');
     await expect(canvas.getByRole('button', { name: '복사했습니다' })).toHaveAttribute(
@@ -295,7 +355,7 @@ export const RenameTheCopyButton: Story = {
     docs: {
       description: {
         story:
-          '`CodeBlock.Copy` 는 기본 버튼을 바꿀 때만 둡니다. 이름은 복사한 뒤에도 그대로입니다.',
+          '`CodeBlock.Copy` 는 기본 버튼을 바꿀 때만 둡니다. `aria-label` 앞에 화면에 보이는 글자가 붙어 "bash 명령어 복사" 가 이름이 됩니다.',
       },
     },
   },
@@ -304,7 +364,7 @@ export const RenameTheCopyButton: Story = {
       configurable: true,
       value: { writeText: async () => {} },
     });
-    await expect(await canvas.findByRole('button', { name: '명령어 복사' })).toBeVisible();
+    await expect(await canvas.findByRole('button', { name: 'bash 명령어 복사' })).toBeVisible();
     await expect(canvas.getAllByRole('button')).toHaveLength(1);
   },
 };
@@ -345,7 +405,8 @@ export const HighlightChangedLines: Story = {
   parameters: {
     docs: {
       description: {
-        story: '`highlight` 에 1부터 세는 줄 번호를 넘기면 그 줄에 바탕과 막대가 깔립니다.',
+        story:
+          '`highlight` 에 1부터 세는 줄 번호를 넘기면 그 줄의 폭 전체에 옅은 바탕이 깔리고 왼쪽에 2px 막대가 섭니다.',
       },
     },
   },
@@ -354,6 +415,54 @@ export const HighlightChangedLines: Story = {
       line.getAttribute('data-line'),
     );
     await expect(highlighted).toEqual(['4', '6']);
+  },
+};
+
+export const ShowADiff: Story = {
+  render: () => (
+    <CodeBlock language="diff">
+      <CodeBlock.Title>save.tsx</CodeBlock.Title>
+      {SAMPLES.diff}
+    </CodeBlock>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`language="diff"` 는 더한 줄과 뺀 줄의 폭 전체에 바탕을 깔고, `+` 와 `-` 를 왼쪽 2ch 칸에 둡니다. 복사하면 부호까지 넘긴 문자열 그대로 들어갑니다.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const changed = [...canvasElement.querySelectorAll('[data-change]')].map((line) =>
+      line.getAttribute('data-change'),
+    );
+    await expect(changed).toEqual(['deleted', 'inserted']);
+    await expect(codeOf(canvasElement).textContent).toBe(SAMPLES.diff);
+  },
+};
+
+export const PlaceItInACard: Story = {
+  render: () => (
+    <Card>
+      <Card.Header>
+        <Card.Title>설치</Card.Title>
+        <Card.Description>두 패키지를 함께 설치합니다.</Card.Description>
+      </Card.Header>
+      <Card.Content>
+        <CodeBlock variant="outline" language="bash">
+          {INSTALL}
+        </CodeBlock>
+      </Card.Content>
+    </Card>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`variant="outline"` 은 바탕을 칠하지 않고 테두리만 그립니다. Card 나 Editor 처럼 이미 면이 있는 곳에 씁니다.',
+      },
+    },
   },
 };
 
@@ -367,7 +476,7 @@ export const ScrollALongLine: Story = {
     docs: {
       description: {
         story:
-          '긴 줄은 ScrollArea 로 가로 스크롤합니다. 넘치면 `<pre>` 가 Tab 멈춤을 받아 화살표로 스크롤합니다.',
+          '긴 줄은 ScrollArea 로 가로 스크롤하고, 넘친 쪽 끝 16px 이 흐려집니다. 넘치면 `<pre>` 가 Tab 멈춤을 받아 화살표로 스크롤합니다.',
       },
     },
   },
@@ -391,7 +500,7 @@ export const CollapseALongFile: Story = {
     docs: {
       description: {
         story:
-          '`collapsedLines` 보다 긴 코드는 앞의 그 줄 수만 보이고, 아래의 버튼으로 펼치고 접습니다. 접혀 있어도 복사 버튼은 코드 전체를 복사합니다.',
+          '`collapsedLines` 보다 긴 코드는 앞의 그 줄 수만 보이고 아래로 갈수록 흐려집니다. 아래 가운데의 버튼으로 펼치고 접습니다. 접혀 있어도 복사 버튼은 코드 전체를 복사합니다.',
       },
     },
   },
@@ -464,12 +573,31 @@ export const ShowPlainText: Story = {
     docs: {
       description: {
         story:
-          '`language` 를 주지 않거나 모르는 언어면 강조 없이 보입니다. 앞뒤 빈 줄 하나는 지웁니다.',
+          '`language` 를 주지 않거나 모르는 언어면 강조 없이 보입니다. `language` 가 없으면 복사 버튼은 블록을 가리킬 때 아이콘으로 나옵니다. 앞뒤 빈 줄 하나는 지웁니다.',
       },
     },
   },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[data-token]')).toBeNull();
     await expect(canvasElement.querySelector('figcaption')).toBeNull();
+  },
+};
+
+export const RightToLeft: Story = {
+  tags: ['verification'],
+  render: () => (
+    <div dir="rtl" className="w-80">
+      <CodeBlock language="ts">
+        <CodeBlock.Title>src/query.ts</CodeBlock.Title>
+        {LONG_LINE}
+      </CodeBlock>
+    </div>
+  ),
+  play: async ({ canvas, canvasElement }) => {
+    const plate = canvasElement.querySelector('figure')!.getBoundingClientRect();
+    const title = canvas.getByText('query.ts').getBoundingClientRect();
+    const firstLine = canvasElement.querySelector('[data-line="1"]')!.getBoundingClientRect();
+    await expect(title.left - plate.left).toBeLessThan(plate.width / 2);
+    await expect(firstLine.left).toBeCloseTo(plate.left, 0);
   },
 };

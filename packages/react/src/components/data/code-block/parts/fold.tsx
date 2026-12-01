@@ -33,7 +33,7 @@ export function CodeBlockFold({
     <div className={className}>
       <IconButton
         ref={button}
-        variant="outline"
+        variant="transparent"
         size="tiny"
         aria-label={expanded ? t('common.collapse') : t('common.expand')}
         aria-expanded={expanded}

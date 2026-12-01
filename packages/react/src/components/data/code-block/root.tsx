@@ -12,6 +12,7 @@ import {
 
 import { CodeBlockContext } from './context';
 import { useInternalHighlightedLines } from './hooks/use-code-block';
+import { rowsOf } from './lib/diff';
 import { isPlainText } from './lib/highlight';
 import { CodeBlockCopy } from './parts/copy';
 import { CodeBlockFold } from './parts/fold';
@@ -21,7 +22,6 @@ import { codeBlockStyle } from './style';
 import { useControllableState } from '../../../hooks/use-controllable-state';
 import { elementTypeOf } from '../../../utils';
 import { isDevelopment } from '../../../utils/dev';
-import { Divider } from '../../layout/divider';
 import { ScrollArea } from '../../layout/scroll-area';
 
 import type { CodeBlock } from '.';
@@ -55,7 +55,7 @@ export function CodeBlockRoot({
   children,
   language = 'text',
   highlight,
-  variant = 'outline',
+  variant = 'soft',
   collapsedLines,
   expanded: expandedProp,
   defaultExpanded = false,
@@ -76,13 +76,19 @@ export function CodeBlockRoot({
   const hiddenLines = collapsedLines == null ? 0 : Math.max(0, lines.length - collapsedLines);
   const foldable = hiddenLines > 0;
   const collapsed = foldable && !expanded;
-  const showLanguage = !isPlainText(language);
-  const hasCaption = title != null || showLanguage;
-  const styles = codeBlockStyle({ variant, lineNumbers, captioned: hasCaption, collapsed });
+  const label = isPlainText(language) ? undefined : language;
+  const styles = codeBlockStyle({
+    variant,
+    lineNumbers,
+    captioned: title != null,
+    labelled: label !== undefined,
+    collapsed,
+  });
   const digits = String(lines.length).length;
+  const copyLength = { '--code-block-copy-length': label?.length ?? 0 } as CSSProperties;
 
   return (
-    <CodeBlockContext value={{ code, styles }}>
+    <CodeBlockContext value={{ code, language: label, styles }}>
       <figure
         {...rest}
         data-variant={variant}
@@ -92,15 +98,14 @@ export function CodeBlockRoot({
         className={styles.root({ className })}
         style={style}
       >
-        {hasCaption && (
-          <figcaption className={styles.caption()}>
+        {(title || label) && (
+          <figcaption dir="ltr" className={styles.caption()} style={copyLength}>
             {title}
-            {showLanguage && <span className={styles.language()}>{language}</span>}
+            {label && <span className={styles.status()}>{label}</span>}
           </figcaption>
         )}
-        {hasCaption && <Divider aria-hidden className={styles.divider()} />}
         {copy ?? <CodeBlockCopy />}
-        <ScrollArea orientation="horizontal" className={styles.scroller()}>
+        <ScrollArea dir="ltr" orientation="horizontal" fade="x" className={styles.scroller()}>
           <ScrollArea.Viewport asChild>
             <pre
               id={preId}
@@ -110,16 +115,22 @@ export function CodeBlockRoot({
             >
               <code
                 className={styles.code()}
-                style={{ '--code-block-digits': digits } as CSSProperties}
+                style={{ '--code-block-digits': digits, ...copyLength } as CSSProperties}
               >
-                {lines.map((segments, index) => (
+                {rowsOf(lines, language).map(({ change, sign, segments }, index) => (
                   <Fragment key={index}>
                     {index > 0 && '\n'}
                     <span
                       data-line={index + 1}
+                      data-change={change}
                       data-highlighted={highlighted.has(index + 1) ? '' : undefined}
                       className={styles.line()}
                     >
+                      {sign && (
+                        <span data-token={sign.token} className={styles.sign()}>
+                          {sign.text}
+                        </span>
+                      )}
                       {segments.map((segment, at) =>
                         segment.token ? (
                           <span key={at} data-token={segment.token}>
