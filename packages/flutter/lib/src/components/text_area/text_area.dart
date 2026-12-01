@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide IconButton, TextField;
 import 'package:flutter/material.dart' as material show TextField;
@@ -8,9 +9,12 @@ import 'package:flutter/services.dart';
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
 import '../../../tokens/ids_typography.dart';
+import '../../interaction/resize_handle.dart';
 import '../../interaction/text_control_shell.dart';
 import '../field/field.dart';
 import '../group/group.dart';
+
+enum TextAreaResize { auto, none, vertical, horizontal, both }
 
 typedef TextAreaCountState = ({
   int count,
@@ -53,6 +57,7 @@ class TextArea extends StatefulWidget {
     this.bottom,
     this.size,
     this.variant = IdsVariant.outline,
+    this.resize = TextAreaResize.auto,
     this.rows = 3,
     this.minRows,
     this.maxRows,
@@ -87,6 +92,7 @@ class TextArea extends StatefulWidget {
   final List<Widget>? bottom;
   final IdsSize? size;
   final IdsVariant variant;
+  final TextAreaResize resize;
   final int rows;
   final int? minRows;
   final int? maxRows;
@@ -110,6 +116,8 @@ class _TextAreaState extends State<TextArea> {
   FocusNode? _ownedFocus;
   FieldControlBinding? _fieldControl;
   String? _externalInitialValue;
+  double? _width;
+  double? _height;
 
   TextEditingController get _controller =>
       widget.controller ?? _ownedController!;
@@ -179,6 +187,13 @@ class _TextAreaState extends State<TextArea> {
       tiny ? IdsTypography.captionC1Regular : IdsTypography.bodyB3Regular,
       color: colors.textNeutralStrong,
     );
+    final autoResize = widget.resize == TextAreaResize.auto;
+    final resizesHeight =
+        widget.resize == TextAreaResize.vertical ||
+        widget.resize == TextAreaResize.both;
+    final resizesWidth =
+        widget.resize == TextAreaResize.horizontal ||
+        widget.resize == TextAreaResize.both;
     final lineHeight = (textStyle.fontSize ?? 14) * (textStyle.height ?? 1.5);
     final inset = theme.dimension(tiny ? 8 : 12);
     final barInset = EdgeInsets.symmetric(
@@ -241,7 +256,7 @@ class _TextAreaState extends State<TextArea> {
           );
         }
 
-        final input = Semantics(
+        final field_ = Semantics(
           label: label,
           validationResult: invalid
               ? SemanticsValidationResult.invalid
@@ -258,8 +273,17 @@ class _TextAreaState extends State<TextArea> {
                 autofocus: widget.autofocus,
                 style: textStyle,
                 cursorColor: ring,
-                minLines: widget.minRows ?? widget.rows,
-                maxLines: widget.maxRows,
+                expands: resizesHeight,
+                minLines: resizesHeight
+                    ? null
+                    : autoResize
+                    ? widget.minRows ?? widget.rows
+                    : widget.rows,
+                maxLines: resizesHeight
+                    ? null
+                    : autoResize
+                    ? widget.maxRows
+                    : widget.rows,
                 keyboardType: widget.keyboardType ?? TextInputType.multiline,
                 textInputAction: widget.textInputAction,
                 inputFormatters: [
@@ -288,32 +312,94 @@ class _TextAreaState extends State<TextArea> {
           ),
         );
 
-        final control = ValueListenableBuilder(
-          valueListenable: _controller,
-          builder: (context, value, _) => _TextAreaScope(
-            length: value.text.length,
-            maxLength: widget.maxLength,
-            tiny: tiny,
-            child: TextControlShell(
-              focus: _focus,
-              variant: widget.variant,
-              disabled: disabled,
-              invalid: invalid,
-              onTap: _focus.requestFocus,
-              minHeight: lineHeight,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  bar(widget.top, top: true),
-                  input,
-                  bar(widget.bottom, top: false),
-                ],
+        final rowsHeight = lineHeight * widget.rows + theme.dimension(16);
+        final minHeight = lineHeight + theme.dimension(16);
+        final input = resizesHeight
+            ? SizedBox(height: _height ?? rowsHeight, child: field_)
+            : field_;
+
+        Widget shell(double? available) {
+          final scoped = ValueListenableBuilder(
+            valueListenable: _controller,
+            builder: (context, value, _) => _TextAreaScope(
+              length: value.text.length,
+              maxLength: widget.maxLength,
+              tiny: tiny,
+              child: TextControlShell(
+                focus: _focus,
+                variant: widget.variant,
+                disabled: disabled,
+                invalid: invalid,
+                onTap: _focus.requestFocus,
+                minHeight: lineHeight,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    bar(widget.top, top: true),
+                    input,
+                    bar(widget.bottom, top: false),
+                  ],
+                ),
               ),
             ),
-          ),
-        );
+          );
+          if (widget.resize == TextAreaResize.auto ||
+              widget.resize == TextAreaResize.none) {
+            return scoped;
+          }
+          final widthAxis = ResizeAxis(
+            dimension: ResizeDimension.width,
+            size: math.min(
+              _width ?? available ?? 0,
+              available ?? double.infinity,
+            ),
+            min: math.min(theme.dimension(96), available ?? double.infinity),
+            max: available ?? double.infinity,
+            resize: (size) => setState(() => _width = size),
+            reset: () => setState(() => _width = null),
+          );
+          final heightAxis = ResizeAxis(
+            dimension: ResizeDimension.height,
+            size: _height ?? rowsHeight,
+            min: minHeight,
+            max: double.infinity,
+            resize: (size) => setState(() => _height = size),
+            reset: () => setState(() => _height = null),
+          );
+          final stack = Stack(
+            clipBehavior: Clip.none,
+            fit: StackFit.passthrough,
+            children: [
+              scoped,
+              if (widget.resize == TextAreaResize.vertical)
+                ResizeEdge(axis: heightAxis, disabled: disabled),
+              if (widget.resize == TextAreaResize.horizontal)
+                ResizeEdge(axis: widthAxis, disabled: disabled),
+              if (widget.resize == TextAreaResize.both)
+                ResizeGrip(
+                  width: widthAxis,
+                  height: heightAxis,
+                  cornerRadius: theme.radius.standard,
+                  disabled: disabled,
+                ),
+            ],
+          );
+          return resizesWidth && available != null
+              ? Align(
+                  alignment: AlignmentDirectional.topStart,
+                  child: SizedBox(width: widthAxis.size, child: stack),
+                )
+              : stack;
+        }
 
+        final control = resizesWidth
+            ? LayoutBuilder(
+                builder: (context, constraints) => shell(
+                  constraints.maxWidth.isFinite ? constraints.maxWidth : null,
+                ),
+              )
+            : shell(null);
         return Opacity(
           opacity: widget.disabled && !(field?.disabled ?? false) ? .5 : 1,
           child: Column(

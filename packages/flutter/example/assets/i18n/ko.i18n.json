@@ -644,7 +644,8 @@
       "showHowManyCharactersAreLeft": "maxLength는 한도에서 입력을 막습니다. bottom에 TextAreaCount를 두면 글자 수를 보이고, 한도에 가까워지면 남은 수를 읽어 줍니다.",
       "limitHowTallItGrows": "글이 늘면 rows에서 maxRows까지 영역이 커집니다. 그 뒤로는 안에서 스크롤됩니다.",
       "addAToolbar": "top과 bottom은 위젯을 받습니다. 각각 글과 선으로 나뉜 막대를 그립니다.",
-      "reportAnInvalidValue": "required는 글이 생길 때까지 Form을 막습니다. 오류는 영역 아래에 나옵니다."
+      "reportAnInvalidValue": "required는 글이 생길 때까지 Form을 막습니다. 오류는 영역 아래에 나옵니다.",
+      "letPeopleResizeIt": "resize로 손잡이를 고릅니다. vertical은 높이, horizontal은 너비, both는 모서리 손잡이입니다. 끌거나 방향키(Shift는 큰 걸음, Home과 End는 한계)로 조절하고, 두 번 누르거나 Enter로 되돌리고, 끄는 중 Escape로 취소합니다."
     },
     "passwordField": {
       "controlTheVisibility": "visible과 onVisibleChange를 넘기면 상태를 직접 들고 있을 수 있습니다. 다른 컨트롤에서 보이게 하는 경우가 그렇습니다.",
@@ -729,7 +730,8 @@
     },
     "textArea": {
       "rows": "영역은 rows줄에서 시작해 글이 늘면 maxRows까지 커집니다.",
-      "bars": "top과 bottom은 children이 있을 때만 막대를 그립니다."
+      "bars": "top과 bottom은 children이 있을 때만 막대를 그립니다.",
+      "resize": "auto는 글에 맞춰 커지고 none은 rows에 머뭅니다. vertical, horizontal, both에서만 손잡이를 그립니다."
     },
     "passwordField": {
       "toggle": "토글은 비밀번호 표시 문구로 이름이 붙은 IconToggle입니다. Tab 순서에서는 빠져 있어 필드의 자리를 지킵니다."

@@ -644,7 +644,8 @@
       "showHowManyCharactersAreLeft": "maxLength stops the typing at the limit. Put a TextAreaCount in bottom and it shows the count and says how many are left once you get close.",
       "limitHowTallItGrows": "The area grows with the text from rows up to maxRows. Past that it scrolls inside.",
       "addAToolbar": "top and bottom take widgets. Each draws a bar with a line between it and the text.",
-      "reportAnInvalidValue": "required blocks a Form until there is text. The error shows under the area."
+      "reportAnInvalidValue": "required blocks a Form until there is text. The error shows under the area.",
+      "letPeopleResizeIt": "resize picks a handle: vertical for the height, horizontal for the width and both for a corner grip. Drag it, use the arrow keys (Shift for bigger steps, Home and End for the limits), double tap or press Enter to reset, and press Escape while dragging to cancel."
     },
     "passwordField": {
       "controlTheVisibility": "Pass visible and onVisibleChange to keep the state yourself, for example to show it from another control.",
@@ -729,7 +730,8 @@
     },
     "textArea": {
       "rows": "The area starts at rows lines and grows with the text up to maxRows.",
-      "bars": "top and bottom draw a bar only when they have children."
+      "bars": "top and bottom draw a bar only when they have children.",
+      "resize": "auto grows with the text and none stays at rows. Only vertical, horizontal and both draw a handle."
     },
     "passwordField": {
       "toggle": "The toggle is an IconToggle named by the Show password message. It is out of the Tab order so the field keeps its place."

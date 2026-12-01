@@ -27,6 +27,11 @@ final textArea = WidgetbookComponent(
               options: IdsSize.values,
               labelBuilder: (size) => size.name,
             ),
+            resize: context.knobs.object.dropdown<TextAreaResize>(
+              label: 'resize',
+              options: TextAreaResize.values,
+              labelBuilder: (resize) => resize.name,
+            ),
             rows: context.knobs.int.slider(
               label: 'rows',
               initialValue: 3,
@@ -155,6 +160,32 @@ final textArea = WidgetbookComponent(
               ],
             ),
             ShowcaseSection(
+              title: 'Resize',
+              description: context.strings.notes.textArea.resize,
+              children: [
+                for (final resize in TextAreaResize.values)
+                  ShowcaseRow(
+                    label: resize.name,
+                    children: [
+                      SizedBox(
+                        width: context.dimension(260),
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: context.dimension(12),
+                          ),
+                          child: TextArea(
+                            resize: resize,
+                            rows: 2,
+                            defaultValue: strings.sample,
+                            semanticLabel: strings.label,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+            ShowcaseSection(
               title: 'Rows',
               description: context.strings.notes.textArea.rows,
               children: [
@@ -209,6 +240,24 @@ final textArea = WidgetbookComponent(
               FieldLabel(child: Text(strings.label)),
               TextArea(rows: 2, maxRows: 5, defaultValue: strings.long),
             ],
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
+      name: 'Let people resize it',
+      builder: (context) {
+        final strings = context.strings.demo.textArea;
+        return Example(
+          description: context.strings.examples.textArea.letPeopleResizeIt,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: context.dimension(16)),
+            child: Field(
+              children: [
+                FieldLabel(child: Text(strings.label)),
+                const TextArea(resize: TextAreaResize.both, rows: 3),
+              ],
+            ),
           ),
         );
       },
