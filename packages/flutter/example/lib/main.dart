@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide IconButton;
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -12,6 +12,7 @@ import 'components/data/empty.dart';
 import 'components/data/item.dart';
 import 'components/data/item_group.dart';
 import 'components/feedback/skeleton.dart';
+import 'components/icon_button_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -28,6 +29,7 @@ final directories = <WidgetbookNode>[
         name: 'Action',
         children: [
           WidgetbookComponent(name: 'Button', useCases: buttonUseCases),
+          WidgetbookComponent(name: 'IconButton', useCases: iconButtonUseCases),
         ],
       ),
       WidgetbookFolder(name: 'Form', children: [field]),

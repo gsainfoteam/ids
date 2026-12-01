@@ -1,7 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide IconButton;
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +28,35 @@ Future<void> pumpButton(
 void press() {}
 
 void main() {
+  testWidgets('icon button keeps square sizing and exposes one named action', (
+    tester,
+  ) async {
+    var presses = 0;
+    for (final (size, side, glyph) in [
+      (IdsSize.standard, 36.0, 16.0),
+      (IdsSize.tiny, 32.0, 14.0),
+    ]) {
+      await pumpButton(
+        tester,
+        IconButton(
+          size: size,
+          icon: const Icon(Icons.add, semanticLabel: 'Glyph'),
+          semanticLabel: 'Add item',
+          onPressed: () => presses++,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final button = find.byType(IconButton);
+      expect(tester.getSize(button), Size.square(side));
+      expect(tester.getSize(find.byIcon(Icons.add)), Size.square(glyph));
+      final semantics = tester.getSemantics(button).getSemanticsData();
+      expect(semantics.label, 'Add item');
+      expect(semantics.hasAction(SemanticsAction.tap), isTrue);
+      await tester.tap(button);
+    }
+    expect(presses, 2);
+  });
+
   testWidgets('sizes the label, icon and padding from the selected size', (
     tester,
   ) async {
@@ -71,10 +100,7 @@ void main() {
         width: 280,
         child: SizedBox(
           width: double.infinity,
-          child: Button(
-            onPressed: () => presses++,
-            child: const Text('Save'),
-          ),
+          child: Button(onPressed: () => presses++, child: const Text('Save')),
         ),
       ),
     );
