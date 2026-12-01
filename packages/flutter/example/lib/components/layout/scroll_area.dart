@@ -6,11 +6,20 @@ import '../../catalog/showcase.dart';
 import '../../catalog/strings.dart';
 
 class _Frame extends StatelessWidget {
-  const _Frame({required this.child, this.width = 224, this.height = 160});
+  const _Frame({required this.child, this.width = 224, this.height = 160})
+    : framed = true;
+
+  const _Frame.forOrientation(
+    ScrollAreaOrientation orientation, {
+    required this.child,
+  }) : width = orientation == ScrollAreaOrientation.horizontal ? 288 : 224,
+       height = orientation == ScrollAreaOrientation.horizontal ? null : 160,
+       framed = orientation != ScrollAreaOrientation.horizontal;
 
   final Widget child;
   final double width;
   final double? height;
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -18,16 +27,20 @@ class _Frame extends StatelessWidget {
     return SizedBox(
       width: context.dimension(width),
       height: height == null ? null : context.dimension(height!),
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: ShapeDecoration(
-          shape: ids.shape(side: BorderSide(color: ids.colors.borderNeutral)),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(shape: ids.shape()),
-          child: child,
-        ),
-      ),
+      child: framed
+          ? DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: ShapeDecoration(
+                shape: ids.shape(
+                  side: BorderSide(color: ids.colors.borderNeutral),
+                ),
+              ),
+              child: ClipPath(
+                clipper: ShapeBorderClipper(shape: ids.shape()),
+                child: child,
+              ),
+            )
+          : child,
     );
   }
 }
@@ -112,6 +125,69 @@ class _Tiles extends StatelessWidget {
   }
 }
 
+class _StartedAway extends StatefulWidget {
+  const _StartedAway({required this.orientation, required this.child});
+
+  final ScrollAreaOrientation orientation;
+  final Widget child;
+
+  @override
+  State<_StartedAway> createState() => _StartedAwayState();
+}
+
+class _StartedAwayState extends State<_StartedAway> {
+  static const _clearOfBothEdges = 120.0;
+
+  final _vertical = ScrollController(initialScrollOffset: _clearOfBothEdges);
+  final _horizontal = ScrollController(initialScrollOffset: _clearOfBothEdges);
+
+  @override
+  void dispose() {
+    _vertical.dispose();
+    _horizontal.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var content = widget.child;
+    if (widget.orientation != ScrollAreaOrientation.vertical) {
+      content = SingleChildScrollView(
+        controller: _horizontal,
+        scrollDirection: Axis.horizontal,
+        child: content,
+      );
+    }
+    if (widget.orientation != ScrollAreaOrientation.horizontal) {
+      content = SingleChildScrollView(controller: _vertical, child: content);
+    }
+    return content;
+  }
+}
+
+Widget _fadeRow(
+  ScrollAreaOrientation orientation, {
+  ScrollAreaVariant variant = ScrollAreaVariant.always,
+  ScrollAreaFade fade = ScrollAreaFade.both,
+  IdsSize size = IdsSize.standard,
+}) => _Frame.forOrientation(
+  orientation,
+  child: ScrollArea(
+    variant: variant,
+    size: size,
+    orientation: orientation,
+    fade: fade,
+    children: [
+      ScrollAreaViewport(
+        child: _StartedAway(
+          orientation: orientation,
+          child: _contentFor(orientation),
+        ),
+      ),
+    ],
+  ),
+);
+
 Widget _contentFor(ScrollAreaOrientation orientation) => switch (orientation) {
   ScrollAreaOrientation.vertical => const _Text(),
   ScrollAreaOrientation.horizontal => const _Tiles(),
@@ -129,9 +205,19 @@ final scrollArea = WidgetbookComponent(
           options: ScrollAreaOrientation.values,
           labelBuilder: (orientation) => orientation.name,
         );
+        final verticalBar = context.knobs.object.segmented(
+          label: 'vertical bar',
+          options: const ['after', 'before'],
+          description: context.strings.notes.scrollArea.placement,
+        );
+        final horizontalBar = context.knobs.object.segmented(
+          label: 'horizontal bar',
+          options: const ['after', 'before'],
+        );
+        final horizontal = orientation == ScrollAreaOrientation.horizontal;
         return _Frame(
-          height: orientation == ScrollAreaOrientation.horizontal ? null : 160,
-          width: orientation == ScrollAreaOrientation.horizontal ? 288 : 224,
+          height: horizontal ? null : 160,
+          width: horizontal ? 288 : 224,
           child: ScrollArea(
             variant: context.knobs.object.dropdown(
               label: 'variant',
@@ -145,8 +231,24 @@ final scrollArea = WidgetbookComponent(
               labelBuilder: (size) => size.name,
             ),
             orientation: orientation,
-            fade: context.knobs.boolean(label: 'fade'),
-            child: _contentFor(orientation),
+            fade: context.knobs.objectOrNull.dropdown(
+              label: 'fade',
+              options: ScrollAreaFade.values,
+              labelBuilder: (fade) => fade.name,
+              defaultToNull: true,
+            ),
+            semanticLabel: context.knobs.stringOrNull(label: 'semanticLabel'),
+            children: [
+              if (verticalBar == 'before')
+                const ScrollAreaScrollbar(orientation: Axis.vertical),
+              if (horizontalBar == 'before')
+                const ScrollAreaScrollbar(orientation: Axis.horizontal),
+              _contentFor(orientation),
+              if (verticalBar == 'after')
+                const ScrollAreaScrollbar(orientation: Axis.vertical),
+              if (horizontalBar == 'after')
+                const ScrollAreaScrollbar(orientation: Axis.horizontal),
+            ],
           ),
         );
       },
@@ -159,6 +261,7 @@ final scrollArea = WidgetbookComponent(
           width: context.dimension(224),
           height: context.dimension(160),
           child: ScrollArea(
+            semanticLabel: context.strings.demo.scrollArea.guide,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: ids.dimension(12),
@@ -210,13 +313,8 @@ final scrollArea = WidgetbookComponent(
                 ShowcaseRow(
                   label: orientation.name,
                   children: [
-                    _Frame(
-                      width: orientation == ScrollAreaOrientation.horizontal
-                          ? 288
-                          : 224,
-                      height: orientation == ScrollAreaOrientation.horizontal
-                          ? null
-                          : 160,
+                    _Frame.forOrientation(
+                      orientation,
                       child: ScrollArea(
                         variant: ScrollAreaVariant.always,
                         orientation: orientation,
@@ -228,39 +326,87 @@ final scrollArea = WidgetbookComponent(
             ],
           ),
           ShowcaseSection(
+            title: 'Placement by declaration order',
+            description: context.strings.notes.scrollArea.placement,
+            children: [
+              ShowcaseRow(
+                label: 'after',
+                children: [
+                  _Frame(
+                    child: ScrollArea(
+                      variant: ScrollAreaVariant.always,
+                      children: const [
+                        _Tiles(columns: 12, rows: 8),
+                        ScrollAreaScrollbar(orientation: Axis.vertical),
+                        ScrollAreaScrollbar(orientation: Axis.horizontal),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              ShowcaseRow(
+                label: 'before',
+                children: [
+                  _Frame(
+                    child: ScrollArea(
+                      variant: ScrollAreaVariant.always,
+                      children: const [
+                        ScrollAreaScrollbar(orientation: Axis.vertical),
+                        ScrollAreaScrollbar(orientation: Axis.horizontal),
+                        _Tiles(columns: 12, rows: 8),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              ShowcaseRow(
+                label: 'rtl',
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: _Frame(
+                      child: ScrollArea(
+                        variant: ScrollAreaVariant.always,
+                        orientation: ScrollAreaOrientation.both,
+                        child: const _Tiles(columns: 12, rows: 8),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          ShowcaseSection(
             title: 'Fade',
             description: context.strings.notes.scrollArea.fade,
             children: [
               for (final orientation in ScrollAreaOrientation.values)
                 ShowcaseRow(
                   label: orientation.name,
-                  children: [
-                    _Frame(
-                      width: orientation == ScrollAreaOrientation.horizontal
-                          ? 288
-                          : 224,
-                      height: orientation == ScrollAreaOrientation.horizontal
-                          ? null
-                          : 160,
-                      child: ScrollArea(
-                        variant: ScrollAreaVariant.always,
-                        orientation: orientation,
-                        fade: true,
-                        child: _contentFor(orientation),
-                      ),
-                    ),
-                  ],
+                  children: [_fadeRow(orientation)],
                 ),
+              ShowcaseRow(
+                label: 'rtl',
+                children: [
+                  Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: _fadeRow(ScrollAreaOrientation.both),
+                  ),
+                ],
+              ),
               ShowcaseRow(
                 label: 'tiny',
                 children: [
-                  _Frame(
-                    child: ScrollArea(
-                      variant: ScrollAreaVariant.always,
-                      size: IdsSize.tiny,
-                      fade: true,
-                      child: const _Text(),
-                    ),
+                  _fadeRow(ScrollAreaOrientation.vertical, size: IdsSize.tiny),
+                ],
+              ),
+              ShowcaseRow(
+                label: 'none',
+                children: [
+                  _fadeRow(
+                    ScrollAreaOrientation.horizontal,
+                    variant: ScrollAreaVariant.none,
+                    fade: ScrollAreaFade.x,
                   ),
                 ],
               ),
@@ -269,13 +415,88 @@ final scrollArea = WidgetbookComponent(
         ],
       ),
     ),
-
+    WidgetbookUseCase(
+      name: 'Read long text with the keyboard',
+      builder: (context) => Example(
+        description:
+            context.strings.examples.scrollArea.readLongTextWithTheKeyboard,
+        child: _Frame(
+          child: ScrollArea(
+            semanticLabel: context.strings.demo.scrollArea.terms,
+            child: const _Text(),
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Put a scrollbar on the start side',
+      builder: (context) => Example(
+        description:
+            context.strings.examples.scrollArea.putAScrollbarOnTheStartSide,
+        child: _Frame(
+          child: ScrollArea(
+            variant: ScrollAreaVariant.always,
+            children: const [
+              ScrollAreaScrollbar(orientation: Axis.vertical),
+              _Tiles(columns: 12, rows: 8),
+              ScrollAreaScrollbar(orientation: Axis.horizontal),
+            ],
+          ),
+        ),
+      ),
+    ),
+    WidgetbookUseCase(
+      name: 'Scroll a listbox itself',
+      builder: (context) {
+        final ids = IdsProvider.of(context);
+        return Example(
+          description: context.strings.examples.scrollArea.scrollAListboxItself,
+          child: _Frame(
+            height: 192,
+            child: ScrollArea(
+              semanticLabel: context.strings.demo.scrollArea.cities,
+              children: [
+                ScrollAreaViewport(
+                  child: ListView.builder(
+                    padding: EdgeInsets.all(ids.dimension(4)),
+                    itemCount: 30,
+                    itemBuilder: (context, index) => DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: index == 0 ? ids.colors.bgNeutralSoft : null,
+                        shape: ids.shape(),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ids.dimension(10),
+                          vertical: ids.dimension(6),
+                        ),
+                        child: Text(
+                          context.strings.demo.scrollArea.city(
+                            number: index + 1,
+                          ),
+                          style: ids.textStyle(
+                            IdsTypography.bodyB3Regular,
+                            color: ids.colors.textNeutralStrong,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
     WidgetbookUseCase(
       name: 'Fade the edges that hide content',
       builder: (context) => Example(
         description:
             context.strings.examples.scrollArea.fadeTheEdgesThatHideContent,
-        child: _Frame(child: ScrollArea(fade: true, child: const _Text())),
+        child: _Frame(
+          child: ScrollArea(fade: ScrollAreaFade.both, child: const _Text()),
+        ),
       ),
     ),
     WidgetbookUseCase(

@@ -33,6 +33,18 @@ final table = WidgetbookComponent(
               options: TableLayout.values,
               labelBuilder: (layout) => layout.name,
             ),
+            columnWidths:
+                context.knobs.object.segmented(
+                      label: 'columnWidths',
+                      options: const ['none', 'first 160'],
+                    ) ==
+                    'none'
+                ? null
+                : const [160],
+            semanticLabel: context.knobs.stringOrNull(
+              label: 'semanticLabel',
+              initialValue: strings.members,
+            ),
             children: [
               TableHeader(
                 children: [
@@ -79,6 +91,7 @@ final table = WidgetbookComponent(
         return ConstrainedBox(
           constraints: BoxConstraints(maxWidth: context.dimension(448)),
           child: Table(
+            semanticLabel: strings.members,
             children: [
               TableHeader(
                 children: [
@@ -124,6 +137,7 @@ final table = WidgetbookComponent(
                   builder: (size, variant) => SizedBox(
                     width: narrow,
                     child: Table(
+                      semanticLabel: '${variant.name} ${size.name}',
                       variant: variant,
                       size: size,
                       children: [
@@ -174,6 +188,7 @@ final table = WidgetbookComponent(
                     SizedBox(
                       width: narrow,
                       child: Table(
+                        semanticLabel: strings.selectedRows,
                         children: [
                           TableHeader(
                             children: [
@@ -203,18 +218,19 @@ final table = WidgetbookComponent(
                   ],
                 ),
                 ShowcaseRow(
-                  label: 'striped · selected',
+                  label: 'striped · current',
                   children: [
                     SizedBox(
                       width: narrow,
                       child: Table(
+                        semanticLabel: strings.stripedCurrent,
                         variant: TableVariant.striped,
                         children: [
                           TableBody(
                             children: [
                               for (final (index, person) in people.indexed)
                                 TableRow(
-                                  selected: index == 1,
+                                  current: index == 1,
                                   children: [
                                     TableHead(child: Text(person.name)),
                                     TableCell(child: Text(person.role)),
@@ -238,6 +254,7 @@ final table = WidgetbookComponent(
                     SizedBox(
                       width: wide,
                       child: Table(
+                        semanticLabel: strings.balance,
                         children: [
                           TableCaption(child: Text(strings.asOf)),
                           TableHeader(
@@ -285,8 +302,10 @@ final table = WidgetbookComponent(
                             children: [
                               TableRow(
                                 children: [
-                                  TableHead(child: Text(strings.total)),
-                                  const TableCell(child: SizedBox.shrink()),
+                                  TableHead(
+                                    colSpan: 2,
+                                    child: Text(strings.total),
+                                  ),
                                   TableCell(
                                     align: TableAlign.end,
                                     child: Text(
@@ -312,6 +331,7 @@ final table = WidgetbookComponent(
                     SizedBox(
                       width: wide,
                       child: Table(
+                        semanticLabel: strings.alignment,
                         variant: TableVariant.ghost,
                         children: [
                           const TableHeader(
@@ -371,6 +391,7 @@ final table = WidgetbookComponent(
             child: Controlled<int?>(
               initial: null,
               builder: (selected, onChanged) => Table(
+                semanticLabel: strings.members,
                 children: [
                   TableHeader(
                     children: [
@@ -413,6 +434,59 @@ final table = WidgetbookComponent(
       },
     ),
     WidgetbookUseCase(
+      name: 'Pin the header while scrolling',
+      builder: (context) {
+        final strings = context.strings.demo.table;
+        return Example(
+          description:
+              context.strings.examples.table.pinTheHeaderWhileScrolling,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: context.dimension(448),
+              maxHeight: context.dimension(256),
+            ),
+            child: Table(
+              variant: TableVariant.striped,
+              semanticLabel: strings.longList,
+              children: [
+                TableHeader(
+                  children: [
+                    TableRow(
+                      children: [
+                        TableHead(child: Text(strings.number)),
+                        TableHead(child: Text(strings.name)),
+                        TableHead(
+                          align: TableAlign.end,
+                          child: Text(strings.score),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                TableBody(
+                  children: [
+                    for (var index = 0; index < 30; index++)
+                      TableRow(
+                        children: [
+                          TableCell(child: Text('${index + 1}')),
+                          TableCell(
+                            child: Text(strings.student(number: index + 1)),
+                          ),
+                          TableCell(
+                            align: TableAlign.end,
+                            child: Text('${(index * 37) % 100}'),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
       name: 'Scroll a wide table',
       builder: (context) {
         final strings = context.strings.demo.table;
@@ -421,6 +495,7 @@ final table = WidgetbookComponent(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: context.dimension(384)),
             child: Table(
+              semanticLabel: strings.monthly,
               children: [
                 TableHeader(
                   children: [
