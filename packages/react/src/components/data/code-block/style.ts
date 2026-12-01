@@ -81,7 +81,7 @@ export const codeBlockStyle = tv({
         copyFrame: 'end-px top-3.5 pe-1.75',
       },
       soft: {
-        root: 'bg-block',
+        root: 'bg-neutral-soft',
       },
     },
     lineNumbers: {
@@ -108,8 +108,6 @@ export const codeBlockStyle = tv({
       },
       false: {
         caption: 'sr-only',
-        copyFrame:
-          '[background-image:linear-gradient(to_right,transparent,var(--ids-bg-current)_--spacing(6))]',
         line: 'first:pe-[calc(var(--code-block-copy-length)*1ch+--spacing(17))]',
       },
     },
@@ -145,6 +143,24 @@ export const codeBlockStyle = tv({
       },
     },
   },
+  compoundVariants: [
+    {
+      captioned: false,
+      variant: 'outline',
+      class: {
+        copyFrame:
+          '[background-image:linear-gradient(to_right,transparent,var(--ids-bg-current)_--spacing(6))]',
+      },
+    },
+    {
+      captioned: false,
+      variant: 'soft',
+      class: {
+        copyFrame:
+          '[background-image:linear-gradient(to_right,transparent,var(--ids-color-bg-neutral-soft)_--spacing(6))]',
+      },
+    },
+  ],
   defaultVariants: {
     variant: 'soft',
     lineNumbers: false,

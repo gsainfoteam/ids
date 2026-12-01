@@ -643,10 +643,10 @@ mode. No layer mixes two tokens with `color-mix`.
 
 - **Surfaces are roles.** `bg-surface` is Card, Dialog, popups and toasts (one step lighter than
   the page in dark). `bg-block` is a background that marks off a region on base or surface: the
-  Card and Dialog footer, a Table header, footer or striped row, CodeBlock, a soft Card, Item or
+  Card and Dialog footer, a Table header, footer or striped row, a soft Card, Item or
   Empty, a soft Accordion item, the Image placeholder, Editor code. `bg-X-soft` is for controls and
   fills: soft buttons and fields, a Calendar range, Avatar, Skeleton, Bubble, FileField,
-  Questionnaire.
+  Questionnaire, a soft CodeBlock.
 - **The color underneath.** A part that copies the color of the surface it sits on (a Badge
   cutout, a ColorPicker ring offset, a ghost Table header, Chart dots) reads `--ids-bg-current`,
   never `bg-base`. `ids.css` sets it to `bg-base` on the outermost provider and on a `[data-mode]`

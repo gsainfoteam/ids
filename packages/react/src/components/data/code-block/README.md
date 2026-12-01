@@ -104,7 +104,7 @@ const answer = 42;
 
 - 한 조각에 여러 Prism 토큰이 겹치면 가장 안쪽 토큰, 그 안에서는 먼저 적힌 클래스를 씁니다.
 - 문법 색은 테마의 세 브랜드 색(primary, secondary, tertiary)과 success, warning 입니다. 브랜드 색을 바꾸면 코드 색도 따라 바뀝니다. diff 의 `+`, `-` 만 의미 색(success, danger)을 씁니다.
-- 판(`bg-block`), 강조한 줄, diff 바탕(`bg-X-soft`) 위에서 이 색들은 역할 규칙대로 APCA Lc 60 을 넘습니다.
+- 판(`bg-neutral-soft`), 강조한 줄, diff 바탕(`bg-X-soft`) 위에서 이 색들은 역할 규칙대로 APCA Lc 60 을 넘습니다.
 
 ## 제목
 
@@ -200,7 +200,7 @@ const answer = 42;
 <CodeBlock variant="outline" />   // 바탕 없이 테두리만. Card, Editor 안에 쓴다
 ```
 
-- `soft` 는 `bg-block` 판 하나입니다. 테두리, 그림자, 구분선이 없습니다.
+- `soft` 는 `bg-neutral-soft` 판 하나입니다. 테두리, 그림자, 구분선이 없습니다.
 - `outline` 은 바탕을 칠하지 않습니다. 페이지, Card, Editor 처럼 놓인 면의 색이 그대로 비칩니다.
 - 모서리는 `container`(16px)이고 안쪽 여백은 좌우 16px, 위아래 14px 입니다.
 - 글자는 `font-mono` 14px, 줄 높이 24px 입니다.

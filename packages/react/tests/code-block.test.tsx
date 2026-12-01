@@ -353,6 +353,22 @@ test.for([
   },
 );
 
+test.each(['light', 'dark'] as const)(
+  'the copy button fades a long line into the plate it sits on in %s mode',
+  async (mode) => {
+    const screen = await render(
+      <IdsProvider theme={testTheme} mode={mode}>
+        <CodeBlock language="ts">{LONG_LINE}</CodeBlock>
+      </IdsProvider>,
+    );
+    const plate = getComputedStyle(screen.container.querySelector('figure')!).backgroundColor;
+    const frame = screen.container.querySelector('figure > div:has(button)')!;
+
+    expect(getComputedStyle(frame).backgroundImage).toContain(plate);
+    expect(plate).not.toBe('rgba(0, 0, 0, 0)');
+  },
+);
+
 test('a title that is a path splits into its directory and its file, and any other title does not', async () => {
   const screen = await render(
     <>

@@ -56,7 +56,7 @@ IDS 색은 네 층입니다. 팔레트(계열마다 라이트와 다크의 9단�
 | --- | --- |
 | `bg-base` | 페이지 |
 | `bg-surface` | 카드, 다이얼로그, 팝업, 토스트. 다크에서 페이지보다 한 단계 밝다 |
-| `bg-block` | base 나 surface 위에서 구역을 나누는 바탕: Card, Dialog footer, Table 머리와 줄무늬, CodeBlock, soft Item, Empty, Accordion, Image placeholder, Editor 코드 |
+| `bg-block` | base 나 surface 위에서 구역을 나누는 바탕: Card, Dialog footer, Table 머리와 줄무늬, soft Item, Empty, Accordion, Image placeholder, Editor 코드 |
 | `bg-X-soft` | 옅은 채움: soft 컨트롤과 필드, soft Badge, 상태 Alert, Calendar 범위, Avatar, Skeleton |
 | `bg-X-solid` | 채움: solid Button, Progress 막대, solid Badge |
 | `border-X` | 구조선(`border-neutral`). 브랜드는 옅은 색 선 |
