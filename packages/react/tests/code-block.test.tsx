@@ -323,8 +323,11 @@ test('the copy button appears after hydration without moving the language or the
     const { right, top, width } = range.getBoundingClientRect();
     return [right, top, width].map(Math.round);
   };
-  const languageBox = () =>
-    textBoxOf(visibleLanguageIn(container).querySelector('span:last-child')!);
+  const languageText = () =>
+    [...visibleLanguageIn(container).querySelectorAll('span')].find(
+      (span) => span.childElementCount === 0 && span.textContent === 'tsx',
+    )!;
+  const languageBox = () => textBoxOf(languageText());
   const codeBox = () => textBoxOf(container.querySelector('code')!);
   const before = { language: languageBox(), code: codeBox() };
 
