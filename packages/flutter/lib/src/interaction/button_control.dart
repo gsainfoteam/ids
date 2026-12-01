@@ -134,7 +134,11 @@ class ButtonControl extends StatelessWidget {
               );
               return ExcludeSemantics(
                 excluding: semanticLabel != null,
-                child: Opacity(
+                child: AnimatedOpacity(
+                  duration: variant == IdsVariant.transparent
+                      ? duration
+                      : Duration.zero,
+                  curve: curve,
                   opacity: state.disabled
                       ? .5
                       : variant != IdsVariant.transparent

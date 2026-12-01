@@ -89,7 +89,8 @@ void main() {
         (value.shape as OutlinedBorder).side.color;
 
     final unchecked = decoration();
-    expect(edge(unchecked), isNot(unchecked.color));
+    final colors = IdsProvider.of(tester.element(find.byType(Checkbox))).colors;
+    expect(edge(unchecked), colors.borderDangerStrong);
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     final selected = decoration();

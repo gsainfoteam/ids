@@ -6,10 +6,9 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/src/color/palette_scales.dart';
 
 import 'test_theme.dart';
-
-import 'package:ids_flutter/src/interaction/control_color_states.dart';
 
 Future<void> pumpButton(
   WidgetTester tester,
@@ -28,6 +27,108 @@ Future<void> pumpButton(
 void press() {}
 
 void main() {
+  testWidgets('transparent buttons fade through hover and press', (
+    tester,
+  ) async {
+    await pumpButton(
+      tester,
+      const Button(
+        variant: IdsVariant.transparent,
+        onPressed: press,
+        child: Text('Save'),
+      ),
+    );
+    final surface = find.byType(AnimatedContainer);
+    final center = tester.getCenter(surface);
+    final fade = find
+        .ancestor(of: surface, matching: find.byType(FadeTransition))
+        .first;
+    double opacity() => tester.widget<FadeTransition>(fade).opacity.value;
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(center);
+    await tester.pump();
+    await tester.pump(IdsMotion.fast ~/ 2);
+    expect(opacity(), inExclusiveRange(.7, 1.0));
+    await tester.pumpAndSettle();
+    expect(opacity(), .7);
+
+    await mouse.down(center);
+    await tester.pump();
+    await tester.pump(IdsMotion.fast ~/ 2);
+    expect(opacity(), inExclusiveRange(.4, .7));
+    await tester.pumpAndSettle();
+    expect(opacity(), .4);
+    await mouse.up();
+  });
+
+  testWidgets('neutral fills use the theme roles and matching state layers', (
+    tester,
+  ) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final mode in [IdsMode.light, IdsMode.dark]) {
+      for (final variant in [IdsVariant.solid, IdsVariant.soft]) {
+        await pumpButton(
+          tester,
+          Button(
+            variant: variant,
+            colorScheme: IdsColorScheme.neutral,
+            onPressed: press,
+            child: const Text('Save'),
+          ),
+          mode: mode,
+        );
+        await tester.pumpAndSettle();
+        final surface = find.byType(AnimatedContainer);
+        final colors = IdsProvider.of(tester.element(surface)).colors;
+        final solid = variant == IdsVariant.solid;
+        final base = solid ? colors.bgNeutralSolid : colors.bgNeutralSoft;
+        final ink = solid
+            ? colors.textOnNeutralSolid
+            : colors.textOnNeutralSoft;
+        final layer = solid ? IdsStateLayer.fillColor : ink;
+        Color? fill() =>
+            (tester.widget<AnimatedContainer>(surface).decoration!
+                    as ShapeDecoration)
+                .color;
+        expect(fill(), base);
+        expect(
+          DefaultTextStyle.of(tester.element(find.text('Save'))).style.color,
+          ink,
+        );
+
+        final center = tester.getCenter(surface);
+        await mouse.moveTo(center);
+        await tester.pumpAndSettle();
+        expect(
+          fill(),
+          withStateLayer(
+            base,
+            layer,
+            solid ? IdsStateOpacity.fillHover : IdsStateOpacity.hover,
+          ),
+        );
+        await mouse.down(center);
+        await tester.pumpAndSettle();
+        expect(
+          fill(),
+          withStateLayer(
+            base,
+            layer,
+            solid ? IdsStateOpacity.fillPress : IdsStateOpacity.press,
+          ),
+        );
+        await mouse.up();
+        await mouse.moveTo(Offset.zero);
+        await tester.pumpAndSettle();
+      }
+    }
+  });
+
   testWidgets('icon button keeps square sizing and exposes one named action', (
     tester,
   ) async {
@@ -142,10 +243,24 @@ void main() {
     final center = tester.getCenter(find.byType(Button));
     await mouse.moveTo(center);
     await tester.pumpAndSettle();
-    expect(background(), lightColors.bgDangerHover);
+    expect(
+      background(),
+      withStateLayer(
+        lightColors.bgDangerSolid,
+        IdsStateLayer.fillColor,
+        IdsStateOpacity.fillHover,
+      ),
+    );
     await mouse.down(center);
     await tester.pump(kPressTimeout);
-    expect(background(), lightColors.bgDangerActive);
+    expect(
+      background(),
+      withStateLayer(
+        lightColors.bgDangerSolid,
+        IdsStateLayer.fillColor,
+        IdsStateOpacity.fillPress,
+      ),
+    );
     await mouse.up();
     await mouse.moveTo(Offset.zero);
 
@@ -160,14 +275,12 @@ void main() {
       mode: IdsMode.dark,
     );
     await tester.pumpAndSettle();
-    final darkColors = IdsProvider.of(tester.element(surface)).colors;
-    expect(
-      background(),
-      IdsProvider.of(tester.element(surface)).componentColors.bgControlOutline,
-    );
+    final darkTheme = IdsProvider.of(tester.element(surface));
+    final darkColors = darkTheme.colors;
+    expect(background(), darkTheme.componentColors.bgControlOutline);
     expect(
       (decoration().shape as RoundedRectangleBorder).side.color,
-      darkColors.borderNeutral,
+      darkTheme.componentColors.borderControlOutline,
     );
     expect(
       DefaultTextStyle.of(tester.element(find.text('Delete'))).style.color,
@@ -264,7 +377,10 @@ void main() {
           children: [
             Button(focusNode: disabledFocus, child: const Text('Disabled')),
             Button.builder(
+              key: const Key('focusable'),
               onPressed: press,
+              variant: IdsVariant.outline,
+              colorScheme: IdsColorScheme.secondary,
               onInteractionChange: states.add,
               builder: (_, state) =>
                   Text(state.focusVisible ? 'Focused' : 'Ready'),
@@ -277,6 +393,18 @@ void main() {
       expect(disabledFocus.hasFocus, isFalse);
       expect(find.text('Focused'), findsOneWidget);
       expect(states.last.focusVisible, isTrue);
+      final surface = find.descendant(
+        of: find.byKey(const Key('focusable')),
+        matching: find.byType(AnimatedContainer),
+      );
+      final colors = IdsProvider.of(tester.element(surface)).colors;
+      final decoration =
+          tester.widget<AnimatedContainer>(surface).decoration!
+              as ShapeDecoration;
+      expect(
+        (decoration.shape as OutlinedBorder).side.color,
+        colors.borderSecondaryStrong,
+      );
     },
   );
 }
