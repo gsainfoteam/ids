@@ -5,11 +5,9 @@ import 'package:flutter/services.dart';
 
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
-import '../../../tokens/ids_motion.dart';
 import '../../../tokens/ids_sizes.dart';
 import '../../../tokens/ids_typography.dart';
-import '../../interaction/control_surface.dart';
-import '../../interaction/control_tokens.dart';
+import '../../interaction/text_control_shell.dart';
 import '../field/field.dart';
 import '../group/group.dart';
 import '../icon_button/icon_button.dart';
@@ -150,8 +148,6 @@ class _IdsTextFieldState extends State<TextField> {
     final theme = scope.resolved;
     final colors = theme.colors;
     final field = Field.maybeOf(context);
-    final groupItem = GroupItem.of(context);
-    final direction = Directionality.of(context);
     final tiny =
         (widget.size ?? field?.size ?? Group.sizeOf(context)) == IdsSize.tiny;
     final disabled = widget.disabled || (field?.disabled ?? false);
@@ -164,9 +160,6 @@ class _IdsTextFieldState extends State<TextField> {
       tiny ? IdsTypography.captionC1Regular : IdsTypography.bodyB3Regular,
       color: colors.textNeutralStrong,
     );
-    final reducedMotion =
-        (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-        View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
     final padding = theme.dimension(tiny ? 10 : 12);
     final actionSize = theme.dimension(tiny ? 24 : 28);
     final height = theme.dimension(
@@ -200,12 +193,6 @@ class _IdsTextFieldState extends State<TextField> {
         final ring = invalid
             ? colors.borderDangerStrong
             : colors.borderPrimaryStrong;
-        final variant = widget.variant;
-        final background = switch (variant) {
-          IdsVariant.outline => theme.componentColors.bgFieldOutline,
-          IdsVariant.soft => colors.bgNeutralSoft,
-          _ => const Color(0x00000000),
-        };
         final input = _input(
           form,
           label,
@@ -216,95 +203,57 @@ class _IdsTextFieldState extends State<TextField> {
           disabled,
           invalid,
         );
-        final control = ListenableBuilder(
-          listenable: _focus,
-          builder: (context, _) {
-            final focused = _focus.hasPrimaryFocus && !disabled;
-            final border = focused || invalid
-                ? ring
-                : variant == IdsVariant.outline
-                ? theme.componentColors.borderFieldOutline
-                : const Color(0x00000000);
-            final shape = theme.shape(
-              side: BorderSide(color: border),
-              corners: groupItem?.corners(theme.radius.standard),
-            );
-            return CustomPaint(
-              foregroundPainter: ControlFocusRing(
-                shape,
-                ring.withValues(alpha: focused ? .4 : 0),
-                direction: direction,
-              ),
-              child: AnimatedContainer(
-                duration: reducedMotion ? Duration.zero : IdsMotion.fast,
-                constraints: BoxConstraints(minHeight: height),
-                decoration: ControlShapeDecoration(
-                  ShapeDecoration(
-                    color: background,
-                    shape: shape,
-                    shadows: variant == IdsVariant.outline
-                        ? controlShadowXs
-                        : const [],
+        final control = TextControlShell(
+          focus: _focus,
+          variant: widget.variant,
+          disabled: disabled,
+          invalid: invalid,
+          onTap: _focus.requestFocus,
+          minHeight: height,
+          child: IconTheme(
+            data: iconTheme,
+            child: ValueListenableBuilder(
+              valueListenable: _controller,
+              child: input,
+              builder: (context, value, input) {
+                final showClear =
+                    widget.clearable &&
+                    !disabled &&
+                    !widget.readOnly &&
+                    value.text.isNotEmpty;
+                return Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    start: padding,
+                    end: showClear ? theme.dimension(4) : padding,
                   ),
-                ),
-                child: Group.reset(
-                  child: TextFieldTapRegion(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      excludeFromSemantics: true,
-                      onTap: disabled ? null : _focus.requestFocus,
-                      child: IconTheme(
-                        data: iconTheme,
-                        child: ValueListenableBuilder(
-                          valueListenable: _controller,
-                          child: input,
-                          builder: (context, value, input) {
-                            final showClear =
-                                widget.clearable &&
-                                !disabled &&
-                                !widget.readOnly &&
-                                value.text.isNotEmpty;
-                            return Padding(
-                              padding: EdgeInsetsDirectional.only(
-                                start: padding,
-                                end: showClear ? theme.dimension(4) : padding,
+                  child: Row(
+                    spacing: theme.dimension(tiny ? 6 : 8),
+                    children: [
+                      ?widget.leading,
+                      Expanded(child: input!),
+                      ?widget.trailing,
+                      if (showClear)
+                        ExcludeFocus(
+                          child: SizedBox.square(
+                            dimension: actionSize,
+                            child: IconButton(
+                              variant: IdsVariant.ghost,
+                              size: tiny ? IdsSize.tiny : IdsSize.standard,
+                              icon: Icon(
+                                Icons.close,
+                                color: colors.textNeutral,
                               ),
-                              child: Row(
-                                spacing: theme.dimension(tiny ? 6 : 8),
-                                children: [
-                                  ?widget.leading,
-                                  Expanded(child: input!),
-                                  ?widget.trailing,
-                                  if (showClear)
-                                    ExcludeFocus(
-                                      child: SizedBox.square(
-                                        dimension: actionSize,
-                                        child: IconButton(
-                                          variant: IdsVariant.ghost,
-                                          size: tiny
-                                              ? IdsSize.tiny
-                                              : IdsSize.standard,
-                                          icon: Icon(
-                                            Icons.close,
-                                            color: colors.textNeutral,
-                                          ),
-                                          semanticLabel: clearLabel,
-                                          onPressed: () => _clear(form),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            );
-                          },
+                              semanticLabel: clearLabel,
+                              onPressed: () => _clear(form),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
-                ),
-              ),
-            );
-          },
+                );
+              },
+            ),
+          ),
         );
         return Opacity(
           opacity: widget.disabled && !(field?.disabled ?? false) ? .5 : 1,

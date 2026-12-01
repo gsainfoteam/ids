@@ -489,6 +489,15 @@
       "terms": "Accept the terms",
       "sound": "Sound",
       "muted": "Muted"
+    },
+    "textArea": {
+      "label": "Message",
+      "placeholder": "Write a message",
+      "sample": "Thanks for the quick reply. I will send the slides tonight.",
+      "long": "Line one\nLine two\nLine three\nLine four\nLine five\nLine six\nLine seven\nLine eight",
+      "error": "Write at least one sentence.",
+      "bold": "Bold",
+      "attach": "Attach"
     }
   },
   "examples": {
@@ -571,6 +580,12 @@
       "labelItWithAField": "Put a FieldLabel above the switch. The label names the switch for screen readers.",
       "showAnIconInTheThumb": "SwitchThumb takes a child. Its icon follows the thumb color.",
       "reportAnInvalidSwitch": "invalid draws the track in the danger scheme. required blocks a Form until the switch is on."
+    },
+    "textArea": {
+      "showHowManyCharactersAreLeft": "maxLength stops the typing at the limit. Put a TextAreaCount in bottom and it shows the count and says how many are left once you get close.",
+      "limitHowTallItGrows": "The area grows with the text from rows up to maxRows. Past that it scrolls inside.",
+      "addAToolbar": "top and bottom take widgets. Each draws a bar with a line between it and the text.",
+      "reportAnInvalidValue": "required blocks a Form until there is text. The error shows under the area."
     }
   },
   "notes": {
@@ -621,6 +636,10 @@
     },
     "switchControl": {
       "thumb": "The thumb sits at the logical end when on, so it moves to the left in right-to-left text."
+    },
+    "textArea": {
+      "rows": "The area starts at rows lines and grows with the text up to maxRows.",
+      "bars": "top and bottom draw a bar only when they have children."
     }
   }
 }

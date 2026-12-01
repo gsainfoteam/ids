@@ -489,6 +489,15 @@
       "terms": "약관 동의",
       "sound": "소리",
       "muted": "음소거"
+    },
+    "textArea": {
+      "label": "메시지",
+      "placeholder": "메시지를 입력하세요",
+      "sample": "빠른 답변 고마워요. 오늘 밤에 슬라이드를 보낼게요.",
+      "long": "첫째 줄\n둘째 줄\n셋째 줄\n넷째 줄\n다섯째 줄\n여섯째 줄\n일곱째 줄\n여덟째 줄",
+      "error": "한 문장 이상 적어 주세요.",
+      "bold": "굵게",
+      "attach": "첨부"
     }
   },
   "examples": {
@@ -571,6 +580,12 @@
       "labelItWithAField": "스위치 위에 FieldLabel을 둡니다. 라벨이 스크린 리더에 스위치의 이름이 됩니다.",
       "showAnIconInTheThumb": "SwitchThumb은 child를 받습니다. 아이콘은 손잡이 색을 따라갑니다.",
       "reportAnInvalidSwitch": "invalid는 트랙을 danger 색으로 그립니다. required는 스위치가 켜질 때까지 Form을 막습니다."
+    },
+    "textArea": {
+      "showHowManyCharactersAreLeft": "maxLength는 한도에서 입력을 막습니다. bottom에 TextAreaCount를 두면 글자 수를 보이고, 한도에 가까워지면 남은 수를 읽어 줍니다.",
+      "limitHowTallItGrows": "글이 늘면 rows에서 maxRows까지 영역이 커집니다. 그 뒤로는 안에서 스크롤됩니다.",
+      "addAToolbar": "top과 bottom은 위젯을 받습니다. 각각 글과 선으로 나뉜 막대를 그립니다.",
+      "reportAnInvalidValue": "required는 글이 생길 때까지 Form을 막습니다. 오류는 영역 아래에 나옵니다."
     }
   },
   "notes": {
@@ -621,6 +636,10 @@
     },
     "switchControl": {
       "thumb": "켜지면 손잡이가 글의 끝 쪽에 놓입니다. 오른쪽에서 왼쪽으로 쓰는 글에서는 왼쪽으로 갑니다."
+    },
+    "textArea": {
+      "rows": "영역은 rows줄에서 시작해 글이 늘면 maxRows까지 커집니다.",
+      "bars": "top과 bottom은 children이 있을 때만 막대를 그립니다."
     }
   }
 }

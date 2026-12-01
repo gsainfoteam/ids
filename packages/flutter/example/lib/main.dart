@@ -26,6 +26,7 @@ import 'components/tabs_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/form/switch.dart';
+import 'components/form/text_area.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/layout/divider.dart';
 import 'components/typography/label.dart';
@@ -67,6 +68,7 @@ final directories = <WidgetbookNode>[
           ),
           field,
           switchControl,
+          textArea,
           WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
         ],
       ),
@@ -94,7 +96,10 @@ final directories = <WidgetbookNode>[
     name: 'Checks',
     isInitiallyExpanded: false,
     children: [
-      WidgetbookFolder(name: 'Form', children: [fieldChecks, switchChecks]),
+      WidgetbookFolder(
+        name: 'Form',
+        children: [fieldChecks, switchChecks, textAreaChecks],
+      ),
       WidgetbookFolder(
         name: 'Data',
         children: [avatarChecks, avatarGroupChecks, badgeChecks],
