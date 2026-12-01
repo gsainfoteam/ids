@@ -296,6 +296,66 @@ final accordion = WidgetbookComponent(
                     ),
                   ],
                 ),
+                ShowcaseRow(
+                  label: 'leading indicator',
+                  children: [
+                    SizedBox(
+                      width: context.dimension(288),
+                      child: _multiple(
+                        initial: const ['src'],
+                        variant: AccordionVariant.ghost,
+                        children: [
+                          for (final (value, title, body) in [
+                            ('src', strings.src, strings.srcBody),
+                            ('tests', strings.tests, strings.testsBody),
+                          ])
+                            AccordionItem(
+                              value: value,
+                              children: [
+                                AccordionTrigger(
+                                  indicatorPlacement:
+                                      AccordionIndicatorPlacement.start,
+                                  child: Text(title),
+                                ),
+                                AccordionContent(child: Text(body)),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                ShowcaseRow(
+                  label: 'plus / minus',
+                  children: [
+                    SizedBox(
+                      width: context.dimension(288),
+                      child: _single(
+                        initial: 'a',
+                        variant: AccordionVariant.soft,
+                        children: [
+                          for (final (value, title) in [
+                            ('a', strings.memberBenefits),
+                            ('b', strings.pointRewards),
+                          ])
+                            AccordionItem(
+                              value: value,
+                              children: [
+                                AccordionTrigger(
+                                  indicatorBuilder: (context, open) =>
+                                      Icon(open ? Icons.remove : Icons.add),
+                                  child: Text(title),
+                                ),
+                                AccordionContent(
+                                  child: Text(strings.indicatorBody),
+                                ),
+                              ],
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ],
@@ -377,6 +437,63 @@ final accordion = WidgetbookComponent(
                 ],
               ),
             ),
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
+      name: 'Draw plus and minus instead of a chevron',
+      builder: (context) {
+        final strings = context.strings.demo.accordion;
+        return Example(
+          description: context
+              .strings
+              .examples
+              .accordion
+              .drawPlusAndMinusInsteadOfAChevron,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: context.dimension(448)),
+            child: _single(
+              initial: 'a',
+              variant: AccordionVariant.soft,
+              children: [
+                for (final (value, title) in [
+                  ('a', strings.memberBenefits),
+                  ('b', strings.pointRewards),
+                ])
+                  AccordionItem(
+                    value: value,
+                    children: [
+                      AccordionTrigger(
+                        indicatorBuilder: (context, open) =>
+                            Icon(open ? Icons.remove : Icons.add),
+                        child: Text(title),
+                      ),
+                      AccordionContent(child: Text(strings.indicatorBody)),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+    WidgetbookUseCase(
+      name: 'Put the header in an h2',
+      builder: (context) {
+        final faq = context.strings.demo.accordion.faqs.first;
+        return Example(
+          description: context.strings.examples.accordion.putTheHeaderInAnH2,
+          child: _single(
+            children: [
+              AccordionItem(
+                value: 'shipping',
+                children: [
+                  AccordionTrigger(headingLevel: 2, child: Text(faq.question)),
+                  AccordionContent(child: Text(faq.answer)),
+                ],
+              ),
+            ],
           ),
         );
       },

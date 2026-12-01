@@ -8,11 +8,6 @@ import '../../catalog/strings.dart';
 
 const _balances = [125000, 48000, 9900, 0];
 
-String _grouped(int value) => value.toString().replaceAllMapped(
-  RegExp(r'\B(?=(\d{3})+(?!\d))'),
-  (_) => ',',
-);
-
 final table = WidgetbookComponent(
   name: 'Table',
   useCases: [
@@ -65,7 +60,7 @@ final table = WidgetbookComponent(
                         TableCell(
                           align: TableAlign.end,
                           child: Text(
-                            strings.won(amount: _grouped(_balances[index])),
+                            strings.won(amount: grouped(_balances[index])),
                           ),
                         ),
                       ],
@@ -156,7 +151,7 @@ final table = WidgetbookComponent(
                                     align: TableAlign.end,
                                     child: Text(
                                       strings.won(
-                                        amount: _grouped(_balances[index]),
+                                        amount: grouped(_balances[index]),
                                       ),
                                     ),
                                   ),
@@ -278,7 +273,7 @@ final table = WidgetbookComponent(
                                       align: TableAlign.end,
                                       child: Text(
                                         strings.won(
-                                          amount: _grouped(_balances[index]),
+                                          amount: grouped(_balances[index]),
                                         ),
                                       ),
                                     ),
@@ -296,7 +291,7 @@ final table = WidgetbookComponent(
                                     align: TableAlign.end,
                                     child: Text(
                                       strings.won(
-                                        amount: _grouped(
+                                        amount: grouped(
                                           _balances.reduce((a, b) => a + b),
                                         ),
                                       ),
@@ -456,7 +451,7 @@ final table = WidgetbookComponent(
                               align: TableAlign.end,
                               child: Text(
                                 strings.won(
-                                  amount: _grouped(
+                                  amount: grouped(
                                     (row + 1) * (month + 3) * 1000,
                                   ),
                                 ),

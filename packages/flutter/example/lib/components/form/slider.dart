@@ -5,6 +5,8 @@ import 'package:widgetbook/widgetbook.dart' hide Field;
 import '../../catalog/showcase.dart';
 import '../../catalog/strings.dart';
 
+String _won(double value) => '₩${grouped(value.round())}';
+
 Widget _single({
   double initial = 50,
   double min = 0,
@@ -373,6 +375,36 @@ final slider = WidgetbookComponent(
           ),
         ),
       ),
+    ),
+    WidgetbookUseCase(
+      name: 'Name each thumb',
+      builder: (context) {
+        final strings = context.strings.demo.slider;
+        return Example(
+          description: context.strings.examples.slider.nameEachThumb,
+          child: Padding(
+            padding: EdgeInsets.only(top: context.dimension(32)),
+            child: SizedBox(
+              width: context.dimension(320),
+              child: Controlled<RangeValues>(
+                initial: const RangeValues(20000, 60000),
+                builder: (values, onChanged) => Slider.range(
+                  values: values,
+                  onChanged: onChanged,
+                  max: 100000,
+                  step: 1000,
+                  formatLabel: _won,
+                  semanticLabel: strings.price,
+                  thumbSemanticLabels: (
+                    start: strings.lowestPrice,
+                    end: strings.highestPrice,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     ),
     WidgetbookUseCase(
       name: 'Place it vertically',

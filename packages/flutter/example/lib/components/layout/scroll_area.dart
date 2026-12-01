@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Divider;
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -124,7 +124,7 @@ final scrollArea = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Playground',
       builder: (context) {
-        final orientation = context.knobs.object.segmented(
+        final orientation = context.knobs.object.dropdown(
           label: 'orientation',
           options: ScrollAreaOrientation.values,
           labelBuilder: (orientation) => orientation.name,
@@ -277,6 +277,64 @@ final scrollArea = WidgetbookComponent(
             context.strings.examples.scrollArea.fadeTheEdgesThatHideContent,
         child: _Frame(child: ScrollArea(fade: true, child: const _Text())),
       ),
+    ),
+    WidgetbookUseCase(
+      name: 'Draw a line once the top is hidden',
+      builder: (context) {
+        final ids = IdsProvider.of(context);
+        return Example(
+          description:
+              context.strings.examples.scrollArea.drawALineOnceTheTopIsHidden,
+          child: _Frame(
+            width: 256,
+            height: 224,
+            child: Controlled<bool>(
+              initial: false,
+              builder: (topHidden, onChanged) {
+                bool track(ScrollMetrics metrics) {
+                  final hidden = metrics.pixels > 0;
+                  if (hidden != topHidden) onChanged(hidden);
+                  return false;
+                }
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: ids.dimension(12),
+                        vertical: ids.dimension(8),
+                      ),
+                      child: Text(
+                        context.strings.demo.scrollArea.notice,
+                        style: ids.textStyle(
+                          IdsTypography.bodyB3Medium,
+                          color: ids.colors.textNeutralStrong,
+                        ),
+                      ),
+                    ),
+                    Opacity(
+                      opacity: topHidden ? 1 : 0,
+                      child: const Divider(decorative: true),
+                    ),
+                    Expanded(
+                      child: NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (notification) =>
+                            track(notification.metrics),
+                        child: NotificationListener<ScrollUpdateNotification>(
+                          onNotification: (notification) =>
+                              track(notification.metrics),
+                          child: ScrollArea(child: const _Text()),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
     ),
   ],
 );

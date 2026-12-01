@@ -3,6 +3,11 @@ import 'package:ids_flutter/ids.dart' hide Table, TableCell, TableRow;
 
 String showcaseLabel(Object? value) => value is Enum ? value.name : '$value';
 
+String grouped(int value) => value.toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => ',',
+);
+
 class Showcase extends StatelessWidget {
   const Showcase({super.key, required this.children});
 

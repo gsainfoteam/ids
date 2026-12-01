@@ -254,7 +254,10 @@
       "normal": "Normal",
       "hard": "Hard",
       "saved": "Saved value: {value}",
-      "rightToLeft": "Right to left"
+      "rightToLeft": "Right to left",
+      "price": "Price",
+      "lowestPrice": "Lowest price",
+      "highestPrice": "Highest price"
     },
     "rating": {
       "satisfaction": "Satisfaction",
@@ -286,7 +289,8 @@
         "The bar takes no width, so the content does not shift.",
         "Dragging the bar moves the content.",
         "Pressing the track moves a page toward the press."
-      ]
+      ],
+      "notice": "Notice"
     },
     "table": {
       "members": "Members",
@@ -374,7 +378,14 @@
       "closeAll": "Close all",
       "openAll": "Open all",
       "comingSoon": "A question coming soon",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "memberBenefits": "Member benefits",
+      "pointRewards": "Point rewards",
+      "indicatorBody": "indicatorBuilder receives whether the section is open.",
+      "src": "src",
+      "tests": "tests",
+      "srcBody": "components, hooks, utils",
+      "testsBody": "accordion.test.mjs"
     }
   },
   "examples": {
@@ -462,6 +473,7 @@
       "saveWhenTheDragEnds": "Hang saves and requests on onChangeEnd. Pressing anywhere on the track brings the nearest thumb and keeps dragging it. While dragging only onChanged runs, and on release onChangeEnd runs once.",
       "labelTheSteps": "A SliderMark inside SliderMarks draws a tick and a label at its value. formatLabel makes the label, and a child given to SliderMark replaces it. SliderMarks alone draws a tick at every step.",
       "showTheValueWhileDragging": "The bubble above the thumb shows the value from formatLabel while the pointer is over it, while dragging and while it has keyboard focus.",
+      "nameEachThumb": "The thumbs of a range slider read as \"Start\" and \"End\" by default. thumbSemanticLabels renames them, and semanticLabel names the group.",
       "placeItVertically": "With orientation Axis.vertical it fills the parent's height and the bottom is the minimum. The up and down arrows change the value."
     },
     "rating": {
@@ -471,7 +483,8 @@
       "changeTheGlyph": "The widget itemBuilder returns becomes the shape of every place. index lets each place have its own shape."
     },
     "scrollArea": {
-      "fadeTheEdgesThatHideContent": "fade fades only the edges with more content. At the top the top is sharp, scrolling down fades it, and reaching the end sharpens the bottom."
+      "fadeTheEdgesThatHideContent": "fade fades only the edges with more content. At the top the top is sharp, scrolling down fades it, and reaching the end sharpens the bottom.",
+      "drawALineOnceTheTopIsHidden": "Scrolling inside a ScrollArea bubbles up as a ScrollNotification, so a NotificationListener can read the position. Here a line appears under the header once content is hidden above. It marks the edge without fade."
     },
     "table": {
       "selectARowOnPress": "A row with onPressed lightens under the pointer and presses anywhere. A selected row is painted primary soft. Keyboard and screen reader users reach the same action through a button in the row.",
@@ -480,7 +493,9 @@
     "accordion": {
       "openOneSectionAtATime": "Only one section opens at a time. Opening another closes the open one, and pressing the open one again closes it.",
       "keepOneSectionOpen": "With collapsible false one section is always open. Its header still takes focus, so the arrow keys pass over it.",
-      "openAndCloseEverySectionAtOnce": "Accordion.multiple opens several sections together. The value is a list, so outside buttons can open and close them all at once."
+      "openAndCloseEverySectionAtOnce": "Accordion.multiple opens several sections together. The value is a list, so outside buttons can open and close them all at once.",
+      "drawPlusAndMinusInsteadOfAChevron": "indicatorBuilder draws in place of the default chevron. It receives whether the section is open, so the icon changes with it.",
+      "putTheHeaderInAnH2": "A trigger reads as a level 3 heading by default. Right under the page title, give it headingLevel 2."
     }
   },
   "notes": {
