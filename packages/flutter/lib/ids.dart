@@ -39,6 +39,7 @@ export 'src/components/item/item.dart';
 export 'src/components/kbd/kbd.dart';
 export 'src/components/label/label.dart';
 export 'src/components/skeleton/skeleton.dart';
+export 'src/components/password_field/password_field.dart';
 export 'src/components/spinner/spinner.dart';
 export 'src/components/switch/switch.dart';
 export 'src/components/tabs/tabs.dart';

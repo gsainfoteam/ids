@@ -34,6 +34,7 @@ class TextField extends StatefulWidget implements IdsGroupedControl {
     this.required = false,
     this.readOnly = false,
     this.autofocus = false,
+    this.obscureText = false,
     this.keyboardType,
     this.textInputAction,
     this.inputFormatters,
@@ -64,6 +65,7 @@ class TextField extends StatefulWidget implements IdsGroupedControl {
   final bool required;
   final bool readOnly;
   final bool autofocus;
+  final bool obscureText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final List<TextInputFormatter>? inputFormatters;
@@ -327,6 +329,7 @@ class _IdsTextFieldState extends State<TextField> {
               enabled: !disabled,
               readOnly: widget.readOnly,
               autofocus: widget.autofocus,
+              obscureText: widget.obscureText,
               style: textStyle,
               cursorColor: cursorColor,
               keyboardType: widget.keyboardType,
