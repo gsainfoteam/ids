@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
-import 'package:ids_flutter/src/interaction/control_color_states.dart';
+import 'package:ids_flutter/src/color/palette_scales.dart';
 
 import 'test_theme.dart';
 
@@ -41,6 +41,8 @@ void main() {
       final surface = find.byType(AnimatedContainer);
       final colors = IdsProvider.of(tester.element(surface)).colors;
       final solid = variant == IdsVariant.solid;
+      final base = solid ? colors.bgPrimarySolid : colors.bgPrimarySoft;
+      final layer = solid ? IdsStateLayer.fillColor : colors.bgPrimarySolid;
       Color? fill() =>
           (tester.widget<AnimatedContainer>(surface).decoration!
                   as ShapeDecoration)
@@ -48,13 +50,24 @@ void main() {
       final center = tester.getCenter(surface);
       await mouse.moveTo(center);
       await tester.pumpAndSettle();
-      expect(fill(), solid ? colors.bgPrimaryHover : colors.bgPrimarySoftHover);
+      expect(
+        fill(),
+        withStateLayer(
+          base,
+          layer,
+          solid ? IdsStateOpacity.fillHover : IdsStateOpacity.tintHover,
+        ),
+      );
 
       await mouse.down(center);
       await tester.pumpAndSettle();
       expect(
         fill(),
-        solid ? colors.bgPrimaryActive : colors.bgPrimarySoftActive,
+        withStateLayer(
+          base,
+          layer,
+          solid ? IdsStateOpacity.fillPress : IdsStateOpacity.tintPress,
+        ),
       );
       await mouse.up();
       await mouse.moveTo(Offset.zero);
@@ -84,21 +97,47 @@ void main() {
                     .decoration!
                 as ShapeDecoration)
             .color;
-    expect(
-      fill(),
-      IdsProvider.of(tester.element(find.byType(Toggle))).colors.bgSurface,
-    );
+    expect(fill(), Colors.transparent);
     await tester.tap(find.text('Bold'));
     await tester.pumpAndSettle();
     expect(fill(), Colors.green);
   });
 
-  testWidgets('outline toggle uses the decoration shadow', (tester) async {
+  testWidgets('outline toggle keeps a transparent fill with its shadow', (
+    tester,
+  ) async {
     await _pump(tester, const Toggle(child: Text('Bold')));
     final widget = tester.widget<AnimatedContainer>(
       find.byType(AnimatedContainer),
     );
-    expect((widget.decoration! as ShapeDecoration).shadows, isNotEmpty);
+    final decoration = widget.decoration! as ShapeDecoration;
+    expect(decoration.color, Colors.transparent);
+    expect(decoration.shadows, isNotEmpty);
+  });
+
+  testWidgets('selected status ghost keeps its text role over a tinted layer', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      const Toggle(
+        pressed: true,
+        variant: IdsVariant.ghost,
+        colorScheme: IdsColorScheme.danger,
+        child: Text('Bold'),
+      ),
+    );
+    final surface = find.byType(AnimatedContainer);
+    final label = tester.element(find.text('Bold'));
+    final colors = IdsProvider.of(label).colors;
+    final decoration =
+        tester.widget<AnimatedContainer>(surface).decoration!
+            as ShapeDecoration;
+    expect(
+      decoration.color,
+      colors.bgDangerSolid.withValues(alpha: IdsStateOpacity.tintPress),
+    );
+    expect(DefaultTextStyle.of(label).style.color, colors.textDanger);
   });
 
   testWidgets('glossy toggle animates between a solid color and a gradient', (

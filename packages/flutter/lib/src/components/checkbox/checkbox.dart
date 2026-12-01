@@ -215,7 +215,9 @@ class _IdsCheckboxState extends State<Checkbox> {
         final onAccent = invalid
             ? colors.textOnDangerSolid
             : colors.textOnPrimarySolid;
-        final focusColor = invalid ? colors.borderDanger : colors.borderPrimary;
+        final focusColor = invalid
+            ? colors.borderDangerStrong
+            : colors.borderPrimaryStrong;
         final outline = variant == IdsVariant.outline;
         final radius = theme.radius.indicator;
 
@@ -266,7 +268,7 @@ class _IdsCheckboxState extends State<Checkbox> {
                   : selected
                   ? accent
                   : invalid
-                  ? colors.borderDanger
+                  ? focusColor
                   : outline
                   ? theme.componentColors.borderControlOutline
                   : const Color(0x00000000);

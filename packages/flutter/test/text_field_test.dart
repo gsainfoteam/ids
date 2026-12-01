@@ -22,6 +22,19 @@ Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
 );
 
 void main() {
+  testWidgets('tapping the shell padding focuses the native input', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await pump(tester, TextField(focusNode: focus));
+
+    final bounds = tester.getRect(find.byType(TextField));
+    await tester.tapAt(bounds.centerLeft.translate(2, 0));
+    await tester.pumpAndSettle();
+    expect(focus.hasPrimaryFocus, isTrue);
+  });
+
   testWidgets('clear button end padding follows the theme scale', (
     tester,
   ) async {
@@ -171,7 +184,7 @@ void main() {
 
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(border(), colors.borderPrimary);
+      expect(border(), colors.borderPrimaryStrong);
       expect(
         tester.widget<EditableText>(find.byType(EditableText)).selectionColor,
         colors.bgPrimarySolid.withValues(alpha: .3),

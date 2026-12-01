@@ -22,6 +22,7 @@ import 'components/floating_button_usecase.dart';
 import 'components/toggle_usecase.dart';
 import 'components/toggle_group_usecase.dart';
 import 'components/icon_toggle_usecase.dart';
+import 'components/tabs_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -64,6 +65,10 @@ final directories = <WidgetbookNode>[
       WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
       WidgetbookFolder(name: 'Typography', children: [label]),
+      WidgetbookFolder(
+        name: 'Navigation',
+        children: [WidgetbookComponent(name: 'Tabs', useCases: tabsUseCases)],
+      ),
       WidgetbookFolder(
         name: 'Form',
         children: [

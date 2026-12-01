@@ -3,24 +3,19 @@ import 'package:flutter/rendering.dart' show CustomPainter;
 
 import '../../theme/ids_resolved_theme.dart';
 import '../../tokens/ids_color_roles.dart';
-import '../color/oklch.dart';
 import '../../tokens/ids_enums.dart';
-import 'interactive.dart';
+import '../color/oklch.dart';
+import '../color/palette_scales.dart';
 import 'control_tokens.dart';
-
-import 'control_color_states.dart';
+import 'interactive.dart';
 
 const _black = Color(0xff000000);
 const _white = Color(0xffffffff);
 const _transparent = Color(0x00000000);
 typedef ControlColors = ({
   Color fill,
-  Color fillHover,
-  Color fillActive,
   Color onFill,
   Color soft,
-  Color softHover,
-  Color softActive,
   Color onSoft,
   Color quiet,
   Color ring,
@@ -30,112 +25,70 @@ ControlColors controlColors(IdsColors colors, IdsColorScheme scheme) {
   return switch (scheme) {
     IdsColorScheme.primary => (
       fill: colors.bgPrimarySolid,
-      fillHover: colors.bgPrimaryHover,
-      fillActive: colors.bgPrimaryActive,
       onFill: colors.textOnPrimarySolid,
       soft: colors.bgPrimarySoft,
-      softHover: colors.bgPrimarySoftHover,
-      softActive: colors.bgPrimarySoftActive,
       onSoft: colors.textOnPrimarySoft,
-      quiet: colors.textOnSurface,
-      ring: colors.borderPrimary,
+      quiet: colors.textNeutralStrong,
+      ring: colors.borderPrimaryStrong,
     ),
     IdsColorScheme.secondary => (
       fill: colors.bgSecondarySolid,
-      fillHover: colors.bgSecondaryHover,
-      fillActive: colors.bgSecondaryActive,
       onFill: colors.textOnSecondarySolid,
       soft: colors.bgSecondarySoft,
-      softHover: colors.bgSecondarySoftHover,
-      softActive: colors.bgSecondarySoftActive,
       onSoft: colors.textOnSecondarySoft,
-      quiet: colors.textOnSurface,
-      ring: colors.borderSecondary,
+      quiet: colors.textNeutralStrong,
+      ring: colors.borderSecondaryStrong,
     ),
     IdsColorScheme.tertiary => (
       fill: colors.bgTertiarySolid,
-      fillHover: colors.bgTertiaryHover,
-      fillActive: colors.bgTertiaryActive,
       onFill: colors.textOnTertiarySolid,
       soft: colors.bgTertiarySoft,
-      softHover: colors.bgTertiarySoftHover,
-      softActive: colors.bgTertiarySoftActive,
       onSoft: colors.textOnTertiarySoft,
-      quiet: colors.textOnSurface,
-      ring: colors.borderTertiary,
+      quiet: colors.textNeutralStrong,
+      ring: colors.borderTertiaryStrong,
     ),
     IdsColorScheme.danger => (
       fill: colors.bgDangerSolid,
-      fillHover: colors.bgDangerHover,
-      fillActive: colors.bgDangerActive,
       onFill: colors.textOnDangerSolid,
       soft: colors.bgDangerSoft,
-      softHover: colors.bgDangerSoftHover,
-      softActive: colors.bgDangerSoftActive,
       onSoft: colors.textOnDangerSoft,
       quiet: colors.textDanger,
-      ring: colors.borderDanger,
+      ring: colors.borderDangerStrong,
     ),
     IdsColorScheme.success => (
       fill: colors.bgSuccessSolid,
-      fillHover: colors.bgSuccessHover,
-      fillActive: colors.bgSuccessActive,
       onFill: colors.textOnSuccessSolid,
       soft: colors.bgSuccessSoft,
-      softHover: colors.bgSuccessSoftHover,
-      softActive: colors.bgSuccessSoftActive,
       onSoft: colors.textOnSuccessSoft,
       quiet: colors.textSuccess,
-      ring: colors.borderSuccess,
+      ring: colors.borderSuccessStrong,
     ),
     IdsColorScheme.warning => (
       fill: colors.bgWarningSolid,
-      fillHover: colors.bgWarningHover,
-      fillActive: colors.bgWarningActive,
       onFill: colors.textOnWarningSolid,
       soft: colors.bgWarningSoft,
-      softHover: colors.bgWarningSoftHover,
-      softActive: colors.bgWarningSoftActive,
       onSoft: colors.textOnWarningSoft,
       quiet: colors.textWarning,
-      ring: colors.borderWarning,
+      ring: colors.borderWarningStrong,
     ),
     IdsColorScheme.info => (
       fill: colors.bgInfoSolid,
-      fillHover: colors.bgInfoHover,
-      fillActive: colors.bgInfoActive,
       onFill: colors.textOnInfoSolid,
       soft: colors.bgInfoSoft,
-      softHover: colors.bgInfoSoftHover,
-      softActive: colors.bgInfoSoftActive,
       onSoft: colors.textOnInfoSoft,
       quiet: colors.textInfo,
-      ring: colors.borderInfo,
+      ring: colors.borderInfoStrong,
     ),
     IdsColorScheme.neutral => (
-      fill: colors.textOnSurface,
-      fillHover: mixOklab(
-        colors.textOnSurface,
-        _awayFromText(colors.bgSurface),
-        .10,
-      ),
-      fillActive: mixOklab(
-        colors.textOnSurface,
-        _awayFromText(colors.bgSurface),
-        .20,
-      ),
-      onFill: colors.bgSurface,
+      fill: colors.bgNeutralSolid,
+      onFill: colors.textOnNeutralSolid,
       soft: colors.bgNeutralSoft,
-      softHover: colors.bgNeutralSoftHover,
-      softActive: colors.bgNeutralSoftActive,
       onSoft: colors.textOnNeutralSoft,
-      quiet: colors.textOnSurface,
-      ring: colors.borderPrimary,
+      quiet: colors.textNeutralStrong,
+      ring: colors.borderPrimaryStrong,
     ),
   };
 }
-
-Color _awayFromText(Color onFill) => oklabOf(onFill).l >= .5 ? _black : _white;
 
 ({Color foreground, ShapeDecoration decoration, Color focusColor})
 controlSurface(
@@ -159,13 +112,28 @@ controlSurface(
   };
   final active = state.active;
   final hovered = state.hovered && !active;
-  final quietBackground = switch ((active, hovered)) {
-    (true, _) => status ? roles.softHover : colors.bgNeutralSoftHover,
-    (_, true) => status ? roles.soft : colors.bgNeutralSoft,
-    _ when variant == IdsVariant.outline =>
-      toggle ? colors.bgSurface : theme.componentColors.bgControlOutline,
-    _ => _transparent,
-  };
+  Color drawLayer(Color base, StateLayer layer, {bool pressed = false}) {
+    final opacity = active || pressed
+        ? layer.opacities.last
+        : hovered
+        ? layer.opacities.first
+        : 0.0;
+    if (opacity == 0) return base;
+    return base == _transparent
+        ? layer.color.withValues(alpha: opacity)
+        : withStateLayer(base, layer.color, opacity);
+  }
+
+  final outline = variant == IdsVariant.outline;
+  final quietBase = outline && !toggle
+      ? theme.componentColors.bgControlOutline
+      : _transparent;
+  final quietBackground = drawLayer(
+    quietBase,
+    status ? tintLayer(roles.fill) : contentLayer(roles.quiet),
+    pressed:
+        toggle && state.pressed && (outline || variant == IdsVariant.ghost),
+  );
 
   final (background, foreground) = switch ((toggle, state.pressed, variant)) {
     (true, true, IdsVariant.transparent) => (
@@ -183,24 +151,17 @@ controlSurface(
       colors.textNeutralStrong,
     ),
     (true, false, _) => (quietBackground, roles.quiet),
-    (true, true, IdsVariant.ghost || IdsVariant.outline) => (
-      status ? roles.softHover : colors.bgNeutralSoftHover,
-      status ? roles.onSoft : colors.textOnSurface,
-    ),
     (_, _, IdsVariant.solid) => (
-      active
-          ? roles.fillActive
-          : hovered
-          ? roles.fillHover
-          : roles.fill,
+      drawLayer(roles.fill, fillLayer),
       roles.onFill,
     ),
     (_, _, IdsVariant.soft) => (
-      active
-          ? roles.softActive
-          : hovered
-          ? roles.softHover
-          : roles.soft,
+      drawLayer(
+        roles.soft,
+        scheme == IdsColorScheme.neutral
+            ? contentLayer(roles.onSoft)
+            : tintLayer(roles.fill),
+      ),
       roles.onSoft,
     ),
     (_, _, IdsVariant.outline || IdsVariant.ghost) => (
@@ -211,11 +172,14 @@ controlSurface(
     (_, _, IdsVariant.transparent) => (_transparent, roles.quiet),
   };
   final glossy = variant == IdsVariant.glossy && (!toggle || state.pressed);
-  final ring = invalid ? colors.borderDanger : roles.ring;
+  final ring = invalid ? colors.borderDangerStrong : roles.ring;
   final border = invalid
       ? ring
       : switch (variant) {
-          IdsVariant.outline => colors.borderNeutral,
+          IdsVariant.outline =>
+            toggle
+                ? colors.borderNeutral
+                : theme.componentColors.borderControlOutline,
           IdsVariant.glossy when glossy => glossyControlBorder(roles.fill),
           _ => null,
         };

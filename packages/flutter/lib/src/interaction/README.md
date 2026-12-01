@@ -6,4 +6,4 @@
 
 `Interactive` handles pointer and keyboard activation. `focusableWhenDisabled` keeps the control in the focus order while it blocks activation, which lets a button retain focus during a save.
 
-`TextField` uses `focusOnTap: false` so the shell observes focus from the native input without taking it. This preserves text selection and keyboard editing inside the shell.
+`TextField` listens to its native input’s focus node to draw the shell’s focus ring. The input handles text selection and keyboard editing.
