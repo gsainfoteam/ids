@@ -33,6 +33,7 @@ import 'components/form/switch.dart';
 import 'components/form/text_area.dart';
 import 'components/layout/aspect_ratio.dart';
 import 'components/navigation/breadcrumb.dart';
+import 'components/navigation/pagination.dart';
 import 'components/layout/divider.dart';
 import 'components/typography/label.dart';
 import 'components/utility/provider.dart';
@@ -98,6 +99,7 @@ final directories = <WidgetbookNode>[
         name: 'Navigation',
         children: [
           breadcrumb,
+          pagination,
           WidgetbookComponent(name: 'Tabs', useCases: tabsUseCases),
         ],
       ),
@@ -133,7 +135,10 @@ final directories = <WidgetbookNode>[
         children: [alertChecks, skeletonChecks, spinnerChecks],
       ),
       WidgetbookFolder(name: 'Layout', children: [dividerChecks]),
-      WidgetbookFolder(name: 'Navigation', children: [breadcrumbChecks]),
+      WidgetbookFolder(
+        name: 'Navigation',
+        children: [breadcrumbChecks, paginationChecks],
+      ),
       WidgetbookFolder(name: 'Typography', children: [labelChecks]),
       WidgetbookFolder(name: 'Utility', children: [providerChecks]),
     ],

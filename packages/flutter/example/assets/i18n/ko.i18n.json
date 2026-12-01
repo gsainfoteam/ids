@@ -543,6 +543,11 @@
       "navigation": "내비게이션",
       "forms": "폼",
       "page": "브레드크럼"
+    },
+    "pagination": {
+      "label": "페이지",
+      "showing": "현재 페이지",
+      "of": "/"
     }
   },
   "examples": {
@@ -657,6 +662,11 @@
       "collapseALongPath": "maxItems는 첫 항목과 끝 항목을 남기고 가운데를 줄임표로 접습니다. 줄임표를 누르면 숨은 항목이 그 자리에서 펼쳐집니다.",
       "useYourOwnSeparator": "항목 사이에 BreadcrumbSeparator를 두면 자동으로 들어가는 꺾쇠를 바꿀 수 있습니다.",
       "addAnIconToALink": "링크는 아무 child나 받아서 아이콘과 글을 함께 둘 수 있습니다."
+    },
+    "pagination": {
+      "moveThroughALongList": "page와 onPageChange를 넘기면 페이지를 직접 들고 있습니다. 방향키, Home, End로 페이지를 옮기고 포커스는 현재 페이지에 남습니다.",
+      "addFirstAndLastButtons": "children에 PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext, PaginationLast를 직접 놓습니다.",
+      "showFewerPages": "siblingCount와 boundaryCount는 현재 페이지 옆과 양 끝에 보이는 페이지 수를 정합니다."
     }
   },
   "notes": {
@@ -729,6 +739,9 @@
     },
     "breadcrumb": {
       "ellipsis": "아직 Menu가 없어서 숨은 항목은 팝업 대신 그 자리에서 펼쳐집니다."
+    },
+    "pagination": {
+      "variant": "variant는 현재 페이지를 그립니다. 나머지 페이지는 ghost입니다."
     }
   }
 }

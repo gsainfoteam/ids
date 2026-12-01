@@ -543,6 +543,11 @@
       "navigation": "Navigation",
       "forms": "Forms",
       "page": "Breadcrumb"
+    },
+    "pagination": {
+      "label": "Pages",
+      "showing": "Showing page",
+      "of": "of"
     }
   },
   "examples": {
@@ -657,6 +662,11 @@
       "collapseALongPath": "maxItems keeps the first crumb and the tail and folds the middle into an ellipsis. Pressing it shows the hidden crumbs in place.",
       "useYourOwnSeparator": "Place BreadcrumbSeparator between the items to replace the automatic chevrons.",
       "addAnIconToALink": "A link takes any child, so an icon and text can sit together."
+    },
+    "pagination": {
+      "moveThroughALongList": "Pass page and onPageChange to keep the page yourself. The arrow keys, Home and End move between pages and keep focus on the current one.",
+      "addFirstAndLastButtons": "Put your own parts in children: PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext and PaginationLast.",
+      "showFewerPages": "siblingCount and boundaryCount set how many pages show next to the current one and at both ends."
     }
   },
   "notes": {
@@ -729,6 +739,9 @@
     },
     "breadcrumb": {
       "ellipsis": "There is no Menu yet, so the hidden crumbs open in place instead of a popup."
+    },
+    "pagination": {
+      "variant": "variant draws the current page. Every other page is ghost."
     }
   }
 }

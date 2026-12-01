@@ -27,6 +27,7 @@ class ButtonControl extends StatelessWidget {
     this.focusNode,
     required this.autofocus,
     this.semanticLabel,
+    this.selected,
     this.onInteractionChange,
     this.onPressed,
     this.square = false,
@@ -62,6 +63,7 @@ class ButtonControl extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final String? semanticLabel;
+  final bool? selected;
   final ValueChanged<InteractiveState>? onInteractionChange;
 
   @override
@@ -101,6 +103,7 @@ class ButtonControl extends StatelessWidget {
         inMutuallyExclusiveGroup: radio ? true : null,
         toggled: radio ? null : pressed,
         enabled: !isDisabled,
+        selected: selected,
         label: semanticLabel,
         liveRegion: busy,
         child: MouseRegion(
