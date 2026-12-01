@@ -150,7 +150,7 @@ class _NumberFieldState extends State<NumberField> {
   NumberFormat get _numberFormat =>
       widget.format ??
       (_format ??= NumberFormat.decimalPattern(_formatTag)
-        ..maximumFractionDigits = 9);
+        ..maximumFractionDigits = 15);
 
   String _display(double? value) =>
       value == null ? '' : _numberFormat.format(value);

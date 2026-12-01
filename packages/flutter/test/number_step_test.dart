@@ -29,6 +29,20 @@ void main() {
     expect(snapToStep(8, 5, 2, SnapMode.nearest), 7);
   });
 
+  test('keeps steps finer than a billionth and very large values exact', () {
+    expect(addDecimal(1e-10, 2e-10), 3e-10);
+    expect(isOnStep(3e-10, 1e-10, 0), isTrue);
+    expect(snapToStep(2.4e-10, 1e-10, 0, SnapMode.nearest), 2e-10);
+    expect(addDecimal(1e15, 0.5), 1000000000000000.5);
+  });
+
+  test('a negative offset snaps up and down on the same grid', () {
+    expect(snapToStep(-0.34, 0.1, 0, SnapMode.nearest), -0.3);
+    expect(snapToStep(-0.35, 0.1, 0, SnapMode.nearest), -0.3);
+    expect(snapToStep(-0.31, 0.1, 0, SnapMode.up), -0.3);
+    expect(snapToStep(-0.3, 0.1, 0, SnapMode.down), -0.4);
+  });
+
   test('clamps to a grid value inside the bounds', () {
     expect(clampToStep(12, 5, 0, min: 0, max: 11), 10);
     expect(clampToStep(-3, 5, 2, min: 2, max: 12), 2);

@@ -1,34 +1,31 @@
-import 'dart:math' as math;
+import 'package:decimal/decimal.dart';
 
-// shortcut: values are held as whole units of 1e-9, so a step finer than a
-// billionth rounds off. Move to a decimal package if a field needs more.
-const _unitsPerOne = 1e9;
-
-int _units(double value) => (value * _unitsPerOne).round();
-
-double _fromUnits(int units) => units / _unitsPerOne;
+Decimal _decimal(double value) => Decimal.parse(value.toString());
 
 double addDecimal(double left, double right) =>
-    _fromUnits(_units(left) + _units(right));
+    (_decimal(left) + _decimal(right)).toDouble();
 
 double shiftDecimal(double value, int places) =>
-    _fromUnits((_units(value) * math.pow(10, places)).round());
+    _decimal(value).shift(places).toDouble();
 
 bool isOnStep(double value, double step, double base) =>
-    (_units(value) - _units(base)) % _units(step) == 0;
+    (_decimal(value) - _decimal(base)) % _decimal(step) == Decimal.zero;
 
 enum SnapMode { nearest, up, down }
 
 double snapToStep(double value, double step, double base, SnapMode mode) {
-  final unit = _units(step);
-  final offset = _units(value) - _units(base);
-  final onGrid = offset % unit == 0;
+  final unit = _decimal(step);
+  final offset = _decimal(value) - _decimal(base);
+  final remainder = offset % unit;
+  final onGrid = remainder == Decimal.zero;
+  final below = offset - remainder;
   final snapped = switch (mode) {
-    SnapMode.nearest => (offset / unit).round() * unit,
-    SnapMode.up => onGrid ? offset + unit : (offset / unit).ceil() * unit,
-    SnapMode.down => onGrid ? offset - unit : (offset / unit).floor() * unit,
+    SnapMode.nearest =>
+      remainder * Decimal.fromInt(2) >= unit ? below + unit : below,
+    SnapMode.up => onGrid ? offset + unit : below + unit,
+    SnapMode.down => onGrid ? offset - unit : below,
   };
-  return _fromUnits(snapped + _units(base));
+  return (snapped + _decimal(base)).toDouble();
 }
 
 double _gridValueAtOrBelow(double bound, double step, double base) {
