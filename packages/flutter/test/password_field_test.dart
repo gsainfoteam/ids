@@ -102,6 +102,60 @@ void main() {
     expect(_obscured(tester), isTrue);
   });
 
+  testWidgets('resetting the form hides the text and restores the value', (
+    tester,
+  ) async {
+    final formKey = GlobalKey<FormState>();
+    final changes = <bool>[];
+    await _pump(
+      tester,
+      Form(
+        key: formKey,
+        child: PasswordField(
+          defaultValue: 'secret',
+          onVisibleChange: changes.add,
+        ),
+      ),
+    );
+    await tester.tap(find.byType(IconToggle));
+    await tester.pump();
+    await tester.enterText(_input, 'changed');
+    formKey.currentState!.reset();
+    await tester.pump();
+    expect(_obscured(tester), isTrue);
+    expect(changes, [true, false]);
+    expect(tester.widget<EditableText>(_input).controller.text, 'secret');
+  });
+
+  testWidgets('a pointer press on the toggle keeps the caret in the field', (
+    tester,
+  ) async {
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    await _pump(tester, PasswordField(focusNode: focus, defaultValue: 'abc'));
+    expect(focus.hasFocus, isFalse);
+    await tester.tap(find.byType(IconToggle));
+    await tester.pump();
+    expect(focus.hasFocus, isTrue);
+  });
+
+  testWidgets('clearable empties the field', (tester) async {
+    final changes = <String>[];
+    await _pump(
+      tester,
+      PasswordField(
+        clearable: true,
+        defaultValue: 'secret',
+        onValueChange: changes.add,
+      ),
+    );
+    await tester.tap(_input);
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.close));
+    await tester.pump();
+    expect(changes.last, '');
+  });
+
   testWidgets(
     'the caps lock mark shows while the key is on and focus is here',
     (tester) async {

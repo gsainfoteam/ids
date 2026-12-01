@@ -33,6 +33,7 @@ class PasswordField extends StatefulWidget {
     this.invalid = false,
     this.required = false,
     this.readOnly = false,
+    this.clearable = false,
     this.autofocus = false,
     this.textInputAction,
     this.autofillHints = const [AutofillHints.password],
@@ -60,6 +61,7 @@ class PasswordField extends StatefulWidget {
   final bool invalid;
   final bool required;
   final bool readOnly;
+  final bool clearable;
   final bool autofocus;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
@@ -80,7 +82,7 @@ class _PasswordFieldState extends State<PasswordField> {
   void initState() {
     super.initState();
     if (widget.focusNode == null) _ownedFocus = FocusNode();
-    _focus.addListener(_clearCapsLockOnBlur);
+    _focus.addListener(_readCapsLockOnFocus);
   }
 
   @override
@@ -88,23 +90,28 @@ class _PasswordFieldState extends State<PasswordField> {
     super.didUpdateWidget(oldWidget);
     if (widget.focusNode != oldWidget.focusNode) {
       (oldWidget.focusNode ?? _ownedFocus!).removeListener(
-        _clearCapsLockOnBlur,
+        _readCapsLockOnFocus,
       );
       _ownedFocus?.dispose();
       _ownedFocus = widget.focusNode == null ? FocusNode() : null;
-      _focus.addListener(_clearCapsLockOnBlur);
+      _focus.addListener(_readCapsLockOnFocus);
     }
   }
 
   @override
   void dispose() {
-    _focus.removeListener(_clearCapsLockOnBlur);
+    _focus.removeListener(_readCapsLockOnFocus);
     _ownedFocus?.dispose();
     super.dispose();
   }
 
-  void _clearCapsLockOnBlur() {
-    if (!_focus.hasFocus && _capsLock) setState(() => _capsLock = false);
+  void _readCapsLockOnFocus() {
+    final capsLock =
+        _focus.hasFocus &&
+        HardwareKeyboard.instance.lockModesEnabled.contains(
+          KeyboardLockMode.capsLock,
+        );
+    if (capsLock != _capsLock) setState(() => _capsLock = capsLock);
   }
 
   void _setVisible(bool visible) {
@@ -112,6 +119,13 @@ class _PasswordFieldState extends State<PasswordField> {
     if (widget.visible == null) setState(() => _visible = visible);
     widget.onVisibleChange?.call(visible);
   }
+
+  void _toggle(bool visible) {
+    _focus.requestFocus();
+    _setVisible(visible);
+  }
+
+  void _hide() => _setVisible(false);
 
   KeyEventResult _readCapsLock(FocusNode _, KeyEvent event) {
     final capsLock = HardwareKeyboard.instance.lockModesEnabled.contains(
@@ -141,61 +155,63 @@ class _PasswordFieldState extends State<PasswordField> {
               : Icons.visibility_outlined,
         );
 
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      onKeyEvent: _readCapsLock,
-      child: TextField(
-        controller: widget.controller,
-        defaultValue: widget.defaultValue,
-        focusNode: _focus,
-        onValueChange: widget.onValueChange,
-        onSubmitted: widget.onSubmitted,
-        onSaved: (value) {
-          _setVisible(false);
-          widget.onSaved?.call(value);
-        },
-        validator: widget.validator,
-        placeholder: widget.placeholder,
-        semanticLabel: widget.semanticLabel,
-        size: size,
-        variant: widget.variant,
-        disabled: widget.disabled,
-        invalid: widget.invalid,
-        required: widget.required,
-        readOnly: widget.readOnly,
-        autofocus: widget.autofocus,
-        obscureText: !_isVisible,
-        keyboardType: TextInputType.visiblePassword,
-        textInputAction: widget.textInputAction,
-        autofillHints: widget.autofillHints,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (_capsLock)
-              Semantics(
-                liveRegion: true,
-                label: widget.capsLockLabel,
-                child: Tooltip(
-                  message: widget.capsLockLabel ?? '',
-                  child: Icon(
-                    Icons.keyboard_capslock,
-                    color: colors.textNeutral,
+    return FormField<Object?>(
+      onSaved: (_) => _hide(),
+      onReset: _hide,
+      builder: (_) => Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onKeyEvent: _readCapsLock,
+        child: TextField(
+          controller: widget.controller,
+          defaultValue: widget.defaultValue,
+          focusNode: _focus,
+          onValueChange: widget.onValueChange,
+          onSubmitted: widget.onSubmitted,
+          onSaved: widget.onSaved,
+          validator: widget.validator,
+          placeholder: widget.placeholder,
+          semanticLabel: widget.semanticLabel,
+          size: size,
+          variant: widget.variant,
+          disabled: widget.disabled,
+          invalid: widget.invalid,
+          required: widget.required,
+          readOnly: widget.readOnly,
+          clearable: widget.clearable,
+          autofocus: widget.autofocus,
+          obscureText: !_isVisible,
+          keyboardType: TextInputType.visiblePassword,
+          textInputAction: widget.textInputAction,
+          autofillHints: widget.autofillHints,
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_capsLock)
+                Semantics(
+                  liveRegion: true,
+                  label: widget.capsLockLabel,
+                  child: Tooltip(
+                    message: widget.capsLockLabel ?? '',
+                    child: Icon(
+                      Icons.keyboard_capslock,
+                      color: colors.textNeutral,
+                    ),
                   ),
                 ),
+              ExcludeFocus(
+                child: IconToggle(
+                  variant: IdsVariant.ghost,
+                  size: size == IdsSize.tiny ? IdsSize.tiny : IdsSize.standard,
+                  pressed: _isVisible,
+                  onPressedChange: _toggle,
+                  disabled: disabled || widget.readOnly,
+                  icon: icon,
+                  semanticLabel: scope.messages.passwordFieldShow,
+                ),
               ),
-            ExcludeFocus(
-              child: IconToggle(
-                variant: IdsVariant.ghost,
-                size: size == IdsSize.tiny ? IdsSize.tiny : IdsSize.standard,
-                pressed: _isVisible,
-                onPressedChange: _setVisible,
-                disabled: disabled || widget.readOnly,
-                icon: icon,
-                semanticLabel: scope.messages.passwordFieldShow,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
