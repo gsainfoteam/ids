@@ -1,9 +1,10 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/src/interaction/control_color_states.dart';
 
 import 'test_theme.dart';
 
@@ -25,6 +26,42 @@ Tristate _pressed() => find.semantics
     .isToggled;
 
 void main() {
+  testWidgets('selected solid and soft toggles respond to hover and press', (
+    tester,
+  ) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    for (final variant in [IdsVariant.solid, IdsVariant.soft]) {
+      await _pump(
+        tester,
+        Toggle(variant: variant, pressed: true, child: const Text('Bold')),
+      );
+
+      final surface = find.byType(AnimatedContainer);
+      final colors = IdsProvider.of(tester.element(surface)).colors;
+      final solid = variant == IdsVariant.solid;
+      Color? fill() =>
+          (tester.widget<AnimatedContainer>(surface).decoration!
+                  as ShapeDecoration)
+              .color;
+      final center = tester.getCenter(surface);
+      await mouse.moveTo(center);
+      await tester.pumpAndSettle();
+      expect(fill(), solid ? colors.bgPrimaryHover : colors.bgPrimarySoftHover);
+
+      await mouse.down(center);
+      await tester.pumpAndSettle();
+      expect(
+        fill(),
+        solid ? colors.bgPrimaryActive : colors.bgPrimarySoftActive,
+      );
+      await mouse.up();
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('a surface style receives the current pressed state', (
     tester,
   ) async {

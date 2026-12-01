@@ -21,6 +21,7 @@ import 'components/checkbox_group_usecase.dart';
 import 'components/floating_button_usecase.dart';
 import 'components/toggle_usecase.dart';
 import 'components/toggle_group_usecase.dart';
+import 'components/icon_toggle_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -52,6 +53,7 @@ final directories = <WidgetbookNode>[
             name: 'ToggleGroup',
             useCases: toggleGroupUseCases,
           ),
+          WidgetbookComponent(name: 'IconToggle', useCases: iconToggleUseCases),
         ],
       ),
       WidgetbookFolder(name: 'Form', children: [field]),

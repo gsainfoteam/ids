@@ -34,6 +34,7 @@ export 'src/components/field/field.dart'
     hide FieldControlBinding, bindFieldControl;
 export 'src/components/floating_button/floating_button.dart';
 export 'src/components/icon_button/icon_button.dart';
+export 'src/components/icon_toggle/icon_toggle.dart';
 export 'src/components/item/item.dart';
 export 'src/components/kbd/kbd.dart';
 export 'src/components/label/label.dart';
