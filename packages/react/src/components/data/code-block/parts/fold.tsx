@@ -2,7 +2,7 @@
 
 import { useRef } from 'react';
 
-import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/16/solid';
+import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/20/solid';
 import { flushSync } from 'react-dom';
 
 import { useInternalTranslate } from '../../../../internal/translate';
@@ -23,6 +23,7 @@ export function CodeBlockFold({
 }: CodeBlockFoldProps) {
   const t = useInternalTranslate();
   const button = useRef<HTMLButtonElement>(null);
+  const Chevron = expanded ? ChevronUpIcon : ChevronDownIcon;
 
   const keepButtonInViewAfterCollapse = () => {
     flushSync(() => onExpandedChange(false));
@@ -38,9 +39,7 @@ export function CodeBlockFold({
         aria-label={expanded ? t('common.collapse') : t('common.expand')}
         aria-expanded={expanded}
         aria-controls={controls}
-        icon={
-          expanded ? <ChevronUpIcon aria-hidden="true" /> : <ChevronDownIcon aria-hidden="true" />
-        }
+        icon={<Chevron aria-hidden="true" className="size-5" />}
         onClick={expanded ? keepButtonInViewAfterCollapse : () => onExpandedChange(true)}
       />
     </div>

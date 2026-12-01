@@ -193,7 +193,7 @@ const answer = 42;
 ```
 
 - 코드가 `collapsedLines` 보다 길면 그 줄 수만 보이고, 아래 네 줄에 걸쳐 흐려집니다. 짧으면 아무것도 바꾸지 않습니다.
-- 흐려진 아래 가운데에 겹친 `IconButton`(transparent, tiny)이 아래 chevron("펼치기")과 위 chevron("접기")을 오갑니다. 숨은 줄 수는 쓰지 않습니다.
+- 흐려진 아래 가운데에 겹친 `IconButton`(transparent, tiny, 아이콘 20px)이 아래 chevron("펼치기")과 위 chevron("접기")을 오갑니다. 숨은 줄 수는 쓰지 않습니다.
 - 버튼에 `aria-expanded` 와 `aria-controls`(`<pre>`)가 붙어, 스크린 리더는 펼침 상태를 따로 읽습니다.
 - 접을 때 버튼이 화면 밖으로 밀려나면 버튼이 보이게 스크롤합니다.
 - 줄 수는 서버에서 셉니다. 서버 HTML 부터 접힌 채로 오고, 크기를 재지 않아 hydration 뒤에 높이가 바뀌지 않습니다.
