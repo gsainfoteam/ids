@@ -137,7 +137,7 @@ export const Gallery: Story = {
             {({ All, Item }) => (
               <>
                 <Label>
-                  <All />
+                  <All>{() => <Checkbox.Indicator />}</All>
                   전체 선택
                 </Label>
                 <div className="flex flex-col gap-3 ps-6">
@@ -399,6 +399,32 @@ export const PlaceCheckboxesWithoutARenderFunction: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole('checkbox', { name: '푸시' }));
     await expect(canvas.getByRole('checkbox', { name: '모두' })).toBeChecked();
+  },
+};
+
+export const StateStyle: Story = {
+  tags: ['custom-design'],
+  parameters: {
+    docs: {
+      description: {
+        story: '두 항목 이상 선택하면 style로 그룹 전체의 배경을 강조합니다.',
+      },
+    },
+  },
+  args: {
+    style: ({ value }) => ({
+      width: 'fit-content',
+      padding: 12,
+      backgroundColor: value.length > 1 ? 'var(--ids-color-bg-primary-soft)' : undefined,
+    }),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const group = canvas.getByRole('group', { name: '관심 기술' });
+    const initialBackground = getComputedStyle(group).backgroundColor;
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Rust' }));
+    await expect(getComputedStyle(group).backgroundColor).not.toBe(initialBackground);
+    await userEvent.click(canvas.getByRole('checkbox', { name: 'Rust' }));
+    await expect(getComputedStyle(group).backgroundColor).toBe(initialBackground);
   },
 };
 

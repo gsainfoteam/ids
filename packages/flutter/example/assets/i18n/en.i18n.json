@@ -328,11 +328,30 @@
       "submit": "Submit",
       "reset": "Reset",
       "submissionResult": "Submission result"
+    },
+    "checkboxGroupSample": {
+      "selectAtLeastOneOption": "Select at least one option.",
+      "technologiesOfInterest": "Technologies of interest",
+      "youCanSelectMoreThanOne": "You can select more than one.",
+      "notifications": "Notifications",
+      "allItems": "All items",
+      "mail": "Mail",
+      "pushNotifications": "Push notifications",
+      "save": "Save",
+      "submit": "Submit",
+      "reset": "Reset",
+      "saveResult": "Save result",
+      "submissionResult": "Submission result",
+      "selectAll": "Select all",
+      "skillComingSoon": "{skill} (coming soon)"
     }
   },
   "examples": {
     "buttonGroup": {
       "labelledSeparator": "Put a label between two actions. Turn on Decorative to hide the separator from assistive technology."
+    },
+    "checkboxGroup": {
+      "stateStyle": "Use style to highlight the group when more than one option is selected."
     },
     "divider": {
       "separateAlternatives": "Put a labelled divider between choices the user picks one of, such as sign-in methods.",
