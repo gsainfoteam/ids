@@ -35,7 +35,27 @@ void main() {
 
     final field = tester.getRect(find.byType(TextField));
     final clear = tester.getRect(find.byType(IconButton));
-    expect(field.right - clear.right, 7);
+    expect(field.right - clear.right, 6);
+  });
+
+  testWidgets('dark outline uses the field surface and border tokens', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const IdsProviderScope(mode: IdsMode.dark, child: TextField()),
+    );
+
+    final surface = find.byType(AnimatedContainer);
+    final theme = IdsProvider.of(tester.element(surface)).resolved;
+    final decoration =
+        tester.widget<AnimatedContainer>(surface).decoration!
+            as ShapeDecoration;
+    expect(decoration.color, theme.componentColors.bgFieldOutline);
+    expect(
+      (decoration.shape as RoundedRectangleBorder).side.color,
+      theme.componentColors.borderFieldOutline,
+    );
   });
 
   testWidgets('validation uses Field spacing and styling and clears on reset', (

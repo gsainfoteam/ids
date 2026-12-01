@@ -1,18 +1,20 @@
 import 'package:flutter/widgets.dart';
 
+import '../group/group.dart';
+
 import '../../interaction/button_control.dart';
 import '../../interaction/interactive.dart';
 import '../../../tokens/ids_enums.dart';
 
-class Button extends StatelessWidget {
+class Button extends StatelessWidget implements IdsGroupedControl {
   const Button({
     super.key,
     required Widget this.child,
     this.onPressed,
     this.leading,
     this.trailing,
-    this.variant = IdsVariant.solid,
-    this.size = IdsSize.standard,
+    this.variant,
+    this.size,
     this.colorScheme = IdsColorScheme.primary,
     this.disabled = false,
     this.busy = false,
@@ -29,8 +31,8 @@ class Button extends StatelessWidget {
     this.onPressed,
     this.leading,
     this.trailing,
-    this.variant = IdsVariant.solid,
-    this.size = IdsSize.standard,
+    this.variant,
+    this.size,
     this.colorScheme = IdsColorScheme.primary,
     this.disabled = false,
     this.busy = false,
@@ -46,8 +48,8 @@ class Button extends StatelessWidget {
   final VoidCallback? onPressed;
   final Widget? leading;
   final Widget? trailing;
-  final IdsVariant variant;
-  final IdsSize size;
+  final IdsVariant? variant;
+  final IdsSize? size;
   final IdsColorScheme colorScheme;
   final bool disabled;
   final bool busy;
@@ -63,8 +65,8 @@ class Button extends StatelessWidget {
     onPressed: onPressed,
     leading: leading,
     trailing: trailing,
-    variant: variant,
-    size: size,
+    variant: variant ?? Group.variantOf(context) ?? IdsVariant.solid,
+    size: size ?? Group.sizeOf(context) ?? IdsSize.standard,
     colorScheme: colorScheme,
     disabled: disabled,
     busy: busy,

@@ -59,6 +59,10 @@ class Interactive extends StatefulWidget {
     this.onInteractionChange,
     this.focusNode,
     this.autofocus = false,
+    this.activateOnEnter = true,
+    this.activateOnSpace = true,
+    this.excludePointerSemantics = false,
+    this.skipTraversal = false,
   });
 
   final Widget Function(BuildContext context, InteractiveState state) builder;
@@ -74,6 +78,10 @@ class Interactive extends StatefulWidget {
 
   final FocusNode? focusNode;
   final bool autofocus;
+  final bool activateOnEnter;
+  final bool activateOnSpace;
+  final bool excludePointerSemantics;
+  final bool skipTraversal;
 
   @override
   State<Interactive> createState() => _InteractiveState();
@@ -188,6 +196,7 @@ class _InteractiveState extends State<Interactive> {
   }
 
   void _handleFocusChange(bool focused) {
+    if (focused == _focused) return;
     _set(() {
       _focused = focused;
       if (!focused) _active = false;
@@ -196,11 +205,23 @@ class _InteractiveState extends State<Interactive> {
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
+    final keyboard = HardwareKeyboard.instance;
+    if (event is KeyDownEvent &&
+        !_focusVisible &&
+        !widget.disabled &&
+        !keyboard.isControlPressed &&
+        !keyboard.isAltPressed &&
+        !keyboard.isMetaPressed &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional) {
+      _set(() => _focusVisible = true);
+    }
     final key = event.logicalKey;
     final enter =
         key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter;
-    if (!node.hasPrimaryFocus || !(enter || key == LogicalKeyboardKey.space)) {
+    if (!((key == LogicalKeyboardKey.space && widget.activateOnSpace) ||
+        (enter && widget.activateOnEnter))) {
       return KeyEventResult.ignored;
     }
     if (widget.disabled) return KeyEventResult.handled;
@@ -222,6 +243,7 @@ class _InteractiveState extends State<Interactive> {
     return Focus(
       focusNode: _node,
       autofocus: widget.autofocus,
+      skipTraversal: widget.skipTraversal,
       canRequestFocus:
           widget.focusOnTap && (enabled || widget.focusableWhenDisabled),
       onFocusChange: _handleFocusChange,
@@ -250,7 +272,7 @@ class _InteractiveState extends State<Interactive> {
                 }
               : null,
           onTap: enabled ? _press : _ignorePress,
-          excludeFromSemantics: !enabled,
+          excludeFromSemantics: !enabled || widget.excludePointerSemantics,
           child: widget.builder(context, _state),
         ),
       ),

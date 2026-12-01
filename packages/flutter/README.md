@@ -286,6 +286,30 @@ Button(
 
 부모가 가로 너비를 정하는 곳에서 `SizedBox(width: double.infinity, child: Button(...))`으로 버튼을 가로로 채울 수 있다.
 
+## ButtonGroup
+
+`ButtonGroup`은 Button과 IconButton을 가로 또는 세로로 묶는다. 그룹의
+`size`와 `variant`는 값을 직접 지정하지 않은 버튼이 상속한다. 직접 배치한 컨트롤은 붙여 그린다.
+간격이나 줄바꿈이 필요하면 그룹 안에 `Row`, `Column`, `Wrap`을 둔다.
+그 안의 컨트롤도 그룹 스타일을 상속하고, 개별 모서리와 그림자를 유지한다.
+
+```dart
+ButtonGroup(
+  semanticLabel: '저장',
+  size: IdsSize.tiny,
+  variant: IdsVariant.outline,
+  children: [
+    Button(onPressed: save, child: const Text('저장')),
+    ButtonGroup.separator(),
+    IconButton(
+      onPressed: showSaveOptions,
+      icon: const Icon(Icons.keyboard_arrow_down),
+      semanticLabel: '저장 옵션',
+    ),
+  ],
+)
+```
+
 ## IconButton
 
 `IconButton`은 정사각형 아이콘 버튼입니다. `semanticLabel`로 버튼의 목적을 전달하며
