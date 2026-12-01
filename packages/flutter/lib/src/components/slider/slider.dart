@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show SemanticsValidationResult;
 
@@ -134,6 +135,7 @@ class _SliderState extends State<Slider> {
   int? _dragging;
   bool _hovering = false;
   List<double>? _changeStart;
+  bool _tapHandedOff = false;
   List<double>? _sent;
   bool _pointerFocus = false;
   double _grab = 0;
@@ -323,9 +325,22 @@ class _SliderState extends State<Slider> {
   }
 
   void _release() {
+    _tapHandedOff = false;
     _tied = false;
     if (_dragging != null) setState(() => _dragging = null);
     _end();
+  }
+
+  void _tapCancelled() {
+    _tapHandedOff = true;
+    scheduleMicrotask(() {
+      if (mounted && _tapHandedOff) _release();
+    });
+  }
+
+  void _dragStarted(Offset position, Size box) {
+    _tapHandedOff = false;
+    _press(position, box);
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
@@ -459,7 +474,7 @@ class _SliderState extends State<Slider> {
         final rangeStart = _range ? center(values.first) : 0.0;
         final rangeEnd = center(values.last);
         final GestureDragStartCallback? start = _enabled
-            ? (details) => _press(details.localPosition, box)
+            ? (details) => _dragStarted(details.localPosition, box)
             : null;
         final GestureDragUpdateCallback? update = _enabled
             ? (details) => _drag(details.localPosition, box)
@@ -486,7 +501,7 @@ class _SliderState extends State<Slider> {
                 ? (details) => _press(details.localPosition, box)
                 : null,
             onTapUp: _enabled ? (_) => _release() : null,
-            onTapCancel: _enabled ? _release : null,
+            onTapCancel: _enabled ? _tapCancelled : null,
             onHorizontalDragStart: vertical ? null : start,
             onHorizontalDragUpdate: vertical ? null : update,
             onHorizontalDragEnd: vertical ? null : end,
@@ -670,8 +685,6 @@ class _Thumb extends StatelessWidget {
   static const _ringAlpha = 0.4;
   static const _labelGap = 8.0;
   static const _labelReach = 100.0;
-  static const _white = Color(0xFFFFFFFF);
-  static const _edge = Color(0x40000000);
 
   @override
   Widget build(BuildContext context) {
@@ -716,8 +729,10 @@ class _Thumb extends StatelessWidget {
                 duration: duration,
                 curve: Curves.fastOutSlowIn,
                 decoration: ShapeDecoration(
-                  color: _white,
-                  shape: const CircleBorder(side: BorderSide(color: _edge)),
+                  color: ids.componentColors.bgSwitchThumb,
+                  shape: CircleBorder(
+                    side: BorderSide(color: ids.colors.borderNeutralStrong),
+                  ),
                   shadows: [
                     if (ringed)
                       BoxShadow(

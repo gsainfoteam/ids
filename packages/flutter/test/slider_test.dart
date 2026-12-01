@@ -175,6 +175,69 @@ void main() {
     expect(ends, [10]);
   });
 
+  testWidgets('a held press that turns into a drag ends once', (tester) async {
+    final changes = <double>[];
+    final ends = <double>[];
+    await pump(tester, Volume(changes: changes, ends: ends));
+    final gesture = await tester.startGesture(at(tester, 0.6));
+    await tester.pump(kPressTimeout + const Duration(milliseconds: 20));
+    await gesture.moveTo(at(tester, 0.3));
+    await gesture.moveTo(at(tester, 0.1));
+    await gesture.up();
+    await tester.pump();
+    expect(changes.last, 10);
+    expect(ends, [10]);
+  });
+
+  testWidgets('a held press lost to the page scroll ends once', (tester) async {
+    final ends = <double>[];
+    await pump(
+      tester,
+      SizedBox(
+        width: 300,
+        height: 400,
+        child: ListView(
+          children: [
+            Volume(ends: ends),
+            const SizedBox(height: 1000),
+          ],
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(at(tester, 0.2));
+    await tester.pump(kPressTimeout + const Duration(milliseconds: 20));
+    await gesture.moveBy(const Offset(0, -40));
+    await gesture.moveBy(const Offset(0, -40));
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(ends, [20]);
+  });
+
+  testWidgets('the thumb takes its colors from the theme', (tester) async {
+    await pump(tester, Volume(changes: []));
+    final ids = IdsProvider.of(tester.element(find.byType(Slider).first));
+    final thumb = tester
+        .widgetList<AnimatedContainer>(find.byType(AnimatedContainer))
+        .map((box) => box.decoration)
+        .whereType<ShapeDecoration>()
+        .firstWhere((decoration) => decoration.shape is CircleBorder);
+    expect(thumb.color, ids.componentColors.bgSwitchThumb);
+    expect(
+      (thumb.shape as CircleBorder).side.color,
+      ids.colors.borderNeutralStrong,
+    );
+  });
+
+  testWidgets('a held tap still ends once', (tester) async {
+    final ends = <double>[];
+    await pump(tester, Volume(ends: ends));
+    final gesture = await tester.startGesture(at(tester, 0.2));
+    await tester.pump(kPressTimeout + const Duration(milliseconds: 20));
+    await gesture.up();
+    await tester.pump();
+    expect(ends, [20]);
+  });
+
   testWidgets('keys move by a step, shift and page by ten', (tester) async {
     final changes = <double>[];
     await pump(tester, Volume(changes: changes));
