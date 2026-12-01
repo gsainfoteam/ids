@@ -1,10 +1,5 @@
 import 'package:flutter/painting.dart';
 
-import '../../theme/ids_resolved_theme.dart';
-
-Color outlineControlBackground(IdsResolvedTheme theme) =>
-    theme.componentColors.bgControlOutline;
-
 const controlShadowXs = [
   BoxShadow(color: Color(0x0d000000), offset: Offset(0, 1), blurRadius: 2),
 ];
