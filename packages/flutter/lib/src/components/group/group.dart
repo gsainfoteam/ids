@@ -46,7 +46,7 @@ class Group extends StatelessWidget {
   static const _gap = 8.0;
 
   static GroupData? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_IdsGroupScope>()?.data;
+      context.dependOnInheritedWidgetOfExactType<_GroupScope>()?.data;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class Group extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: _IdsGroupScope(
+      child: _GroupScope(
         data: GroupData(
           orientation: orientation,
           attached: attached,
@@ -85,10 +85,7 @@ class GroupSeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final group = Group.maybeOf(context);
-    assert(
-      group != null,
-      'GroupSeparator must be rendered inside an Group.',
-    );
+    assert(group != null, 'GroupSeparator must be rendered inside a Group.');
     final horizontalGroup = group!.orientation == Axis.horizontal;
     final divider = Divider(
       orientation: horizontalGroup ? Axis.vertical : Axis.horizontal,
@@ -108,11 +105,11 @@ class GroupSeparator extends StatelessWidget {
   }
 }
 
-class _IdsGroupScope extends InheritedWidget {
-  const _IdsGroupScope({required this.data, required super.child});
+class _GroupScope extends InheritedWidget {
+  const _GroupScope({required this.data, required super.child});
 
   final GroupData data;
 
   @override
-  bool updateShouldNotify(_IdsGroupScope old) => old.data != data;
+  bool updateShouldNotify(_GroupScope old) => old.data != data;
 }

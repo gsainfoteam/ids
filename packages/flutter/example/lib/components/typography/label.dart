@@ -28,8 +28,7 @@ final label = WidgetbookComponent(
     ),
     WidgetbookUseCase(
       name: 'Usage',
-      builder: (context) =>
-          Label(child: Text(context.strings.demo.label.text)),
+      builder: (context) => Label(child: Text(context.strings.demo.label.text)),
     ),
     WidgetbookUseCase(
       name: 'Gallery',

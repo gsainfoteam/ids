@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -58,8 +60,7 @@ class Interactive extends StatefulWidget {
     this.autofocus = false,
   });
 
-  final Widget Function(BuildContext context, InteractiveState state)
-  builder;
+  final Widget Function(BuildContext context, InteractiveState state) builder;
 
   final VoidCallback? onPressed;
 
@@ -73,10 +74,10 @@ class Interactive extends StatefulWidget {
   final bool autofocus;
 
   @override
-  State<Interactive> createState() => _IdsInteractiveState();
+  State<Interactive> createState() => _InteractiveState();
 }
 
-class _IdsInteractiveState extends State<Interactive> {
+class _InteractiveState extends State<Interactive> {
   bool _hovered = false;
   bool _active = false;
   bool _focused = false;
@@ -84,6 +85,8 @@ class _IdsInteractiveState extends State<Interactive> {
 
   bool _pointerFocus = false;
   bool _spaceHeld = false;
+  bool _primary = false;
+  FocusNode? _listened;
 
   FocusNode? _internalNode;
   FocusNode get _node => widget.focusNode ?? (_internalNode ??= FocusNode());
@@ -102,12 +105,14 @@ class _IdsInteractiveState extends State<Interactive> {
   @override
   void initState() {
     super.initState();
+    _listenTo(_node);
     _reportAfterFrame();
   }
 
   @override
   void didUpdateWidget(Interactive oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_node != _listened) _listenTo(_node);
     if (widget.disabled == oldWidget.disabled &&
         widget.pressed == oldWidget.pressed) {
       return;
@@ -121,6 +126,7 @@ class _IdsInteractiveState extends State<Interactive> {
 
   @override
   void dispose() {
+    _listened?.removeListener(_handlePrimaryFocus);
     _internalNode?.dispose();
     super.dispose();
   }
@@ -144,16 +150,46 @@ class _IdsInteractiveState extends State<Interactive> {
     });
   }
 
+  static void _ignorePress() {}
+
+  void _press() {
+    if (!_node.hasPrimaryFocus) {
+      _pointerFocus = true;
+      _node.requestFocus();
+      scheduleMicrotask(_forgetThePressOnceFocusSettles);
+    }
+    widget.onPressed?.call();
+  }
+
+  void _forgetThePressOnceFocusSettles() => _pointerFocus = false;
+
+  void _listenTo(FocusNode node) {
+    _listened?.removeListener(_handlePrimaryFocus);
+    _listened = node..addListener(_handlePrimaryFocus);
+    _primary = node.hasPrimaryFocus;
+  }
+
+  void _handlePrimaryFocus() {
+    final primary = _node.hasPrimaryFocus;
+    if (primary == _primary) return;
+    _primary = primary;
+    final visible =
+        primary &&
+        !_pointerFocus &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
+    _pointerFocus = false;
+    if (!primary) _spaceHeld = false;
+    _set(() {
+      _focusVisible = visible;
+      if (!primary) _active = false;
+    });
+  }
+
   void _handleFocusChange(bool focused) {
     _set(() {
       _focused = focused;
-      _focusVisible =
-          focused &&
-          !_pointerFocus &&
-          FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
       if (!focused) _active = false;
     });
-    _pointerFocus = false;
     if (!focused) _spaceHeld = false;
   }
 
@@ -203,16 +239,15 @@ class _IdsInteractiveState extends State<Interactive> {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: enabled
-              ? (_) {
-                  _pointerFocus = true;
-                  _node.requestFocus();
-                  _set(() => _active = true);
+          onTapDown: enabled ? (_) => _set(() => _active = true) : null,
+          onTapUp: enabled ? (_) => _set(() => _active = false) : null,
+          onTapCancel: enabled
+              ? () {
+                  if (_active) _set(() => _active = false);
                 }
               : null,
-          onTapUp: enabled ? (_) => _set(() => _active = false) : null,
-          onTapCancel: enabled ? () => _set(() => _active = false) : null,
-          onTap: enabled ? widget.onPressed : null,
+          onTap: enabled ? _press : _ignorePress,
+          excludeFromSemantics: !enabled,
           child: widget.builder(context, _state),
         ),
       ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/ids.dart' hide Field;
 import 'package:widgetbook/widgetbook.dart';
 
 import '../i18n/translations.g.dart';

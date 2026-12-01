@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
 
+import 'test_theme.dart';
+
 Future<void> pump(
   WidgetTester tester,
   Widget spinner, {
@@ -37,6 +39,72 @@ void main() {
 
     await pump(tester, const Spinner(size: IdsSize.tiny));
     expect(spinnerSize(tester), const Size.square(14));
+  });
+
+  testWidgets('follows the text size when nothing sets an icon size', (
+    tester,
+  ) async {
+    const text = DefaultTextStyle(
+      style: TextStyle(fontSize: 18),
+      child: Spinner(),
+    );
+    await pump(tester, text);
+    expect(spinnerSize(tester), const Size.square(18));
+
+    await pump(tester, const IdsProvider(theme: testTheme, child: text));
+    expect(spinnerSize(tester), const Size.square(18));
+
+    await pump(
+      tester,
+      const MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(2)),
+        child: text,
+      ),
+    );
+    expect(spinnerSize(tester), const Size.square(36));
+  });
+
+  testWidgets('takes the size of the Field around it', (tester) async {
+    Widget field(IdsSize size) => IdsProvider(
+      theme: testTheme,
+      child: Field(
+        size: size,
+        children: const [
+          FieldHint(child: Row(children: [Spinner()])),
+        ],
+      ),
+    );
+    await pump(tester, field(IdsSize.tiny));
+    expect(spinnerSize(tester), const Size.square(14));
+
+    await pump(tester, field(IdsSize.standard));
+    expect(spinnerSize(tester), const Size.square(16));
+  });
+
+  testWidgets('scales its own sizes with the theme, not a size it is given', (
+    tester,
+  ) async {
+    const scaled = IdsTheme(
+      primary: IdsThemeColor.seed(Color(0xFF155DFC)),
+      scale: 1.5,
+    );
+    await pump(
+      tester,
+      const IdsProvider(
+        theme: scaled,
+        child: Spinner(size: IdsSize.tiny),
+      ),
+    );
+    expect(spinnerSize(tester), const Size.square(21));
+
+    await pump(
+      tester,
+      const IdsProvider(
+        theme: scaled,
+        child: IconTheme(data: IconThemeData(size: 20), child: Spinner()),
+      ),
+    );
+    expect(spinnerSize(tester), const Size.square(20));
   });
 
   testWidgets('spins, or pulses under reduced motion', (tester) async {

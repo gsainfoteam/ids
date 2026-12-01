@@ -24,7 +24,186 @@
       "longText": "The school or personal email address that receives notices"
     },
     "spinner": {
-      "loadingList": "Loading the list"
+      "loadingList": "Loading the list",
+      "saving": "Saving",
+      "refreshing": "Refreshing",
+      "syncing": "Syncing",
+      "username": "Username",
+      "usernameValue": "infoteam",
+      "checkingAvailability": "Checking availability",
+      "load": "Load",
+      "stop": "Stop",
+      "loadingComments": "Loading comments",
+      "ready": "Ready"
+    },
+    "item": {
+      "name": "Chulsoo Kim",
+      "more": "More",
+      "notifications": "Notifications",
+      "newComments": "3 new comments",
+      "newCommentsLong": "You have 3 new comments and 1 mention. More notifications are waiting.",
+      "inboxCount": "12 messages",
+      "chatMembers": "Chat members",
+      "chatMember": "Hyunseung Ryu",
+      "designSystem": "Design system",
+      "tokensDone": "The tokens are cleaned up",
+      "longDescription": "A description longer than two lines is cut with an ellipsis, and the tile grows with the row height. This sentence is long on purpose.",
+      "minutesAgo": "2 min ago",
+      "settings": "Settings",
+      "home": "Home",
+      "darkMode": "Dark mode",
+      "sentSlides": "I sent the slides for today's meeting",
+      "archive": "Archive",
+      "archivedCount": "Archived",
+      "files": "Files",
+      "report": "report.pdf",
+      "budget": "budget.xlsx",
+      "minutes": "minutes.md",
+      "longFile": "2026 first-half budget execution report (final revision).pdf",
+      "sitePhoto": "site-photo.jpg",
+      "frequentPages": "Frequently visited pages",
+      "notices": "Notices",
+      "noticesDescription": "Academic, scholarship and event news",
+      "shuttle": "Shuttle",
+      "shuttleDescription": "Today's timetable",
+      "menu": "Menu",
+      "inbox": "Inbox",
+      "attachments": "Attachments",
+      "remove": "Remove {name}"
+    },
+    "itemGroup": {
+      "members": "Members",
+      "memberNames": [
+        "Chulsoo Kim",
+        "Younghee Lee",
+        "Minsoo Park"
+      ],
+      "settings": "Settings",
+      "notifications": "Notifications",
+      "notificationsDescription": "Get notified of new messages",
+      "darkMode": "Dark mode",
+      "attachments": "Attachments",
+      "clear": "Clear {name}"
+    },
+    "aspectRatio": {
+      "keepsItsRatio": "Keeps its ratio",
+      "picture": "Gradient",
+      "changeWidth": "Change width",
+      "tallContent": "Even when the content is taller, the outer square keeps its ratio."
+    },
+    "card": {
+      "newProjectTitle": "Create a new project",
+      "newProjectDescription": "Enter the project details.",
+      "newProjectContent": "Fill in a name and description to get started right away.",
+      "cancel": "Cancel",
+      "create": "Create",
+      "notificationsTitle": "Notification settings",
+      "notificationsDescription": "Choose which notifications to get.",
+      "notificationsUsage": "Sent by email and push.",
+      "notificationsChannels": "Email, push, text",
+      "save": "Save",
+      "more": "More",
+      "body": "Body",
+      "confirm": "OK",
+      "photoBookTitle": "Trail photo book",
+      "addToCart": "Add to cart",
+      "walkTitle": "Weekend walk",
+      "walkPhotos": "3 photos",
+      "like": "Like",
+      "lastPhoto": "A photo at the end",
+      "monthlyRevenue": "Revenue this month",
+      "inviteTitle": "Invite your team",
+      "inviteDescription": "Anyone with the link can join.",
+      "copyLink": "Copy link",
+      "inviteMembers": "Alice Kim and 3 others",
+      "reviewTitle": "Design review",
+      "reviewWhen": "Today at 3 PM, Room B",
+      "interested": "Interested",
+      "interestedCount": "Interested count"
+    },
+    "empty": {
+      "projectsTitle": "No projects yet",
+      "projectsDescription": "Create your first project and get started with your team.",
+      "createProject": "Create project",
+      "importProject": "Import",
+      "create": "Create",
+      "noResults": "No results",
+      "noMessages": "No messages received",
+      "emptyFolderTitle": "This folder is empty",
+      "emptyFolderDescription": "Drag files here or press the upload button.",
+      "uploadFile": "Upload file",
+      "nothingToShow": "Nothing to show",
+      "inviteDescription": "Invited teammates show up here.",
+      "invite": "Invite",
+      "activityTitle": "Recent activity",
+      "activityDescription": "Everything your teammates left, in one place.",
+      "noActivityTitle": "No activity yet",
+      "noActivityDescription": "Create a document or leave a comment and it collects here.",
+      "createDocument": "Create document",
+      "members": "Members",
+      "memberName": "Name",
+      "memberEmail": "Email",
+      "memberRole": "Role",
+      "noMembersTitle": "No members",
+      "noMembersDescription": "Invite a new member to get started.",
+      "searchCities": "Search cities",
+      "cityList": "Cities",
+      "cities": [
+        "Seoul",
+        "Busan",
+        "Gwangju",
+        "Daejeon",
+        "Jeju"
+      ],
+      "noMatchesTitle": "No results found",
+      "noMatchesDescription": "Try a different search term.",
+      "clearQuery": "Clear search"
+    },
+    "avatar": {
+      "koreanName": "류현승",
+      "spacedKoreanName": "홍 길동",
+      "companyName": "(주)아크메",
+      "noName": "No name",
+      "unknownUser": "Unknown user",
+      "emptyName": "Empty name",
+      "useBrokenImage": "Use a broken image",
+      "useAnotherPhoto": "Use another photo",
+      "statusLog": "Status log"
+    },
+    "avatarGroup": {
+      "attendees": "Meeting attendees",
+      "sizePropagation": "Size propagation",
+      "reviewers": "Reviewers",
+      "andMore": "and {count} more"
+    },
+    "badge": {
+      "online": "Online",
+      "offline": "Offline",
+      "goOnline": "Go online",
+      "goOffline": "Go offline",
+      "inbox": "Inbox",
+      "done": "Done",
+      "notifications": "Notifications",
+      "unreadMail": "{count} unread emails",
+      "newMail": "New mail",
+      "markAllRead": "Mark all read"
+    },
+    "skeleton": {
+      "noticeTitle": "Fall 2026 semester notice",
+      "noticeDescription": "Check the course registration schedule and notes.",
+      "details": "View details",
+      "finishLoading": "Finish loading",
+      "reload": "Load again",
+      "title": "Semester notice",
+      "body": "Course registration\nopens September 1\nat 10 AM.",
+      "meta": "Info team\n3 min ago",
+      "membersLabel": "Members",
+      "members": [
+        "Jiseu Kim",
+        "Info Lee",
+        "Lead Park"
+      ],
+      "team": "Info team"
     },
     "buttonSample": {
       "newPost": "New post",
@@ -47,14 +226,68 @@
       "splitAToolbar": "Wrap the toolbar Row in IntrinsicHeight and each vertical divider is as tall as the line of text."
     },
     "field": {
-      "reportAnInvalidValue": "Turn on invalid when the value is wrong. The border and error turn danger, and the error replaces the hint."
+      "reportAnInvalidValue": "Turn on invalid when the value is wrong. The border and error turn danger, and the error replaces the hint.",
+      "useYourOwnLabelWidget": "FieldLabel takes any widget. Style the text yourself and Field still supplies the size and the required mark."
     },
     "spinner": {
-      "showProgressBesideText": "A spinner without a size follows IconTheme, so it matches the size and color of the text beside it."
+      "showProgressBesideText": "A spinner without a size follows IconTheme, so it matches the size and color of the text beside it.",
+      "showLoadingInAButton": "A button sizes an icon without a size to its own icon size. Spinner follows the same rule.",
+      "showLoadingInAFieldHint": "Inside a Field, it follows the Field's size.",
+      "announceWhatIsLoading": "A standalone Spinner writes its name to a live region shortly after it appears, so a screen reader reads it once. Change the name with semanticLabel.",
+      "keepItQuietInsideAControl": "Inside a control whose content is its name, like a button, Spinner stays out of the name. The button text carries the state."
     },
     "provider": {
       "nestScopes": "IdsProviderScope inherits the parent theme and changes only what it sets. Only a scope that sets mode owns its mode.",
       "followTheAppLanguage": "To match IDS to the app language, pick one IdsLocale for each app language and pass it as locale. State under a scope survives the change."
+    },
+    "item": {
+      "openARowOnPress": "With onPressed, pressing anywhere on the row opens it. Pressing a button inside ItemActions does not open the row.",
+      "selectARow": "selected lays the press layer over the row and announces the selected state to screen readers. ItemGroup is a list and wraps each row as a list item.",
+      "linkARowToAPage": "A bare icon in ItemActions is drawn at icon size in a muted color, like ItemMedia. Use it for the trailing arrow of a link row.",
+      "buildANavigationList": "Mark the current page with selected. ItemSeparator is not counted as a list item.",
+      "listAttachedFiles": "The tile and the space around it grow together with the row height, with equal space at the start, top and bottom. ItemTitle's truncate shortens a long file name to one line with an ellipsis. An image in the tile fills the tile."
+    },
+    "itemGroup": {
+      "chooseHowRowsAreSeparated": "bordered draws a line between rows and squares off their corners. separated turns each row into a bordered card (Item's outline) 8px apart. ghost has neither lines nor gaps."
+    },
+    "aspectRatio": {
+      "keepTheRatioWhileTheWidthChanges": "A single ratio gives a box that keeps its proportions as the width changes. When the parent's width changes, layout recomputes the height; no code measures anything.",
+      "giveAnImageARatio": "Wrap an Image that has no ratio of its own in AspectRatio to give it one. The child fills the box, so a 3:1 picture in a 1:1 box has its overflowing sides cropped (BoxFit.cover).",
+      "clipContentTallerThanTheFrame": "A child larger than the box does not stretch it; the box keeps its ratio. The child fills the box, so the child (the app's widget) clips whatever overflows."
+    },
+    "card": {
+      "putAnActionInTheHeader": "CardAction sits in the header's end corner, and the title and description wrap beside it.",
+      "showAPhotoEdgeToEdge": "Whatever the card's padding, CardMedia reaches the edges. In an outline card it fills up to the inside of the 1px border.",
+      "openTheCardFromAnywhere": "Give it onPressed and a press anywhere on the card opens it, while screen readers read the header as the button's name. Pressing a button inside the card does not open the card too.",
+      "disableAPressableCard": "Give disabled to a card with onPressed and the card dims, and a press anywhere on it does nothing."
+    },
+    "empty": {
+      "showAnEmptyCard": "Put it inside CardContent and it becomes the card's empty state. To have the title read as a heading, give EmptyTitle a headingLevel. Empty itself is not announced.",
+      "fillAnEmptyTableBody": "When a table body is empty, put Empty in a single spot that spans every column. The tiny size fits tight spots.",
+      "replaceAListWithNoMatches": "When a list is empty, draw Empty in its place. The button in EmptyActions carries the action."
+    },
+    "avatar": {
+      "reactToImageLoading": "The image status is loading, loaded or error. onStatusChange reports every change.",
+      "showInitialsWhenTheImageFails": "Initials take the place of a broken image. While the image loads, the initials wait for fallbackDelay (600ms by default), so letters don't flash before a fast image.",
+      "hideTheNameNextToIt": "When the name is written right beside it, mark the avatar decorative with excludeFromSemantics. Screen readers won't read the name twice."
+    },
+    "avatarGroup": {
+      "gatherTheRestIntoACount": "People beyond max are gathered into a single +N. The +N is named \"N more\", so screen readers don't read a bare number.",
+      "showATotalFromTheServer": "When the server sends only the first few people and the total, pass total. Everyone not drawn becomes the +N.",
+      "chooseWhichAvatarSitsOnTop": "firstOnTop (the default) puts earlier avatars on top; lastOnTop puts later ones on top. The avatar underneath is cut out where they overlap, so the background shows through the gap.",
+      "setTheSizeForTheWholeGroup": "Avatars follow the group's size and shape; a value set on the avatar itself wins.",
+      "putTheCountFirst": "Turn on overflowFirst to put the +N first. overflowBuilder receives the remaining count to draw it yourself, and overflowLabel renames it."
+    },
+    "badge": {
+      "showAnUnreadCount": "A Badge.count above max (99 by default) becomes 99+. Zero is hidden unless showZero is on.",
+      "announceTheCount": "With a semanticLabel the badge becomes a live region and reads that sentence on every change. Without one it merges with the button it sits on and reads like \"Notifications, button, 3\"; at zero the badge disappears and so does the number.",
+      "attachToAnyRoundedTarget": "On a round target the badge's center is pulled in to the edge of the circle. An Avatar reports its own shape; for other targets set shape.",
+      "showOnlineStatus": "Badge.dot is a dot. Show and hide it with invisible; change semanticLabel and the live region reads the new status."
+    },
+    "skeleton": {
+      "showACardWhileItLoads": "While loading, the child is hidden and kept out of focus and screen readers. When it ends the structure stays the same, so nothing shifts and the child is not rebuilt.",
+      "holdTheHeightOfText": "The text shape draws a 1em bar in each line height of the text style, so the height holds when the text arrives.",
+      "loadAList": "The list draws rows composed from shapes, then swaps in real Items when done. A Spinner or the app's status text announces the loading once."
     }
   },
   "notes": {
@@ -62,11 +295,46 @@
       "vertical": "Without a height to fill, it is as tall as the line of text."
     },
     "spinner": {
-      "size": "Leave it off to follow IconTheme.",
-      "color": "The color comes from IconTheme."
+      "size": "Leave it off to follow IconTheme, or the surrounding text size without one. Inside a Field it follows the Field's size.",
+      "color": "The color comes from IconTheme.",
+      "button": "Inside a control it takes the control's icon size and follows the text color."
     },
     "provider": {
       "familyByMode": "Each family as a solid fill, a soft surface and text, from the theme the IDS theme addon picks."
+    },
+    "itemGroup": {
+      "separator": "An ItemSeparator inside a ghost group is a line that is not counted as a list item."
+    },
+    "aspectRatio": {
+      "ratio": "At the same width, the height follows the ratio.",
+      "media": "An Image fills the box and the overflow is cropped (cover). Give the child Image a fit and that value wins."
+    },
+    "card": {
+      "media": "CardMedia fills to the edges, and the corners it touches follow the card's rounded corners. It does not cover the outline border.",
+      "sections": "Give divider to CardHeader and CardFooter and a line runs the width of the card, with spacing to match."
+    },
+    "empty": {
+      "media": "Without EmptyMedia, an inbox icon is drawn in a soft tile. Icons go in soft and outline tiles; an illustration stays as is with ghost."
+    },
+    "avatar": {
+      "fallback": "Without an image, or with a broken one, it draws the name's initials; without a name, a person icon.",
+      "customSize": "Initials scale with the avatar when its size changes."
+    },
+    "avatarGroup": {
+      "stacking": "Sets which side's avatars sit on top.",
+      "anyBackground": "The overlap is cut out transparently, so the gap shows the background on any surface."
+    },
+    "badge": {
+      "placement": "Corners are logical. end is the left side in right-to-left text.",
+      "shape": "On a round target it is pulled in to the edge of the circle. An Avatar reports its own shape.",
+      "standalone": "Without a child it draws in place.",
+      "everyCorner": "Puts a count badge and a dot on all four corners of each target."
+    },
+    "skeleton": {
+      "shape": "rect fills the width at 16px high, circle is 40px like Avatar, and text follows the line height of the text style.",
+      "text": "Each line draws a 1em bar in one line height of the text style. With several lines the last is 60%.",
+      "composition": "Cards and list rows are composed from shapes.",
+      "wrapping": "While loading, it paints the child's size as is. When it ends the child shows in the same structure."
     }
   }
 }

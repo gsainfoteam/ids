@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ids_flutter/ids.dart';
-import 'package:widgetbook/widgetbook.dart';
+import 'package:widgetbook/widgetbook.dart' hide Field;
 
 import '../../catalog/showcase.dart';
 import '../../catalog/strings.dart';
@@ -65,9 +65,7 @@ final field = WidgetbookComponent(
                           size: size,
                           children: [
                             FieldLabel(child: Text(strings.label)),
-                            FieldDescription(
-                              child: Text(strings.description),
-                            ),
+                            FieldDescription(child: Text(strings.description)),
                             const _EmailInput(),
                             FieldHint(child: Text(strings.hint)),
                           ],
@@ -129,6 +127,24 @@ final field = WidgetbookComponent(
           ),
         );
       },
+    ),
+    WidgetbookUseCase(
+      name: 'Use your own label widget',
+      builder: (context) => Example(
+        description: context.strings.examples.field.useYourOwnLabelWidget,
+        child: Field(
+          required: true,
+          children: [
+            FieldLabel(
+              child: Text(
+                context.strings.demo.field.label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            const _EmailInput(),
+          ],
+        ),
+      ),
     ),
   ],
 );

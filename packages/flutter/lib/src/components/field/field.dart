@@ -24,11 +24,11 @@ class Field extends StatelessWidget {
   static const _gaps = {IdsSize.standard: 8.0, IdsSize.tiny: 6.0};
 
   static Field? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_IdsFieldScope>()?.field;
+      context.dependOnInheritedWidgetOfExactType<_FieldScope>()?.field;
 
   static Field _of(BuildContext context, String part) {
     final field = maybeOf(context);
-    assert(field != null, '$part must be rendered inside an Field.');
+    assert(field != null, '$part must be rendered inside a Field.');
     return field!;
   }
 
@@ -40,7 +40,7 @@ class Field extends StatelessWidget {
       IdsSize.tiny => IdsTypography.captionC1Regular,
     };
 
-    return _IdsFieldScope(
+    return _FieldScope(
       field: this,
       child: Opacity(
         opacity: disabled ? 0.5 : 1,
@@ -129,13 +129,13 @@ Widget _tinted(BuildContext context, Color color, Widget child) {
   );
 }
 
-class _IdsFieldScope extends InheritedWidget {
-  const _IdsFieldScope({required this.field, required super.child});
+class _FieldScope extends InheritedWidget {
+  const _FieldScope({required this.field, required super.child});
 
   final Field field;
 
   @override
-  bool updateShouldNotify(_IdsFieldScope old) =>
+  bool updateShouldNotify(_FieldScope old) =>
       old.field.size != field.size ||
       old.field.required != field.required ||
       old.field.disabled != field.disabled ||

@@ -122,10 +122,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await pump(
       tester,
-      const Group(
-        semanticLabel: '글자 모양',
-        children: [Text('굵게'), Text('기울임')],
-      ),
+      const Group(semanticLabel: '글자 모양', children: [Text('굵게'), Text('기울임')]),
     );
     expect(find.semantics.byLabel('글자 모양'), findsOne);
     expect(find.semantics.byLabel('굵게'), findsOne);
