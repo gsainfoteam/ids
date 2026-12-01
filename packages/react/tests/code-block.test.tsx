@@ -353,6 +353,89 @@ test.for([
   },
 );
 
+const symbolsIn = (root: ParentNode) => [...root.querySelectorAll<HTMLElement>('[data-symbol]')];
+
+const shell = (
+  <CodeBlock language="bash" highlight={[4]}>
+    <CodeBlock.Prompt>{'echo "$HOME" \\\n  | wc -c'}</CodeBlock.Prompt>
+    {'\n15\n'}
+    <CodeBlock.Prompt symbol="#">whoami</CodeBlock.Prompt>{' '}
+    <CodeBlock.Prompt symbol="#">exit</CodeBlock.Prompt>
+  </CodeBlock>
+);
+
+test('SSR: a prompt is a command, the text around it is its output, and each starts a line', () => {
+  const doc = new DOMParser().parseFromString(renderToString(shell), 'text/html');
+
+  expect(doc.querySelector('code')!.textContent).toBe(
+    'echo "$HOME" \\\n  | wc -c\n15\nwhoami\nexit',
+  );
+  expect(Array.from(doc.querySelectorAll('kbd'), (command) => command.textContent)).toEqual([
+    'echo "$HOME" \\\n  | wc -c',
+    'whoami',
+    'exit',
+  ]);
+  expect(Array.from(doc.querySelectorAll('samp'), (output) => output.textContent)).toEqual(['15']);
+  expect(tokensIn(doc, 'function')).toContain('whoami');
+  expect(doc.querySelector('samp [data-token]')).toBeNull();
+  expect(
+    Array.from(doc.querySelectorAll('[data-line]'), (line) => line.getAttribute('data-line')),
+  ).toEqual(['1', '2', '3', '4', '5']);
+  expect(doc.querySelector('[data-highlighted]')!.textContent).toBe('whoami');
+});
+
+test('the copy button copies the commands alone, and selecting the code leaves the symbols out', async () => {
+  const writeText = copyingSucceeds();
+  const screen = await render(shell);
+
+  await userEvent.click(screen.getByRole('button', { name: 'bash 복사' }));
+  expect(writeText).toHaveBeenCalledWith('echo "$HOME" \\\n  | wc -c\nwhoami\nexit');
+
+  const selection = getSelection()!;
+  selection.selectAllChildren(screen.container.querySelector('code')!);
+  await userEvent.copy();
+  selection.removeAllRanges();
+
+  expect(await pastedText()).toBe('echo "$HOME" \\\n  | wc -c\n15\nwhoami\nexit');
+});
+
+test('only the first line of a command shows its symbol, and the next lines keep its indent', async () => {
+  const screen = await render(shell);
+  const [first, continued, root] = symbolsIn(screen.container);
+
+  expect(getComputedStyle(first!, '::before').content).toContain('$');
+  expect(getComputedStyle(root!, '::before').content).toContain('#');
+  expect(first!).toBeVisible();
+  expect(getComputedStyle(continued!).visibility).toBe('hidden');
+  expect(continued!.getBoundingClientRect().width).toBe(first!.getBoundingClientRect().width);
+});
+
+test('the first line alone clears the copy button, not the first line of every command', async () => {
+  const screen = await render(shell);
+  const endPaddingOf = (line: number) =>
+    parseFloat(
+      getComputedStyle(screen.container.querySelector(`[data-line="${line}"]`)!).paddingInlineEnd,
+    );
+
+  expect(endPaddingOf(1)).toBeGreaterThan(endPaddingOf(4));
+  expect(endPaddingOf(4)).toBe(endPaddingOf(2));
+});
+
+test('a prompt that holds an element warns and draws its text alone', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  onTestFinished(() => warn.mockRestore());
+  const screen = await render(
+    <CodeBlock language="bash">
+      <CodeBlock.Prompt>
+        pnpm <b>install</b>
+      </CodeBlock.Prompt>
+    </CodeBlock>,
+  );
+
+  expect(warn).toHaveBeenCalledWith('CodeBlock.Prompt: children take the command as a string.');
+  expect(screen.container.querySelector('kbd')!.textContent).toBe('pnpm ');
+});
+
 test.each(['light', 'dark'] as const)(
   'the copy button fades a long line into the plate it sits on in %s mode',
   async (mode) => {

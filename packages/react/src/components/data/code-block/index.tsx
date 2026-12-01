@@ -2,6 +2,7 @@ import { type ComponentProps, type ReactNode } from 'react';
 
 import { CodeBlockCopy, type CodeBlockCopyProps } from './parts/copy';
 import { CodeBlockLineNumbers, type CodeBlockLineNumbersProps } from './parts/line-numbers';
+import { CodeBlockPrompt, type CodeBlockPromptProps } from './parts/prompt';
 import { CodeBlockTitle, type CodeBlockTitleProps } from './parts/title';
 import { CodeBlockRoot } from './root';
 import { codeBlockStyle } from './style';
@@ -29,6 +30,7 @@ export namespace CodeBlock {
 
   export type TitleProps = CodeBlockTitleProps;
   export type LineNumbersProps = CodeBlockLineNumbersProps;
+  export type PromptProps = CodeBlockPromptProps;
   export type CopyProps = CodeBlockCopyProps;
 
   export const Title = CodeBlockTitle;
@@ -39,6 +41,11 @@ export namespace CodeBlock {
   export const LineNumbers = CodeBlockLineNumbers;
   export namespace LineNumbers {
     export type Props = CodeBlockLineNumbersProps;
+  }
+
+  export const Prompt = CodeBlockPrompt;
+  export namespace Prompt {
+    export type Props = CodeBlockPromptProps;
   }
 
   export const Copy = CodeBlockCopy;

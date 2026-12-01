@@ -23,6 +23,9 @@ export function Save({ pending }: { pending: boolean }) {
 
 const INSTALL = 'pnpm add @gsainfoteam/ids-react @gsainfoteam/ids-css';
 
+const INSTALL_OUTPUT = `Packages: +42
+Done in 3.1s`;
+
 const LONG_LINE = `const query = new URLSearchParams({ page: '1', size: '20', sort: 'createdAt,desc', filter: 'status:open,owner:me' });`;
 
 const SAMPLES = {
@@ -220,6 +223,29 @@ export const Gallery: Story = {
             </CodeBlock>
           </Showcase.Row>
         ))}
+      </Showcase.Section>
+
+      <Showcase.Section
+        title="Prompt"
+        description="CodeBlock.Prompt 로 감싼 글은 명령이고, 감싸지 않은 글은 흐린 출력입니다. 기호는 글자가 아니라 복사되지 않습니다."
+      >
+        {variants.map((variant) => (
+          <Showcase.Row key={variant} label={variant}>
+            <CodeBlock variant={variant} language="bash">
+              <CodeBlock.Prompt>{INSTALL}</CodeBlock.Prompt>
+              {INSTALL_OUTPUT}
+              <CodeBlock.Prompt>pnpm storybook</CodeBlock.Prompt>
+            </CodeBlock>
+          </Showcase.Row>
+        ))}
+        <Showcase.Row label="symbol">
+          <CodeBlock language="python">
+            <CodeBlock.Title>Python</CodeBlock.Title>
+            <CodeBlock.LineNumbers />
+            <CodeBlock.Prompt symbol=">>>">{'for n in range(2):\n    print(n)'}</CodeBlock.Prompt>
+            {'0\n1'}
+          </CodeBlock>
+        </Showcase.Row>
       </Showcase.Section>
 
       <Showcase.Section
@@ -439,6 +465,65 @@ export const ShowADiff: Story = {
     );
     await expect(changed).toEqual(['deleted', 'inserted']);
     await expect(codeOf(canvasElement).textContent).toBe(SAMPLES.diff);
+  },
+};
+
+export const ShowTerminalCommands: Story = {
+  render: () => (
+    <CodeBlock language="bash">
+      <CodeBlock.Title>터미널</CodeBlock.Title>
+      <CodeBlock.Prompt>pnpm add @gsainfoteam/ids-react @gsainfoteam/ids-css</CodeBlock.Prompt>
+      {'Packages: +42\nDone in 3.1s'}
+      <CodeBlock.Prompt>pnpm storybook</CodeBlock.Prompt>
+    </CodeBlock>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '명령을 `CodeBlock.Prompt` 로 감싸면 앞에 `$` 가 보이고, 감싸지 않은 글은 명령의 출력이 되어 흐리게 보입니다. 조각 사이의 줄바꿈은 저절로 들어갑니다. `$` 는 글자가 아니라 골라 복사해도 섞이지 않고, 복사 버튼은 명령만 복사합니다.',
+      },
+    },
+  },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const copied: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async (text: string) => void copied.push(text) },
+    });
+    await expect(codeOf(canvasElement).textContent).toBe(
+      `${INSTALL}\n${INSTALL_OUTPUT}\npnpm storybook`,
+    );
+    await userEvent.click(await canvas.findByRole('button', { name: 'bash 복사' }));
+    await waitFor(() => expect(copied).toEqual([`${INSTALL}\npnpm storybook`]));
+  },
+};
+
+export const ChangeThePromptSymbol: Story = {
+  render: () => (
+    <CodeBlock language="python">
+      <CodeBlock.Prompt symbol=">>>">{`
+for n in range(2):
+    print(n)
+`}</CodeBlock.Prompt>
+      {'0\n1'}
+    </CodeBlock>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '`symbol` 로 `$` 대신 다른 기호를 씁니다. 여러 줄 명령은 첫 줄에만 기호가 보이고, 다음 줄은 같은 폭만큼 들어갑니다.',
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const symbols = [...canvasElement.querySelectorAll('[data-symbol]')];
+    await expect(symbols.map((symbol) => getComputedStyle(symbol).visibility)).toEqual([
+      'visible',
+      'hidden',
+    ]);
+    await expect(codeOf(canvasElement).textContent).toBe('for n in range(2):\n    print(n)\n0\n1');
   },
 };
 

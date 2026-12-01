@@ -72,6 +72,12 @@ export const codeBlockStyle = tv({
       'data-[change=inserted]:bg-success-soft data-[change=deleted]:bg-danger-soft',
     ],
     sign: 'inline-block w-[2ch]',
+    command: 'font-mono',
+    output: 'font-mono text-neutral',
+    symbol: [
+      'text-neutral before:me-[1ch] before:content-[attr(data-symbol)]',
+      'data-continued:invisible',
+    ],
     fold: 'flex justify-center',
   },
   variants: {
@@ -108,7 +114,7 @@ export const codeBlockStyle = tv({
       },
       false: {
         caption: 'sr-only',
-        line: 'first:pe-[calc(var(--code-block-copy-length)*1ch+--spacing(17))]',
+        line: 'data-[line=1]:pe-[calc(var(--code-block-copy-length)*1ch+--spacing(17))]',
       },
     },
     labelled: {

@@ -64,7 +64,7 @@ const answer = 42;
 `}</CodeBlock>                     // 앞뒤 빈 줄 하나씩은 지운다
 ```
 
-- `children` 은 코드 문자열과 선택 파트(`CodeBlock.Title`, `CodeBlock.LineNumbers`, `CodeBlock.Copy`)입니다. 파트는 어느 자리에 두어도 정해진 곳에 그립니다. 문자열이 여럿이면 이어 붙입니다.
+- `children` 은 코드 문자열과 선택 파트(`CodeBlock.Prompt`, `CodeBlock.Title`, `CodeBlock.LineNumbers`, `CodeBlock.Copy`)입니다. Prompt 는 쓴 자리에, 나머지 파트는 어느 자리에 두어도 정해진 곳에 그립니다. 문자열이 여럿이면 이어 붙입니다.
 - 템플릿 리터럴을 줄을 바꿔 열고 닫아도 되게 맨 앞과 맨 뒤의 줄바꿈 하나씩은 지웁니다. `\r\n` 은 `\n` 으로 바꿉니다.
 - 다른 요소를 넣으면 개발 빌드에서 경고하고 그리지 않습니다.
 
@@ -148,6 +148,30 @@ const answer = 42;
 - `@@` 같은 머리글도 같은 칸만큼 들어가 있습니다.
 - 부호는 글자라서 복사하면 넘긴 문자열 그대로 들어갑니다.
 
+## 프롬프트
+
+```tsx
+<CodeBlock language="bash">
+  <CodeBlock.Prompt>pnpm add @gsainfoteam/ids-react</CodeBlock.Prompt>
+  {'Packages: +42\nDone in 3.1s'}
+  <CodeBlock.Prompt>pnpm storybook</CodeBlock.Prompt>
+</CodeBlock>
+
+<CodeBlock language="python">
+  <CodeBlock.Prompt symbol=">>>">{'for n in range(2):\n    print(n)'}</CodeBlock.Prompt>
+  {'0\n1'}
+</CodeBlock>
+```
+
+- `CodeBlock.Prompt` 로 감싼 글은 명령이고, 감싸지 않은 글은 출력입니다. Prompt 가 하나도 없으면 전부 코드입니다.
+- Prompt 하나가 명령 하나입니다. Prompt 와 출력 사이에는 줄바꿈이 저절로 들어갑니다. 앞뒤 빈 줄은 조각마다 하나씩 지웁니다.
+- 여러 줄 명령은 첫 줄에만 기호가 보이고, 다음 줄은 같은 폭만큼 들어갑니다.
+- 기호는 CSS 로 그립니다. 글자를 골라 복사해도 섞이지 않고, 스크린 리더도 읽지 않습니다.
+- 복사 버튼은 명령만 줄을 나눠 복사합니다. 글자를 직접 골라 복사하면 출력도 들어갑니다.
+- 명령은 `language` 로 강조하고, 출력은 강조 없이 `text-neutral` 로 보입니다. 명령은 `<kbd>`, 출력은 `<samp>` 입니다.
+- 줄 번호, `highlight`, `collapsedLines` 는 명령과 출력의 모든 줄을 함께 셉니다.
+- `children` 은 문자열입니다. 요소를 넣으면 개발 빌드에서 경고하고 그리지 않습니다.
+
 ## 넘침
 
 ```tsx
@@ -189,7 +213,7 @@ const answer = 42;
 - 언어 이름이 없으면 아이콘만 있습니다. 블록을 가리키거나 초점이 갈 때, 터치 화면에서는 늘 보입니다.
 - 이름은 "tsx 복사" 처럼 화면에 보이는 글자로 시작합니다(WCAG 2.5.3). `aria-label` 을 주면 그 앞에 보이는 글자를 붙이고, 이미 들어 있으면 그대로 씁니다. 언어 이름이 없으면 "복사" 입니다.
 - 복사하면 1.5초 동안 체크와 "복사했습니다" 를 적은 진한 알약이 되고, `role="status"` 로 알립니다.
-- 복사하는 것은 넘긴 코드 문자열 그대로입니다. 줄 번호도 강조도 들어가지 않습니다.
+- 복사하는 것은 넘긴 코드 문자열 그대로입니다. 줄 번호도 강조도 들어가지 않습니다. `CodeBlock.Prompt` 가 있으면 명령만 복사합니다.
 - 언어 이름은 서버 HTML 부터 같은 자리에 글자로 있고, hydration 뒤에 `navigator.clipboard.writeText` 가 있으면 버튼이 됩니다. 자리가 밀리지 않습니다. 없는 곳(보안 컨텍스트가 아닌 http)에서는 글자로 남습니다.
 - `children` 에 아이콘을 넣으면 그 아이콘을 씁니다. `onClick` 은 복사 전에 불리고 `preventDefault` 하면 복사하지 않습니다.
 
@@ -215,7 +239,7 @@ const answer = 42;
 
 | Property      | Type                                           | Default     |
 | ------------- | ---------------------------------------------- | ----------- |
-| `children`    | `string` (코드), 그리고 선택 파트 `Title`, `LineNumbers`, `Copy` | -           |
+| `children`    | `string` (코드), 그리고 선택 파트 `Prompt`, `Title`, `LineNumbers`, `Copy` | -           |
 | `language`    | `string`                                       | `'text'`    |
 | `highlight`   | `number[]` (1부터 세는 줄 번호)                | -           |
 | `variant`     | `'soft' \| 'outline'`                          | `'soft'`    |
@@ -229,5 +253,6 @@ const answer = 42;
 | 파트          | 기본 / 동작                                                              |
 | ------------- | ------------------------------------------------------------------------ |
 | `Title`       | 판의 첫 줄에 놓이는 `<span>`. 없으면 코드가 첫 줄에서 시작한다            |
+| `Prompt`      | 명령 하나. `symbol`(기본 `$`)을 앞에 그린다. `<kbd>` 속성을 받는다. 없으면 전부 코드 |
 | `LineNumbers` | 두면 줄 번호를 붙인다. 아무것도 그리지 않는다. 없으면 번호 없음           |
 | `Copy`        | 언어 이름을 적은 복사 버튼. 없으면 기본 버튼. `CodeBlock.Copy.Props` 로 받는다      |
