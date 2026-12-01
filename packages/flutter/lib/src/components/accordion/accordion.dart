@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Icons;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -11,6 +12,8 @@ import '../../../tokens/ids_typography.dart';
 import '../../interaction/interactive.dart';
 
 enum AccordionVariant { outline, soft, ghost }
+
+enum AccordionIndicatorPlacement { start, end }
 
 class Accordion<T> extends StatefulWidget {
   Accordion({
@@ -238,8 +241,17 @@ class AccordionItem<T> extends StatelessWidget {
 }
 
 class AccordionTrigger extends StatefulWidget {
-  const AccordionTrigger({super.key, required this.child});
+  const AccordionTrigger({
+    super.key,
+    this.headingLevel = 3,
+    this.indicatorPlacement = AccordionIndicatorPlacement.end,
+    this.indicatorBuilder,
+    required this.child,
+  });
 
+  final int headingLevel;
+  final AccordionIndicatorPlacement indicatorPlacement;
+  final Widget Function(BuildContext context, bool open)? indicatorBuilder;
   final Widget child;
 
   @override
@@ -261,6 +273,8 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
   static const _ringWidth = 3.0;
   static const _ringAlpha = 0.4;
   static const _disabledOpacity = 0.5;
+  static const _underlineDrop = 4.0;
+  static const _underlineThickness = 1.0;
   static const _easeOut = Cubic(0, 0, 0.2, 1);
 
   final _node = FocusNode();
@@ -298,8 +312,10 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
     );
 
     return Semantics(
+      container: true,
       button: true,
       header: true,
+      headingLevel: widget.headingLevel,
       expanded: item.open,
       enabled: !item.disabled,
       child: MouseRegion(
@@ -311,6 +327,34 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
           disabled: item.disabled,
           onPressed: () => root.toggle(item.value),
           builder: (context, state) {
+            final leading =
+                widget.indicatorPlacement == AccordionIndicatorPlacement.start;
+            final underlined = outline && state.hovered;
+            final title = widget.child;
+            final plainTitle = title is Text && title.textSpan == null;
+            final indicator = SizedBox(
+              height:
+                  MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+                  style.height!,
+              child: ExcludeSemantics(
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    size: ids.dimension(_icon),
+                    color: colors.textNeutral,
+                  ),
+                  child: AnimatedRotation(
+                    turns: item.open ? 0.5 : 0,
+                    duration: reduced ? Duration.zero : IdsMotion.normal,
+                    curve: _easeOut,
+                    child: Builder(
+                      builder: (context) =>
+                          widget.indicatorBuilder?.call(context, item.open) ??
+                          const Icon(Icons.keyboard_arrow_down),
+                    ),
+                  ),
+                ),
+              ),
+            );
             final layer = outline
                 ? null
                 : state.active
@@ -350,33 +394,23 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: ids.dimension(_gap),
                   children: [
+                    if (leading) indicator,
                     Expanded(
                       child: DefaultTextStyle(
                         style: style.copyWith(
-                          decoration: outline && state.hovered
+                          decoration: underlined && !plainTitle
                               ? TextDecoration.underline
                               : TextDecoration.none,
                         ),
-                        child: widget.child,
-                      ),
-                    ),
-                    SizedBox(
-                      height:
-                          MediaQuery.textScalerOf(
-                            context,
-                          ).scale(style.fontSize!) *
-                          style.height!,
-                      child: AnimatedRotation(
-                        turns: item.open ? 0.5 : 0,
-                        duration: reduced ? Duration.zero : IdsMotion.normal,
-                        curve: _easeOut,
-                        child: Icon(
-                          Icons.keyboard_arrow_down,
-                          size: ids.dimension(_icon),
-                          color: colors.textNeutral,
+                        child: _LoweredUnderline(
+                          color: underlined && plainTitle ? style.color : null,
+                          drop: ids.dimension(_underlineDrop),
+                          thickness: ids.dimension(_underlineThickness),
+                          child: widget.child,
                         ),
                       ),
                     ),
+                    if (!leading) indicator,
                   ],
                 ),
               ),
@@ -385,6 +419,98 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
         ),
       ),
     );
+  }
+}
+
+class _LoweredUnderline extends SingleChildRenderObjectWidget {
+  const _LoweredUnderline({
+    required this.color,
+    required this.drop,
+    required this.thickness,
+    super.child,
+  });
+
+  final Color? color;
+  final double drop;
+  final double thickness;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLoweredUnderline(color, drop, thickness);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderLoweredUnderline renderObject,
+  ) => renderObject
+    ..color = color
+    ..drop = drop
+    ..thickness = thickness;
+}
+
+class _RenderLoweredUnderline extends RenderProxyBox {
+  _RenderLoweredUnderline(this._color, this._drop, this._thickness);
+
+  Color? _color;
+  set color(Color? value) {
+    if (value == _color) return;
+    _color = value;
+    markNeedsPaint();
+  }
+
+  double _drop;
+  set drop(double value) {
+    if (value == _drop) return;
+    _drop = value;
+    markNeedsPaint();
+  }
+
+  double _thickness;
+  set thickness(double value) {
+    if (value == _thickness) return;
+    _thickness = value;
+    markNeedsPaint();
+  }
+
+  double? _firstBaseline;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    _firstBaseline = child?.getDistanceToBaseline(TextBaseline.alphabetic);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    final color = _color;
+    RenderObject? laidOut = child;
+    while (laidOut is RenderProxyBox) {
+      laidOut = laidOut.child;
+    }
+    if (color == null || laidOut is! RenderParagraph) return;
+    final firstBaseline = _firstBaseline;
+    final lines = laidOut.getBoxesForSelection(
+      TextSelection(
+        baseOffset: 0,
+        extentOffset: laidOut.text.toPlainText().length,
+      ),
+    );
+    if (firstBaseline == null || lines.isEmpty) return;
+    final ascent = firstBaseline - lines.first.top;
+    final paint = Paint()..color = color;
+    for (final line in lines) {
+      final top = offset.dy + line.top + ascent + _drop;
+      context.canvas.drawRect(
+        Rect.fromLTRB(
+          offset.dx + line.left,
+          top,
+          offset.dx + line.right,
+          top + _thickness,
+        ),
+        paint,
+      );
+    }
   }
 }
 

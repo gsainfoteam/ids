@@ -1,5 +1,6 @@
-import 'dart:ui' show Tristate;
+import 'dart:ui' show PointerDeviceKind, Tristate;
 
+import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,9 +162,159 @@ void main() {
     final open = find.semantics.byLabel('shipping?').evaluate().single;
     expect(open.flagsCollection.isExpanded, Tristate.isTrue);
     expect(open.flagsCollection.isHeader, isTrue);
+    expect(open.headingLevel, 3);
     final closed = find.semantics.byLabel('returns?').evaluate().single;
     expect(closed.flagsCollection.isExpanded, Tristate.isFalse);
     semantics.dispose();
+  });
+
+  testWidgets('a trigger takes a heading level and an indicator', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    double? iconSize;
+    await pump(
+      tester,
+      Accordion<String>(
+        value: 'a',
+        onChanged: (_) {},
+        children: [
+          AccordionItem(
+            value: 'a',
+            children: [
+              AccordionTrigger(
+                headingLevel: 2,
+                indicatorBuilder: (context, open) {
+                  iconSize = IconTheme.of(context).size;
+                  return Text(open ? 'minus' : 'plus');
+                },
+                child: const Text('a?'),
+              ),
+              const AccordionContent(child: Text('a!')),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(find.text('minus'), findsOne);
+    expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+    expect(iconSize, 16);
+    final trigger = find.semantics.byLabel('a?').evaluate().single;
+    expect(trigger.headingLevel, 2);
+    expect(trigger.flagsCollection.isButton, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('a leading indicator sits before the title', (tester) async {
+    await pump(
+      tester,
+      Accordion<String>(
+        value: null,
+        onChanged: (_) {},
+        children: [
+          AccordionItem(
+            value: 'a',
+            children: [
+              const AccordionTrigger(
+                indicatorPlacement: AccordionIndicatorPlacement.start,
+                child: Text('a?'),
+              ),
+              const AccordionContent(child: Text('a!')),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(
+      tester.getTopRight(find.byIcon(Icons.keyboard_arrow_down)).dx,
+      lessThan(tester.getTopLeft(find.text('a?')).dx),
+    );
+  });
+
+  testWidgets('hovering an outline title underlines each line below it', (
+    tester,
+  ) async {
+    Future<void> pumpTitle(Widget title) => pump(
+      tester,
+      Accordion<String>(
+        value: null,
+        onChanged: (_) {},
+        children: [
+          AccordionItem(
+            value: 'a',
+            children: [
+              AccordionTrigger(child: title),
+              const AccordionContent(child: Text('a!')),
+            ],
+          ),
+        ],
+      ),
+    );
+    final underline = find.byWidgetPredicate(
+      (widget) => '${widget.runtimeType}' == '_LoweredUnderline',
+    );
+    TextDecoration? titleDecoration() => tester
+        .widget<RichText>(find.byType(RichText).first)
+        .text
+        .style!
+        .decoration;
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(400, 400));
+    addTearDown(mouse.removePointer);
+
+    await pumpTitle(
+      const Text('a question long enough to wrap onto more lines'),
+    );
+    expect(underline, isNot(paints..rect()));
+
+    await mouse.moveTo(tester.getCenter(underline));
+    await tester.pumpAndSettle();
+    final title = tester.getSize(underline);
+    final lines = <Rect>[];
+    expect(
+      underline,
+      paints..everything((method, arguments) {
+        if (method == #drawRect) lines.add(arguments[0] as Rect);
+        return true;
+      }),
+    );
+    expect(lines.length, greaterThan(1));
+    expect(lines.every((line) => line.height == 1 && line.left == 0), isTrue);
+    expect(lines.every((line) => line.width < title.width), isTrue);
+    final laidOut = tester.widget<RichText>(find.byType(RichText).first);
+    final painter = TextPainter(
+      text: laidOut.text,
+      textDirection: TextDirection.ltr,
+      textScaler: laidOut.textScaler,
+    )..layout(maxWidth: title.width);
+    addTearDown(painter.dispose);
+    expect(
+      lines.first.top,
+      closeTo(
+        painter.computeDistanceToActualBaseline(TextBaseline.alphabetic) + 4,
+        0.01,
+      ),
+    );
+    expect(titleDecoration(), TextDecoration.none);
+
+    await pumpTitle(
+      const Text.rich(
+        TextSpan(
+          children: [
+            TextSpan(text: 'rich '),
+            WidgetSpan(child: SizedBox.square(dimension: 30)),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(underline, isNot(paints..rect()));
+    expect(titleDecoration(), TextDecoration.underline);
+
+    await pumpTitle(const Row(children: [Text('rich'), Text('title')]));
+    await tester.pumpAndSettle();
+    expect(underline, isNot(paints..rect()));
+    expect(titleDecoration(), TextDecoration.underline);
   });
 
   testWidgets('closing keeps the content drawn and its state', (tester) async {
