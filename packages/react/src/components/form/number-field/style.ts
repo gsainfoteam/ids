@@ -16,11 +16,11 @@ export const numberFieldStyle = tv({
     size: {
       standard: {
         stepper: 'last:-me-2',
-        stepButton: 'h-4 w-6 [&_svg]:size-3',
+        stepButton: "h-4 w-6 [&_svg:not([class*='size-'])]:size-3",
       },
       tiny: {
         stepper: 'last:-me-1.5',
-        stepButton: 'h-3.5 w-5 [&_svg]:size-3',
+        stepButton: "h-3.5 w-5 [&_svg:not([class*='size-'])]:size-3",
       },
     } satisfies Record<IdsSize, object>,
   },

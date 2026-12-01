@@ -42,7 +42,7 @@ import { Button, Spinner } from '@gsainfoteam/ids-react';
 <span className="text-primary"><Spinner /></span>   {/* 색도 감싼 요소의 글자색 */}
 ```
 
-- `size` 를 주면 컨트롤 안에서도 그 크기를 지킵니다. IconButton은 아이콘 칸을 늘 자기 크기로 맞추므로 예외입니다.
+- `size` 를 주면 Button, IconButton 안에서도 그 크기를 지킵니다.
 
 ## 알림
 

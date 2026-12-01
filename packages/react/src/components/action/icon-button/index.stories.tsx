@@ -282,6 +282,40 @@ export const DrawOnlyTheIcon: Story = {
   },
 };
 
+export const SizeTheIcon: Story = {
+  render: () => (
+    <div className="flex items-center gap-1">
+      <IconButton variant="outline" icon={<PlusIcon />} aria-label="기본 크기" />
+      <IconButton variant="outline" icon={<PlusIcon className="size-5" />} aria-label="20px" />
+      <IconButton
+        variant="outline"
+        size="tiny"
+        icon={<PlusIcon className="size-5" />}
+        aria-label="tiny, 20px"
+      />
+    </div>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '아이콘에 size-* 클래스를 주면 그 크기로 그립니다. 주지 않으면 standard 16px, tiny 14px입니다. 정사각형은 36px, 32px 그대로입니다.',
+      },
+    },
+  },
+  play: async ({ canvas }) => {
+    const widths = (name: string) => {
+      const button = canvas.getByRole('button', { name });
+      const icon = button.querySelector('svg')!;
+      return [button, icon].map((element) => parseFloat(getComputedStyle(element).width));
+    };
+
+    await expect(widths('기본 크기')).toEqual([36, 16]);
+    await expect(widths('20px')).toEqual([36, 20]);
+    await expect(widths('tiny, 20px')).toEqual([32, 20]);
+  },
+};
+
 export const SwapTheIconOnHover: Story = {
   render: () => (
     <IconButton

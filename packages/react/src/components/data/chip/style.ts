@@ -20,7 +20,7 @@ export const chipStyle = tv({
       pointerHover,
       replacesIconButtonFill,
       'transition-[opacity,background-color,box-shadow] duration-(--ids-motion-fast) motion-reduce:transition-none',
-      '[&_svg]:size-[0.95em]',
+      "[&_svg:not([class*='size-'])]:size-[0.95em]",
     ],
   },
   variants: {

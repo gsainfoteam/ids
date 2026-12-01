@@ -18,6 +18,20 @@ test('SSR: named from the icon, pressed state exposed, outline by default', () =
   expect(toggle.dataset.variant).toBe('outline');
 });
 
+test('an icon follows its own size class', async () => {
+  const screen = await render(
+    <div>
+      <IconToggle aria-label="plain" icon={<BoldIcon />} />
+      <IconToggle aria-label="sized" icon={<BoldIcon className="size-5" />} />
+    </div>,
+  );
+  const widthOf = (name: string) =>
+    getComputedStyle(screen.getByRole('button', { name }).element().querySelector('svg')!).width;
+
+  expect(widthOf('plain')).toBe('16px');
+  expect(widthOf('sized')).toBe('20px');
+});
+
 test('an explicit name wins and stays put while the icon follows the state', async () => {
   const onPressedChange = vi.fn();
   const screen = await render(

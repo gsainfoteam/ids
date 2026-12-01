@@ -56,7 +56,7 @@ import { BoldIcon } from '@heroicons/react/16/solid';
 
 | 속성                         | 기본 / 동작                                                    |
 | ---------------------------- | -------------------------------------------------------------- |
-| `icon`                       | 필수. 값 또는 상태를 받는 함수                                 |
+| `icon`                       | 필수. 값 또는 상태를 받는 함수. 크기는 IconButton 처럼 아이콘의 `size-*` 를 따른다 |
 | `aria-label`                 | 생략하면 아이콘에서 찾는다                                     |
 | `pressed` / `defaultPressed` | 켜짐 여부. 기본 `false`                                        |
 | `onPressedChange`            | 켜짐 여부가 바뀔 때                                            |

@@ -741,11 +741,12 @@ export const iconButtonStyle = tv({
 ### 왜 이렇게
 
 - control surface 의 `base` 와 variant 는 쓰지만 `size` 는 쓰지 않습니다. `size` 의 가로 padding 과 아이콘 쪽 trim 이 정사각형을 깹니다.
-- 안의 svg 는 모두 아이콘 크기(`[&_svg]:size-(--ids-size-icon-*)`)를 따릅니다. 아이콘 자리에 들어간 Spinner 도 같습니다.
+- 크기를 주지 않은 svg 는 아이콘 크기(`[&_svg:not([class*='size-'])]:size-(--ids-size-icon-*)`)를 따르고, `size-*` 클래스를 가진 svg 는 그 크기를 지킵니다. control surface 와 같은 규칙입니다. `size` 없는 Spinner 는 크기 클래스가 없어 아이콘 크기가 됩니다.
 
 ### 알아둘 것
 
-- `[&_svg]` 는 svg 에 붙은 `size-*` 클래스보다 우선합니다. 생성된 선택자(`.cls svg`)의 specificity 가 더 높습니다. control surface 의 `[&_svg:not([class*='size-'])]` 와 달리 아이콘의 크기 클래스를 따르지 않습니다.
+- IconButton 에 다른 아이콘 크기를 주는 컴포넌트(Chip 의 닫기, NumberField 의 step 버튼, Breadcrumb 의 생략)는 같은 `[&_svg:not([class*='size-'])]` 로 씁니다. `cn` 이 두 클래스를 하나로 합칩니다. `[&_svg]:size-*` 로 쓰면 합쳐지지 않고 specificity 도 낮아 듣지 않습니다.
+- IconButton 을 감싼 요소가 안의 svg 크기를 정할 때도 이 specificity 를 넘어야 합니다. TextArea 의 tiny 막대는 `[&_button[aria-label]>svg:not([class*='size-'])]` 로 아이콘 버튼만 집습니다. 막대 전체를 높이면 Select 화살표와 Badge 아이콘까지 바뀝니다.
 
 ## lib/image-status.ts
 

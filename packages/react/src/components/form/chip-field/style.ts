@@ -59,7 +59,7 @@ export const chipFieldStyle = tv({
         chip: 'h-6 px-2.5',
         inputSizer: 'not-first:ps-1.5',
         input: 'h-6',
-        chipRemove: '[&_svg]:size-3',
+        chipRemove: "[&_svg:not([class*='size-'])]:size-3",
         icon: fieldTrigger.icon.standard,
       },
       tiny: {
@@ -75,7 +75,7 @@ export const chipFieldStyle = tv({
         chip: 'h-5 px-2',
         inputSizer: 'not-first:ps-1',
         input: 'h-5',
-        chipRemove: '[&_svg]:size-2.5',
+        chipRemove: "[&_svg:not([class*='size-'])]:size-2.5",
         icon: fieldTrigger.icon.tiny,
       },
     } satisfies Record<IdsSize, object>,
