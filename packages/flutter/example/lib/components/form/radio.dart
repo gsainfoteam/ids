@@ -42,9 +42,7 @@ final radio = WidgetbookComponent(
                 size: size,
                 disabled: disabled,
                 label: label == null ? null : Text(label),
-                indicator: indicator
-                    ? Icon(Icons.star, size: context.dimension(12))
-                    : null,
+                indicator: indicator ? const Icon(Icons.star) : null,
                 semanticLabel: semanticLabel,
               ),
             ],
@@ -192,10 +190,7 @@ final radio = WidgetbookComponent(
                         Radio(
                           value: true,
                           semanticLabel: context.strings.demo.radio.star,
-                          indicator: Icon(
-                            Icons.star,
-                            size: context.dimension(12),
-                          ),
+                          indicator: const Icon(Icons.star),
                         ),
                       ],
                     ),

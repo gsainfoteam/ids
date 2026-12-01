@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsValidationResult;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' hide RadioGroup;
 import 'package:flutter/widgets.dart' as widgets show RadioGroup;
@@ -169,19 +171,22 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
               scale: checked ? 1 : _uncheckedScale,
               duration: duration,
               curve: Curves.fastOutSlowIn,
-              child: IconTheme.merge(
-                data: IconThemeData(color: onFill),
-                child:
-                    widget.indicator ??
-                    SizedBox.square(
-                      dimension: dotSize,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: onFill,
-                          shape: BoxShape.circle,
+              child: SizedBox.square(
+                dimension: dotSize,
+                child: IconTheme.merge(
+                  data: IconThemeData(color: onFill, size: dotSize),
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(color: onFill),
+                    child:
+                        widget.indicator ??
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: onFill,
+                            shape: BoxShape.circle,
+                          ),
                         ),
-                      ),
-                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -202,6 +207,9 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
               )?.radioButtonUnselectedLabel
             : null,
         enabled: enabled,
+        validationResult: invalid
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
         label: widget.semanticLabel,
         child: MouseRegion(
           cursor: enabled

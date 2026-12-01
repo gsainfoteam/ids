@@ -1,5 +1,8 @@
+import 'dart:ui' show SemanticsValidationResult, Tristate;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
@@ -80,6 +83,33 @@ Offset half(WidgetTester tester, int index, {required bool start}) {
   );
 }
 
+IdsColors colorsOf(WidgetTester tester) =>
+    IdsProvider.of(tester.element(find.byType(Rating).first)).colors;
+
+Color faded(Color color, double factor) =>
+    color.withValues(alpha: color.a * factor);
+
+List<BoxShadow> rowRing(WidgetTester tester) =>
+    (tester
+                .widget<DecoratedBox>(
+                  find
+                      .descendant(
+                        of: find.byType(Interactive),
+                        matching: find.byType(DecoratedBox),
+                      )
+                      .first,
+                )
+                .decoration
+            as ShapeDecoration)
+        .shadows!;
+
+List<double> ownOpacities(WidgetTester tester) => [
+  for (final opacity in tester.widgetList<Opacity>(
+    find.ancestor(of: find.byType(SpacedWrap), matching: find.byType(Opacity)),
+  ))
+    opacity.opacity,
+];
+
 void main() {
   testWidgets('pressing an item scores it', (tester) async {
     final changes = <double>[];
@@ -156,6 +186,114 @@ void main() {
     );
     expect(find.semantics.byLabel('score: 4.5 out of 5'), findsOne);
     semantics.dispose();
+  });
+
+  testWidgets('announces focus, invalid and required', (tester) async {
+    final semantics = tester.ensureSemantics();
+    SemanticsNode node() => find.semantics.byLabel('score').evaluate().single;
+    await pump(
+      tester,
+      Field(
+        required: true,
+        invalid: true,
+        children: [Rating(value: 2, onChanged: (_) {}, semanticLabel: 'score')],
+      ),
+    );
+    expect(node().validationResult, SemanticsValidationResult.invalid);
+    expect(node().flagsCollection.isRequired, Tristate.isTrue);
+    expect(node().flagsCollection.isFocused, Tristate.isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(node().flagsCollection.isFocused, Tristate.isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('takes a focus node and autofocus', (tester) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pump(
+      tester,
+      Rating(
+        value: 2,
+        onChanged: (_) {},
+        semanticLabel: 'score',
+        focusNode: node,
+        autofocus: true,
+      ),
+    );
+    await tester.pump();
+    expect(node.hasFocus, isTrue);
+  });
+
+  testWidgets('a key choice clears the hover preview', (tester) async {
+    final hovers = <double?>[];
+    await pump(tester, Score(initial: 1, hovers: hovers));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(item(3)));
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(hovers, [4, null]);
+  });
+
+  testWidgets('a disabled rating shows the not-allowed cursor', (tester) async {
+    await pump(tester, const Score(enabled: false));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.byType(SpacedWrap)));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.forbidden,
+    );
+  });
+
+  testWidgets('a glyph builder gets each item state', (tester) async {
+    final items = <int, RatingItemState>{};
+    await pump(
+      tester,
+      Rating(
+        value: 2.5,
+        step: 0.5,
+        max: 3,
+        onChanged: (_) {},
+        semanticLabel: 'score',
+        itemBuilder: (context, item) {
+          items[item.index] = item;
+          return const SizedBox.expand();
+        },
+      ),
+    );
+    expect(
+      [
+        for (final i in [0, 1, 2]) items[i]!.fill,
+      ],
+      [1, 1, 0.5],
+    );
+    expect(items[2]!.itemValue, 3);
+    expect(items[0]!.value, 2.5);
+    expect(items[0]!.previewValue, isNull);
+    expect(items[0]!.disabled, isFalse);
+  });
+
+  testWidgets('warns about an out-of-range value and a missing name', (
+    tester,
+  ) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message!);
+    try {
+      await pump(tester, Rating(value: 7, onChanged: (_) {}));
+    } finally {
+      debugPrint = original;
+    }
+    expect(logs, [
+      '[IDS] Rating: value must be between 0 and max.',
+      '[IDS] Rating: add a semanticLabel so it has a name.',
+    ]);
   });
 
   testWidgets('read only and disabled ratings do not change', (tester) async {
@@ -253,5 +391,380 @@ void main() {
     await pump(tester, const Score(initial: 3));
     final box = tester.getRect(find.byType(SpacedWrap));
     expect(tester.getRect(item(0)).center.dy, box.center.dy);
+  });
+
+  testWidgets(
+    'invalid draws the fill and the ring in danger, alone or from a Field',
+    (tester) async {
+      for (final fromField in [false, true]) {
+        final drawn = <Color?>[];
+        final states = <bool>[];
+        final rating = Rating(
+          key: ValueKey(fromField),
+          value: 1,
+          max: 2,
+          invalid: !fromField,
+          onChanged: (_) {},
+          semanticLabel: 'score',
+          itemBuilder: (context, item) {
+            drawn.add(IconTheme.of(context).color);
+            states.add(item.invalid);
+            return const SizedBox.expand();
+          },
+        );
+        await pump(
+          tester,
+          fromField ? Field(invalid: true, children: [rating]) : rating,
+        );
+        final colors = colorsOf(tester);
+        expect(drawn.toSet(), {
+          colors.borderNeutralStrong,
+          colors.bgDangerSolid,
+        }, reason: 'from field $fromField');
+        expect(states, everyElement(isTrue));
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(rowRing(tester), [
+          BoxShadow(
+            color: faded(colors.borderDangerStrong, 0.4),
+            spreadRadius: 3,
+          ),
+        ]);
+      }
+    },
+  );
+
+  testWidgets('a custom glyph rings the whole row on key focus', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Rating(
+        value: 1,
+        max: 3,
+        onChanged: (_) {},
+        semanticLabel: 'score',
+        itemBuilder: (context, _) => const SizedBox.expand(),
+      ),
+    );
+    expect(rowRing(tester), isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    final colors = colorsOf(tester);
+    expect(rowRing(tester), [
+      BoxShadow(color: faded(colors.borderPrimaryStrong, 0.4), spreadRadius: 3),
+    ]);
+    expect(
+      find.byType(CustomPaint).evaluate().where((element) {
+        final painter = (element.widget as CustomPaint).painter;
+        return painter.toString().contains('_Star');
+      }),
+      isEmpty,
+    );
+  });
+
+  testWidgets('tiny draws a 22px glyph in a 32px cell, by size or Field.size', (
+    tester,
+  ) async {
+    for (final rating in [
+      Rating(
+        value: 2,
+        size: IdsSize.tiny,
+        onChanged: (_) {},
+        semanticLabel: 'score',
+      ),
+      Field(
+        size: IdsSize.tiny,
+        children: [Rating(value: 2, onChanged: (_) {}, semanticLabel: 'score')],
+      ),
+    ]) {
+      await pump(tester, rating);
+      expect(tester.getSize(item(0)), const Size.square(22));
+      expect(tester.getTopLeft(item(1)).dx - tester.getTopRight(item(0)).dx, 6);
+      final cell = tester.getRect(find.byType(SpacedWrap));
+      expect(cell.height, 32);
+      expect(tester.getRect(item(0)).center.dy, cell.center.dy);
+    }
+  });
+
+  testWidgets('a disabled Rating dims itself, a disabled Field dims it once', (
+    tester,
+  ) async {
+    final changes = <double>[];
+    await pump(tester, const Score(initial: 2, enabled: false));
+    expect(ownOpacities(tester), [0.5]);
+
+    await pump(
+      tester,
+      Field(
+        disabled: true,
+        children: [
+          Rating(value: 2, onChanged: changes.add, semanticLabel: 'score'),
+        ],
+      ),
+    );
+    expect(ownOpacities(tester), unorderedEquals([1, 0.5]));
+    await tester.tap(find.byType(SpacedWrap), warnIfMissed: false);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(changes, isEmpty);
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+  });
+
+  testWidgets('the shown score snaps into 0 to max on the step', (
+    tester,
+  ) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message!);
+    try {
+      for (final (value, step, shown) in [
+        (7.0, 1.0, 5.0),
+        (-1.0, 1.0, 0.0),
+        (double.nan, 1.0, 0.0),
+        (2.3, 0.5, 2.5),
+        (2.2, 0.5, 2.0),
+        (2.7, 1.0, 3.0),
+      ]) {
+        final values = <double>{};
+        await pump(
+          tester,
+          Rating(
+            key: ValueKey('$value $step'),
+            value: value,
+            step: step,
+            onChanged: (_) {},
+            semanticLabel: 'score',
+            itemBuilder: (context, item) {
+              values.add(item.value);
+              return const SizedBox.expand();
+            },
+          ),
+        );
+        expect(values, {shown}, reason: '$value at step $step');
+      }
+    } finally {
+      debugPrint = original;
+    }
+    expect(logs, [
+      '[IDS] Rating: value must be between 0 and max.',
+      '[IDS] Rating: value must be between 0 and max.',
+    ]);
+  });
+
+  testWidgets('left lowers, up raises, and right to left flips the sides', (
+    tester,
+  ) async {
+    final changes = <double>[];
+    await pump(tester, Score(initial: 2, changes: changes));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(changes, [1, 2]);
+
+    changes.clear();
+    await pump(
+      tester,
+      Score(key: const ValueKey('rtl'), initial: 2, changes: changes),
+      direction: TextDirection.rtl,
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    for (final key in [
+      LogicalKeyboardKey.arrowRight,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+    ]) {
+      await tester.sendKeyEvent(key);
+      await tester.pump();
+    }
+    expect(changes, [1, 2, 3, 2]);
+  });
+
+  testWidgets('a digit above max or with a modifier held is not a score', (
+    tester,
+  ) async {
+    final changes = <double>[];
+    await pump(tester, Score(initial: 2, changes: changes));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit7);
+    for (final modifier in [
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.metaLeft,
+      LogicalKeyboardKey.altLeft,
+    ]) {
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit4);
+      await tester.sendKeyUpEvent(modifier);
+    }
+    expect(changes, isEmpty);
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit0);
+    expect(changes, [0]);
+  });
+
+  testWidgets('a max below one or a step other than 1 or 0.5 is a mistake', (
+    tester,
+  ) async {
+    expect(
+      () => Rating(value: 0, max: 0, onChanged: null),
+      throwsAssertionError,
+    );
+    expect(
+      () => Rating(value: 0, step: 0.25, onChanged: null),
+      throwsAssertionError,
+    );
+  });
+
+  testWidgets(
+    'getValueLabel words the value, its neighbours and a read-only score',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      String words(double value, int max) => '$value of $max stars';
+      await pump(
+        tester,
+        Rating(
+          value: 2,
+          onChanged: (_) {},
+          semanticLabel: 'score',
+          getValueLabel: words,
+        ),
+      );
+      final node = find.semantics.byLabel('score').evaluate().single;
+      expect(node.value, '2.0 of 5 stars');
+      expect(node.increasedValue, '3.0 of 5 stars');
+      expect(node.decreasedValue, '1.0 of 5 stars');
+
+      await pump(
+        tester,
+        Rating(
+          key: const ValueKey('read only'),
+          value: 4,
+          readOnly: true,
+          onChanged: (_) {},
+          semanticLabel: 'score',
+          getValueLabel: words,
+        ),
+      );
+      expect(find.semantics.byLabel('score: 4.0 of 5 stars'), findsOne);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets('decreasedValue reads one step down and both stop at the ends', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    SemanticsNode node() => find.semantics.byLabel('score').evaluate().single;
+    await pump(tester, const Score(initial: 3));
+    expect(node().decreasedValue, '2 out of 5');
+    await pump(tester, const Score(key: ValueKey('empty')));
+    expect(node().decreasedValue, '0 out of 5');
+    await pump(tester, const Score(key: ValueKey('full'), initial: 5));
+    expect(node().increasedValue, '5 out of 5');
+    semantics.dispose();
+  });
+
+  testWidgets('increase and decrease actions change the score', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final changes = <double>[];
+    await pump(tester, Score(initial: 3, changes: changes));
+    tester.semantics.increase(find.semantics.byLabel('score'));
+    await tester.pump();
+    tester.semantics.decrease(find.semantics.byLabel('score'));
+    await tester.pump();
+    expect(changes, [4, 3]);
+    semantics.dispose();
+  });
+
+  testWidgets('a disabled rating reads as disabled with no actions', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, const Score(initial: 3, enabled: false));
+    final data = find.semantics
+        .byLabel('score')
+        .evaluate()
+        .single
+        .getSemanticsData();
+    expect(data.flagsCollection.isEnabled, Tristate.isFalse);
+    expect(data.hasAction(SemanticsAction.increase), isFalse);
+    expect(data.hasAction(SemanticsAction.decrease), isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('an unnamed read-only rating reads its score and does not warn', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message!);
+    try {
+      await pump(tester, Rating(value: 3, readOnly: true, onChanged: (_) {}));
+    } finally {
+      debugPrint = original;
+    }
+    expect(logs, isEmpty);
+    final node = find.semantics.byLabel('3 out of 5').evaluate().single;
+    expect(node.flagsCollection.isImage, isTrue);
+    semantics.dispose();
+  });
+
+  testWidgets('hovering fills up to the pointer at half strength', (
+    tester,
+  ) async {
+    final drawn = <Color?>[];
+    final previews = <double?>{};
+    await pump(
+      tester,
+      Rating(
+        value: 1,
+        max: 3,
+        onChanged: (_) {},
+        semanticLabel: 'score',
+        itemBuilder: (context, item) {
+          drawn.add(IconTheme.of(context).color);
+          previews.add(item.previewValue);
+          return const SizedBox.expand();
+        },
+      ),
+    );
+    final colors = colorsOf(tester);
+    expect(drawn.toSet(), {colors.borderNeutralStrong, colors.bgPrimarySolid});
+
+    drawn.clear();
+    previews.clear();
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(tester.getCenter(item(1)));
+    await tester.pump();
+    expect(drawn.toSet(), {
+      colors.borderNeutralStrong,
+      faded(colors.bgPrimarySolid, 0.5),
+    });
+    expect(previews, {2});
+  });
+
+  testWidgets('wraps into rows 6px apart when wider than its parent', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      SizedBox(
+        width: 100,
+        child: Rating(
+          value: 3,
+          max: 10,
+          onChanged: (_) {},
+          semanticLabel: 'score',
+        ),
+      ),
+    );
+    expect(tester.getTopLeft(item(3)).dx, tester.getTopLeft(item(0)).dx);
+    expect(tester.getTopLeft(item(3)).dy - tester.getBottomLeft(item(0)).dy, 6);
+    expect(tester.getSize(find.byType(SpacedWrap)), const Size(100, 130));
   });
 }

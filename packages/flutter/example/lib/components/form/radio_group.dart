@@ -16,6 +16,8 @@ class _Plans extends StatelessWidget {
     this.disabled = false,
     this.readOnly = false,
     this.invalid = false,
+    this.required = false,
+    this.autofocus = false,
     this.disabledPlan,
     this.semanticLabel,
   });
@@ -27,6 +29,8 @@ class _Plans extends StatelessWidget {
   final bool disabled;
   final bool readOnly;
   final bool invalid;
+  final bool required;
+  final bool autofocus;
   final _Plan? disabledPlan;
   final String? semanticLabel;
 
@@ -48,6 +52,8 @@ class _Plans extends StatelessWidget {
         variant: variant,
         readOnly: readOnly,
         invalid: invalid,
+        required: required,
+        autofocus: autofocus,
         semanticLabel: semanticLabel,
         children: [
           for (final plan in _Plan.values)
@@ -96,6 +102,8 @@ final radioGroup = WidgetbookComponent(
         ),
         readOnly: context.knobs.boolean(label: 'readOnly'),
         invalid: context.knobs.boolean(label: 'invalid'),
+        required: context.knobs.boolean(label: 'required'),
+        autofocus: context.knobs.boolean(label: 'autofocus'),
       ),
     ),
     WidgetbookUseCase(

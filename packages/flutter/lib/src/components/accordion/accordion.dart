@@ -66,6 +66,34 @@ class _AccordionState<T> extends State<Accordion<T>> {
 
   final _triggers = <FocusNode>[];
 
+  @override
+  void initState() {
+    super.initState();
+    _warn(null);
+  }
+
+  @override
+  void didUpdateWidget(Accordion<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _warn(oldWidget);
+  }
+
+  void _warn(Accordion<T>? old) {
+    if (!kDebugMode) return;
+    final values = [for (final item in widget.children) item.value];
+    final repeated = values
+        .where((value) => values.indexOf(value) != values.lastIndexOf(value))
+        .toSet();
+    if (repeated.isEmpty) return;
+    final before = old == null
+        ? const <Object?>[]
+        : [for (final item in old.children) item.value];
+    if (listEquals(values, before)) return;
+    for (final value in repeated) {
+      debugPrint('[IDS] Accordion: two items share the value $value.');
+    }
+  }
+
   void _toggle(T item) {
     final open = widget._open;
     final isOpen = open.contains(item);
@@ -113,6 +141,7 @@ class _AccordionState<T> extends State<Accordion<T>> {
       variant: widget.variant,
       size: widget.size,
       disabled: widget.disabled || widget._onChanged == null,
+      collapsible: widget.collapsible,
       triggers: _triggers,
       toggle: (item) => _toggle(item as T),
       child: Focus(
@@ -145,6 +174,7 @@ class _AccordionScope extends InheritedWidget {
     required this.variant,
     required this.size,
     required this.disabled,
+    required this.collapsible,
     required this.triggers,
     required this.toggle,
     required super.child,
@@ -154,6 +184,7 @@ class _AccordionScope extends InheritedWidget {
   final AccordionVariant variant;
   final IdsSize size;
   final bool disabled;
+  final bool collapsible;
   final List<FocusNode> triggers;
   final ValueChanged<Object?> toggle;
 
@@ -168,7 +199,14 @@ class _AccordionScope extends InheritedWidget {
       !listEquals(open, old.open) ||
       variant != old.variant ||
       size != old.size ||
-      disabled != old.disabled;
+      disabled != old.disabled ||
+      collapsible != old.collapsible;
+}
+
+class _ItemLink {
+  FocusNode? trigger;
+
+  String get id => 'ids-accordion-content-${identityHashCode(this)}';
 }
 
 class _OpenItem extends InheritedWidget {
@@ -176,12 +214,18 @@ class _OpenItem extends InheritedWidget {
     required this.value,
     required this.open,
     required this.disabled,
+    required this.locked,
+    required this.link,
+    required this.title,
     required super.child,
   });
 
   final Object? value;
   final bool open;
   final bool disabled;
+  final bool locked;
+  final _ItemLink link;
+  final String? title;
 
   static _OpenItem of(BuildContext context, String part) {
     final item = context.dependOnInheritedWidgetOfExactType<_OpenItem>();
@@ -191,10 +235,14 @@ class _OpenItem extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_OpenItem old) =>
-      value != old.value || open != old.open || disabled != old.disabled;
+      value != old.value ||
+      open != old.open ||
+      disabled != old.disabled ||
+      locked != old.locked ||
+      title != old.title;
 }
 
-class AccordionItem<T> extends StatelessWidget {
+class AccordionItem<T> extends StatefulWidget {
   const AccordionItem({
     super.key,
     required this.value,
@@ -206,20 +254,35 @@ class AccordionItem<T> extends StatelessWidget {
   final bool disabled;
   final List<Widget> children;
 
+  @override
+  State<AccordionItem<T>> createState() => _AccordionItemState<T>();
+}
+
+class _AccordionItemState<T> extends State<AccordionItem<T>> {
   static const _softPadding = 4.0;
+
+  final _link = _ItemLink();
 
   @override
   Widget build(BuildContext context) {
     final root = _AccordionScope.of(context, 'AccordionItem');
     final ids = IdsProvider.of(context);
+    final open = root.open.contains(widget.value);
     final content = _OpenItem(
-      value: value,
-      open: root.open.contains(value),
-      disabled: disabled || root.disabled,
+      value: widget.value,
+      open: open,
+      disabled: widget.disabled || root.disabled,
+      locked: open && !root.collapsible,
+      link: _link,
+      title: [
+        for (final child in widget.children)
+          if (child case AccordionTrigger(child: Text(textSpan: null, :final data)))
+            data,
+      ].firstOrNull,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
-        children: children,
+        children: widget.children,
       ),
     );
     return switch (root.variant) {
@@ -303,6 +366,7 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
     final colors = ids.colors;
     final root = _AccordionScope.of(context, 'AccordionTrigger');
     final item = _OpenItem.of(context, 'AccordionTrigger');
+    item.link.trigger = _node;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final outline = root.variant == AccordionVariant.outline;
     final standard = root.size == IdsSize.standard;
@@ -317,10 +381,13 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
       header: true,
       headingLevel: widget.headingLevel,
       expanded: item.open,
-      enabled: !item.disabled,
+      enabled: !item.disabled && !item.locked,
+      controlsNodes: {item.link.id},
       child: MouseRegion(
         cursor: item.disabled
             ? SystemMouseCursors.forbidden
+            : item.locked
+            ? SystemMouseCursors.basic
             : SystemMouseCursors.click,
         child: Interactive(
           focusNode: _node,
@@ -402,11 +469,16 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
                               ? TextDecoration.underline
                               : TextDecoration.none,
                         ),
-                        child: _LoweredUnderline(
-                          color: underlined && plainTitle ? style.color : null,
-                          drop: ids.dimension(_underlineDrop),
-                          thickness: ids.dimension(_underlineThickness),
-                          child: widget.child,
+                        child: IconTheme.merge(
+                          data: IconThemeData(color: style.color),
+                          child: _LoweredUnderline(
+                            color: underlined && plainTitle
+                                ? style.color
+                                : null,
+                            drop: ids.dimension(_underlineDrop),
+                            thickness: ids.dimension(_underlineThickness),
+                            child: widget.child,
+                          ),
                         ),
                       ),
                     ),
@@ -540,14 +612,24 @@ class _AccordionContentState extends State<AccordionContent>
     vsync: this,
     duration: IdsMotion.normal,
   )..addStatusListener((_) => setState(() {}));
-  late final _height = CurvedAnimation(parent: _controller, curve: _easeOut);
+  late final _height = CurvedAnimation(
+    parent: _controller,
+    curve: _easeOut,
+    reverseCurve: _easeOut.flipped,
+  );
   bool? _open;
+
+  final _inside = FocusNode(canRequestFocus: false, skipTraversal: true);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final open = _OpenItem.of(context, 'AccordionContent').open;
+    final item = _OpenItem.of(context, 'AccordionContent');
+    final open = item.open;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (_open == true && !open && _inside.hasFocus) {
+      item.link.trigger?.requestFocus();
+    }
     if (_open == null || reduced) {
       _controller.value = open ? 1 : 0;
     } else if (open != _open) {
@@ -558,6 +640,7 @@ class _AccordionContentState extends State<AccordionContent>
 
   @override
   void dispose() {
+    _inside.dispose();
     _height.dispose();
     _controller.dispose();
     super.dispose();
@@ -567,40 +650,58 @@ class _AccordionContentState extends State<AccordionContent>
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
     final root = _AccordionScope.of(context, 'AccordionContent');
-    final open = _OpenItem.of(context, 'AccordionContent').open;
+    final item = _OpenItem.of(context, 'AccordionContent');
+    final open = item.open;
     final outline = root.variant == AccordionVariant.outline;
     final standard = root.size == IdsSize.standard;
-    return Visibility(
-      visible: !_controller.isDismissed,
-      maintainState: true,
-      child: IgnorePointer(
-        ignoring: !open,
-        child: ExcludeFocus(
-          excluding: !open,
-          child: AnimatedBuilder(
-            animation: _height,
-            builder: (context, child) => ClipRect(
-              child: Align(
-                alignment: AlignmentDirectional.topStart,
-                heightFactor: _height.value,
-                child: child,
-              ),
-            ),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                outline ? 0 : ids.dimension(_paddingX),
-                0,
-                outline ? 0 : ids.dimension(_paddingX),
-                ids.dimension(_paddingsBottom[(root.variant, root.size)]!),
-              ),
-              child: DefaultTextStyle(
-                style: ids.textStyle(
-                  standard
-                      ? IdsTypography.bodyB3Regular
-                      : IdsTypography.captionC1Regular,
-                  color: ids.colors.textNeutralStrong,
+    final title = item.title;
+    final region = title != null && !_controller.isDismissed;
+    return Semantics(
+      identifier: item.link.id,
+      container: true,
+      explicitChildNodes: true,
+      role: region ? SemanticsRole.region : null,
+      label: region ? title : null,
+      child: Focus(
+        focusNode: _inside,
+        child: Visibility(
+          visible: !_controller.isDismissed,
+          maintainState: true,
+          child: IgnorePointer(
+            ignoring: !open,
+            child: ExcludeFocus(
+              excluding: !open,
+              child: AnimatedBuilder(
+                animation: _height,
+                builder: (context, child) => ClipRect(
+                  child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: _height.value,
+                    child: child,
+                  ),
                 ),
-                child: widget.child,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      outline ? 0 : ids.dimension(_paddingX),
+                      0,
+                      outline ? 0 : ids.dimension(_paddingX),
+                      ids.dimension(
+                        _paddingsBottom[(root.variant, root.size)]!,
+                      ),
+                    ),
+                    child: DefaultTextStyle(
+                      style: ids.textStyle(
+                        standard
+                            ? IdsTypography.bodyB3Regular
+                            : IdsTypography.captionC1Regular,
+                        color: ids.colors.textNeutralStrong,
+                      ),
+                      child: widget.child,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),

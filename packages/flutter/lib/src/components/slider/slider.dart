@@ -1,5 +1,10 @@
+import 'dart:math' as math;
+import 'dart:ui' show SemanticsValidationResult;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart' show RangeValues;
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -25,8 +30,11 @@ class Slider extends StatefulWidget {
     this.readOnly = false,
     this.invalid = false,
     this.formatLabel,
+    this.valueLabelBuilder,
     this.semanticLabel,
     this.marks,
+    this.focusNode,
+    this.autofocus = false,
   }) : assert(min < max, 'Slider: min must be less than max.'),
        assert(step > 0, 'Slider: step must be positive.'),
        assert(
@@ -34,6 +42,7 @@ class Slider extends StatefulWidget {
          'Slider: largeStep must be positive.',
        ),
        thumbSemanticLabels = null,
+       minStepsBetweenThumbs = 0,
        _values = [value],
        _onChanged = onChanged == null
            ? null
@@ -56,11 +65,19 @@ class Slider extends StatefulWidget {
     this.readOnly = false,
     this.invalid = false,
     this.formatLabel,
+    this.valueLabelBuilder,
     this.semanticLabel,
     this.thumbSemanticLabels,
+    this.minStepsBetweenThumbs = 0,
     this.marks,
+    this.focusNode,
+    this.autofocus = false,
   }) : assert(min < max, 'Slider: min must be less than max.'),
        assert(step > 0, 'Slider: step must be positive.'),
+       assert(
+         minStepsBetweenThumbs >= 0,
+         'Slider: minStepsBetweenThumbs must not be negative.',
+       ),
        assert(
          largeStep == null || largeStep > 0,
          'Slider: largeStep must be positive.',
@@ -85,9 +102,13 @@ class Slider extends StatefulWidget {
   final bool readOnly;
   final bool invalid;
   final String Function(double value)? formatLabel;
+  final Widget? Function(BuildContext context, double value)? valueLabelBuilder;
   final String? semanticLabel;
   final ({String start, String end})? thumbSemanticLabels;
+  final int minStepsBetweenThumbs;
   final SliderMarks? marks;
+  final FocusNode? focusNode;
+  final bool autofocus;
 
   @override
   State<Slider> createState() => _SliderState();
@@ -104,6 +125,12 @@ class _SliderState extends State<Slider> {
   static const _marksWidth = 40.0;
 
   final _nodes = [FocusNode(), FocusNode()];
+  FocusNode? _ownRoot;
+  bool _tied = false;
+  bool _warnedShort = false;
+
+  FocusNode get _root =>
+      widget.focusNode ?? (_ownRoot ??= FocusNode(skipTraversal: true));
   int? _dragging;
   bool _hovering = false;
   List<double>? _changeStart;
@@ -136,9 +163,36 @@ class _SliderState extends State<Slider> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    _warn(null);
+  }
+
+  @override
   void didUpdateWidget(Slider oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sent = null;
+    _warn(oldWidget);
+  }
+
+  void _warn(Slider? old) {
+    if (!kDebugMode) return;
+    final values = widget._values;
+    if (old != null &&
+        listEquals(old._values, values) &&
+        old.min == widget.min &&
+        old.max == widget.max) {
+      return;
+    }
+    final outside = values.any(
+      (value) => value.isFinite && (value < widget.min || value > widget.max),
+    );
+    if (outside) {
+      debugPrint('[IDS] Slider: values must be between min and max.');
+    }
+    if (values.length == 2 && values.first > values.last) {
+      debugPrint('[IDS] Slider: the range start must not pass its end.');
+    }
   }
 
   List<double> get _current => _sent ?? _values;
@@ -148,6 +202,7 @@ class _SliderState extends State<Slider> {
     for (final node in _nodes) {
       node.dispose();
     }
+    _ownRoot?.dispose();
     super.dispose();
   }
 
@@ -168,10 +223,25 @@ class _SliderState extends State<Slider> {
     return point < 0 || text.endsWith('.0') ? 0 : text.length - point - 1;
   }
 
+  (double, double) _bounds(int index, List<double> values) {
+    final gap = widget.minStepsBetweenThumbs * widget.step;
+    final lower = index > 0 ? values[index - 1] + gap : widget.min;
+    final upper = index < values.length - 1
+        ? values[index + 1] - gap
+        : widget.max;
+    return (lower, upper);
+  }
+
+  double _reach(int index, double raw, List<double> values) {
+    final (lower, upper) = _bounds(index, values);
+    if (lower > upper) return values[index];
+    return _snap(raw).clamp(lower, upper).toDouble();
+  }
+
   void _move(int index, double raw) {
     final values = _current;
-    final lower = index > 0 ? values[index - 1] : widget.min;
-    final upper = index < values.length - 1 ? values[index + 1] : widget.max;
+    final (lower, upper) = _bounds(index, values);
+    if (lower > upper) return;
     final next = _snap(raw).clamp(lower, upper).toDouble();
     if (next == values[index]) return;
     final sent = [...values]..[index] = next;
@@ -228,20 +298,32 @@ class _SliderState extends State<Slider> {
     final offset = _current[index] - raw;
     _grab = offset.abs() <= thumbSpan ? offset : 0;
     _pointerFocus = true;
+    final values = _current;
+    _tied = _range && values.first == values.last && offset.abs() <= thumbSpan;
     _nodes[index].requestFocus();
     if (!_canChange) return;
     _begin();
     setState(() => _dragging = index);
-    _move(index, raw + _grab);
+    if (!_tied) _move(index, raw + _grab);
   }
 
   void _drag(Offset position, Size box) {
-    final index = _dragging;
+    var index = _dragging;
     if (index == null) return;
-    _move(index, _valueAt(position, box) + _grab);
+    final raw = _valueAt(position, box) + _grab;
+    if (_tied) {
+      final shared = _current.first;
+      if (_snap(raw) == shared) return;
+      _tied = false;
+      index = raw < shared ? 0 : 1;
+      _nodes[index].requestFocus();
+      setState(() => _dragging = index);
+    }
+    _move(index, raw);
   }
 
   void _release() {
+    _tied = false;
     if (_dragging != null) setState(() => _dragging = null);
     _end();
   }
@@ -336,6 +418,15 @@ class _SliderState extends State<Slider> {
           vertical || constraints.hasBoundedWidth,
           'A horizontal Slider fills its parent, so it needs a bounded width.',
         );
+        final shortest = ids.dimension(_verticalLength);
+        final short = vertical && length < shortest;
+        if (kDebugMode && short && !_warnedShort) {
+          debugPrint(
+            '[IDS] Slider: a vertical Slider needs at least '
+            '${shortest.round()}px of height; it got ${length.round()}px.',
+          );
+        }
+        _warnedShort = short;
         final box = vertical ? Size(cross, length) : Size(length, cross);
         double center(double value) =>
             (value - widget.min) / (widget.max - widget.min) * length;
@@ -384,10 +475,12 @@ class _SliderState extends State<Slider> {
             : null;
 
         return MouseRegion(
+          cursor: _enabled ? MouseCursor.defer : SystemMouseCursors.forbidden,
           onEnter: (_) => setState(() => _hovering = true),
           onExit: (_) => setState(() => _hovering = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
             dragStartBehavior: DragStartBehavior.down,
             onTapDown: _enabled
                 ? (details) => _press(details.localPosition, box)
@@ -432,6 +525,14 @@ class _SliderState extends State<Slider> {
                         dragging: _dragging == index,
                         vertical: vertical,
                         label: _label(value),
+                        customLabel: widget.valueLabelBuilder == null
+                            ? null
+                            : Builder(
+                                builder: (context) =>
+                                    widget.valueLabelBuilder!(context, value) ??
+                                    const SizedBox.shrink(),
+                              ),
+                        invalid: invalid,
                         spoken: _spoken(value),
                         semanticsLabel: _range
                             ? (index == 0
@@ -443,8 +544,12 @@ class _SliderState extends State<Slider> {
                         readOnly: widget.readOnly,
                         onIncrease: nudge(index, value + widget.step),
                         onDecrease: nudge(index, value - widget.step),
-                        increasedValue: _spoken(_snap(value + widget.step)),
-                        decreasedValue: _spoken(_snap(value - widget.step)),
+                        increasedValue: _spoken(
+                          _reach(index, value + widget.step, values),
+                        ),
+                        decreasedValue: _spoken(
+                          _reach(index, value - widget.step, values),
+                        ),
                       ),
                     ),
                 ],
@@ -458,7 +563,17 @@ class _SliderState extends State<Slider> {
     final marks = widget.marks;
     if (marks != null) {
       final marksStart = (cross + thumb) / 2 + ids.dimension(_marksGap);
-      final marksExtent = ids.dimension(vertical ? _marksWidth : _marksHeight);
+      final scaler = MediaQuery.textScalerOf(context);
+      final markText = IdsTypography.captionC2Regular;
+      final markLine = ids.dimension(markText.fontSize!) * markText.height!;
+      final marksExtent = vertical
+          ? math.max(
+              ids.dimension(_marksWidth),
+              scaler.scale(ids.dimension(_marksWidth)),
+            )
+          : ids.dimension(_marksHeight) -
+                markLine +
+                math.max(markLine, scaler.scale(markLine));
       final beyond = marksStart + marksExtent - cross;
       slider = Padding(
         padding: EdgeInsetsDirectional.only(
@@ -489,11 +604,15 @@ class _SliderState extends State<Slider> {
       child: Opacity(
         opacity: _enabled || (_field?.disabled ?? false) ? 1 : 0.5,
         child: Focus(
-          canRequestFocus: false,
+          focusNode: _root,
+          autofocus: widget.autofocus,
           skipTraversal: true,
           onKeyEvent: _key,
           onFocusChange: (focused) {
-            if (focused) return;
+            if (focused) {
+              if (_root.hasPrimaryFocus) _nodes[0].requestFocus();
+              return;
+            }
             _end();
             if (_pointerFocus) setState(() => _pointerFocus = false);
           },
@@ -516,6 +635,8 @@ class _Thumb extends StatelessWidget {
     required this.dragging,
     required this.vertical,
     required this.label,
+    required this.customLabel,
+    required this.invalid,
     required this.spoken,
     required this.semanticsLabel,
     required this.readOnly,
@@ -535,6 +656,8 @@ class _Thumb extends StatelessWidget {
   final bool dragging;
   final bool vertical;
   final String label;
+  final Widget? customLabel;
+  final bool invalid;
   final String spoken;
   final String? semanticsLabel;
   final bool readOnly;
@@ -567,6 +690,9 @@ class _Thumb extends StatelessWidget {
       onDecrease: onDecrease,
       enabled: enabled,
       readOnly: readOnly,
+      validationResult: invalid
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: Interactive(
         focusNode: node,
         disabled: !enabled,
@@ -610,7 +736,7 @@ class _Thumb extends StatelessWidget {
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       widthFactor: 1,
-                      child: _ValueLabel(label),
+                      child: customLabel ?? _ValueLabel(label),
                     ),
                   ),
                 )
@@ -620,7 +746,14 @@ class _Thumb extends StatelessWidget {
                   right: -_labelReach,
                   bottom: extent + lift + gap,
                   child: bubble(
-                    Center(heightFactor: 1, child: _ValueLabel(label)),
+                    Center(
+                      heightFactor: 1,
+                      child: OverflowBox(
+                        maxWidth: double.infinity,
+                        fit: OverflowBoxFit.deferToChild,
+                        child: customLabel ?? _ValueLabel(label),
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -695,17 +828,19 @@ class SliderMarks extends StatelessWidget {
 
   final List<SliderMark>? children;
 
+  static const _epsilon = 1e-9;
+
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_SliderScope>();
     assert(scope != null, 'SliderMarks must be given to a Slider as marks.');
     final slider = scope!.slider;
-    final count = ((slider.max - slider.min) / slider.step).floor();
+    final count = ((slider.max - slider.min) / slider.step + _epsilon).floor();
     final marks =
         children ??
         [
           for (var index = 0; index <= count; index++)
-            SliderMark._tick(slider.min + index * slider.step),
+            SliderMark.tick(value: slider.min + index * slider.step),
         ];
     final vertical = slider.orientation == Axis.vertical;
     final rtl = !vertical && Directionality.of(context) == TextDirection.rtl;
@@ -752,7 +887,9 @@ class SliderMark extends StatelessWidget {
   const SliderMark({super.key, required this.value, this.child})
     : _tickOnly = false;
 
-  const SliderMark._tick(this.value) : child = null, _tickOnly = true;
+  const SliderMark.tick({super.key, required this.value})
+    : child = null,
+      _tickOnly = true;
 
   final double value;
   final Widget? child;

@@ -17,9 +17,12 @@ Widget _single({
   bool enabled = true,
   bool readOnly = false,
   bool invalid = false,
+  double? largeStep,
   String Function(double value)? formatLabel,
+  bool valueLabel = true,
   String? semanticLabel,
   SliderMarks? marks,
+  bool autofocus = false,
 }) => Controlled<double>(
   initial: initial,
   builder: (value, onChanged) => Slider(
@@ -32,9 +35,12 @@ Widget _single({
     size: size,
     readOnly: readOnly,
     invalid: invalid,
+    largeStep: largeStep,
     formatLabel: formatLabel,
+    valueLabelBuilder: valueLabel ? null : (context, value) => null,
     semanticLabel: semanticLabel,
     marks: marks,
+    autofocus: autofocus,
   ),
 );
 
@@ -88,9 +94,21 @@ final slider = WidgetbookComponent(
               min: min,
               max: max > min ? max : min + 1,
               step: step > 0 ? step : 1,
+              largeStep: context.knobs.doubleOrNull.input(
+                label: 'largeStep',
+                initialValue: null,
+              ),
+              formatLabel: context.knobs.boolean(label: 'formatLabel')
+                  ? (value) => '${value.round()}%'
+                  : null,
+              valueLabel: context.knobs.boolean(
+                label: 'valueLabelBuilder',
+                initialValue: true,
+              ),
               marks: context.knobs.boolean(label: 'marks')
                   ? const SliderMarks()
                   : null,
+              autofocus: context.knobs.boolean(label: 'autofocus'),
               semanticLabel: context.knobs.stringOrNull(
                 label: 'semanticLabel',
                 initialValue: context.strings.demo.slider.volume,
@@ -294,6 +312,7 @@ final slider = WidgetbookComponent(
                 values: values,
                 onChanged: onChanged,
                 step: 5,
+                minStepsBetweenThumbs: 2,
                 semanticLabel: context.strings.demo.slider.priceRange,
               ),
             ),

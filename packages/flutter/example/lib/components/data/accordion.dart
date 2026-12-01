@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -264,6 +266,7 @@ final accordion = WidgetbookComponent(
             ),
             ShowcaseSection(
               title: 'Composition',
+              description: context.strings.notes.accordion.composition,
               children: [
                 ShowcaseRow(
                   label: 'rich trigger',
@@ -391,14 +394,15 @@ final accordion = WidgetbookComponent(
       name: 'Open and close every section at once',
       builder: (context) {
         final strings = context.strings.demo.accordion;
-        final all = [for (var index = 0; index < 3; index++) '$index'];
+        const keys = ['general', 'notifications', 'security'];
+        final ids = IdsProvider.of(context);
         return Example(
           description:
               context.strings.examples.accordion.openAndCloseEverySectionAtOnce,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: context.dimension(448)),
             child: Controlled<List<String>>(
-              initial: const ['0'],
+              initial: const ['general'],
               builder: (open, onChanged) => Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -410,7 +414,7 @@ final accordion = WidgetbookComponent(
                     children: [
                       for (final (index, section) in strings.settings.indexed)
                         _item(
-                          '$index',
+                          keys[index],
                           Text(section.title),
                           Text(section.body),
                         ),
@@ -428,12 +432,22 @@ final accordion = WidgetbookComponent(
                       StandInButton(
                         variant: IdsVariant.outline,
                         size: IdsSize.tiny,
-                        onPressed: () => onChanged(all),
+                        onPressed: () => onChanged(keys),
                         child: Text(strings.openAll),
                       ),
                     ],
                   ),
-                  Text(open.toString()),
+                  Semantics(
+                    label: strings.openSection,
+                    child: Text(
+                      jsonEncode(open),
+                      style: ids.textStyle(
+                        IdsTypography.bodyB3Regular,
+                        color: ids.colors.textNeutralStrong,
+                        mono: true,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),

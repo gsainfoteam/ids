@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide RadioGroup;
 import 'package:flutter/widgets.dart' as widgets show RadioGroup;
@@ -5,6 +6,7 @@ import 'package:flutter/widgets.dart' as widgets show RadioGroup;
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
 import '../../layout/spaced_wrap.dart';
+import '../field/field.dart';
 import '../radio/radio.dart';
 import '../radio/radio_group_scope.dart';
 
@@ -18,6 +20,7 @@ class RadioGroup<T> extends StatefulWidget {
     this.variant,
     this.readOnly = false,
     this.invalid = false,
+    this.required = false,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -31,6 +34,7 @@ class RadioGroup<T> extends StatefulWidget {
   final RadioVariant? variant;
   final bool readOnly;
   final bool invalid;
+  final bool required;
   final String? semanticLabel;
   final FocusNode? focusNode;
   final bool autofocus;
@@ -93,9 +97,15 @@ class _RadioGroupState<T> extends State<RadioGroup<T>> {
   @override
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
+    final field = Field.maybeOf(context);
+    final invalid = widget.invalid || (field?.invalid ?? false);
     return Semantics(
       label: widget.semanticLabel,
       readOnly: widget.readOnly ? true : null,
+      isRequired: widget.required || (field?.required ?? false),
+      validationResult: invalid
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       child: widgets.RadioGroup<T>(
         groupValue: widget.value,
         onChanged: _select,
@@ -112,11 +122,13 @@ class _RadioGroupState<T> extends State<RadioGroup<T>> {
             onFocusChange: _handOnFocus,
             onKeyEvent: _moveByKey,
             child: switch (widget.orientation) {
-              Axis.vertical => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: ids.dimension(_gap),
-                children: widget.children,
+              Axis.vertical => _FillOrHug(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: ids.dimension(_gap),
+                  children: widget.children,
+                ),
               ),
               Axis.horizontal => SpacedWrap(
                 spacing: ids.dimension(_inlineGap),
@@ -129,5 +141,39 @@ class _RadioGroupState<T> extends State<RadioGroup<T>> {
         ),
       ),
     );
+  }
+}
+
+class _FillOrHug extends SingleChildRenderObjectWidget {
+  const _FillOrHug({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderFillOrHug();
+}
+
+class _RenderFillOrHug extends RenderProxyBox {
+  BoxConstraints _fit(BoxConstraints constraints, RenderBox child) =>
+      constraints.hasBoundedWidth
+      ? constraints
+      : constraints.tighten(
+          width: child.getMaxIntrinsicWidth(constraints.maxHeight),
+        );
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final child = this.child;
+    if (child == null) return constraints.smallest;
+    return child.getDryLayout(_fit(constraints, child));
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(_fit(constraints, child), parentUsesSize: true);
+    size = child.size;
   }
 }

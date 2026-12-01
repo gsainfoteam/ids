@@ -13,8 +13,10 @@ Widget _rating({
   bool enabled = true,
   bool readOnly = false,
   bool invalid = false,
+  bool required = false,
+  bool autofocus = false,
   String? semanticLabel,
-  Widget Function(BuildContext context, int index)? itemBuilder,
+  Widget Function(BuildContext context, RatingItemState item)? itemBuilder,
 }) => Controlled<double>(
   initial: initial,
   builder: (value, onChanged) => Rating(
@@ -25,6 +27,8 @@ Widget _rating({
     size: size,
     readOnly: readOnly,
     invalid: invalid,
+    required: required,
+    autofocus: autofocus,
     semanticLabel: semanticLabel,
     itemBuilder: itemBuilder,
   ),
@@ -56,6 +60,8 @@ final rating = WidgetbookComponent(
         enabled: context.knobs.boolean(label: 'onChanged', initialValue: true),
         readOnly: context.knobs.boolean(label: 'readOnly'),
         invalid: context.knobs.boolean(label: 'invalid'),
+        required: context.knobs.boolean(label: 'required'),
+        autofocus: context.knobs.boolean(label: 'autofocus'),
         semanticLabel: context.knobs.stringOrNull(
           label: 'semanticLabel',
           initialValue: context.strings.demo.rating.satisfaction,
@@ -180,7 +186,7 @@ final rating = WidgetbookComponent(
                       initial: 2,
                       max: 3,
                       semanticLabel: strings.difficulty,
-                      itemBuilder: (_, index) => Icon(switch (index) {
+                      itemBuilder: (_, item) => Icon(switch (item.index) {
                         0 => Icons.sentiment_satisfied,
                         2 => Icons.sentiment_dissatisfied,
                         _ => Icons.local_fire_department,

@@ -1,4 +1,7 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +18,8 @@ class Volume extends StatefulWidget {
     this.step = 1,
     this.enabled = true,
     this.readOnly = false,
+    this.largeStep,
+    this.orientation = Axis.horizontal,
     this.changes,
     this.ends,
   });
@@ -23,6 +28,8 @@ class Volume extends StatefulWidget {
   final double step;
   final bool enabled;
   final bool readOnly;
+  final double? largeStep;
+  final Axis orientation;
   final List<double>? changes;
   final List<double>? ends;
 
@@ -37,6 +44,8 @@ class _VolumeState extends State<Volume> {
   Widget build(BuildContext context) => Slider(
     value: _value,
     step: widget.step,
+    largeStep: widget.largeStep,
+    orientation: widget.orientation,
     readOnly: widget.readOnly,
     semanticLabel: 'volume',
     onChanged: widget.enabled
@@ -50,21 +59,29 @@ class _VolumeState extends State<Volume> {
 }
 
 class Price extends StatefulWidget {
-  const Price({super.key, this.changes});
+  const Price({
+    super.key,
+    this.changes,
+    this.minStepsBetweenThumbs = 0,
+    this.initial = const RangeValues(20, 70),
+  });
 
   final List<RangeValues>? changes;
+  final int minStepsBetweenThumbs;
+  final RangeValues initial;
 
   @override
   State<Price> createState() => _PriceState();
 }
 
 class _PriceState extends State<Price> {
-  var _values = const RangeValues(20, 70);
+  late var _values = widget.initial;
 
   @override
   Widget build(BuildContext context) => Slider.range(
     values: _values,
     semanticLabel: 'price',
+    minStepsBetweenThumbs: widget.minStepsBetweenThumbs,
     onChanged: (values) {
       widget.changes?.add(values);
       setState(() => _values = values);
@@ -99,6 +116,40 @@ Offset at(WidgetTester tester, double ratio) {
   final box = tester.getRect(find.byType(GestureDetector).first);
   return Offset(box.left + ratio * box.width, box.center.dy);
 }
+
+Offset up(WidgetTester tester, double ratio) {
+  final box = tester.getRect(find.byType(GestureDetector).first);
+  return Offset(box.center.dx, box.bottom - ratio * box.height);
+}
+
+IdsColors colorsOf(WidgetTester tester) =>
+    IdsProvider.of(tester.element(find.byType(Slider).first)).colors;
+
+List<Color?> bars(WidgetTester tester) => [
+  for (final box in tester.widgetList<DecoratedBox>(
+    find.descendant(
+      of: find.byType(Slider),
+      matching: find.byType(DecoratedBox),
+    ),
+  ))
+    if (box.decoration case ShapeDecoration(
+      shape: StadiumBorder(),
+      :final color,
+    ))
+      color,
+];
+
+List<BoxShadow> thumbRing(WidgetTester tester) =>
+    (tester
+                .widget<AnimatedContainer>(find.byType(AnimatedContainer).first)
+                .decoration!
+            as ShapeDecoration)
+        .shadows!;
+
+Widget standing(Widget slider) => SizedBox(
+  height: 176,
+  child: Align(alignment: AlignmentDirectional.topStart, child: slider),
+);
 
 void main() {
   testWidgets('pressing the track moves the thumb there', (tester) async {
@@ -164,6 +215,15 @@ void main() {
     await gesture.moveTo(at(tester, 0.95));
     await gesture.up();
     expect(changes.last, const RangeValues(70, 70));
+  });
+
+  testWidgets('range thumbs keep minStepsBetweenThumbs apart', (tester) async {
+    final changes = <RangeValues>[];
+    await pump(tester, Price(changes: changes, minStepsBetweenThumbs: 10));
+    final gesture = await tester.startGesture(at(tester, 0.2));
+    await gesture.moveTo(at(tester, 0.95));
+    await gesture.up();
+    expect(changes.last, const RangeValues(60, 70));
   });
 
   testWidgets('read only focuses but keeps the value', (tester) async {
@@ -529,5 +589,550 @@ void main() {
           .opacity,
       0,
     );
+  });
+
+  testWidgets('stacked thumbs split by the first drag direction', (
+    tester,
+  ) async {
+    for (final (direction, expected) in [
+      (-0.2, const RangeValues(30, 50)),
+      (0.2, const RangeValues(50, 70)),
+    ]) {
+      final changes = <RangeValues>[];
+      await pump(
+        tester,
+        Price(
+          key: ValueKey(direction),
+          changes: changes,
+          initial: const RangeValues(50, 50),
+        ),
+      );
+      final gesture = await tester.startGesture(at(tester, 0.5));
+      await gesture.moveTo(at(tester, 0.5 + direction));
+      await gesture.up();
+      expect(changes.last, expected, reason: 'direction $direction');
+    }
+  });
+
+  testWidgets('range thumbs announce the limits the other thumb sets', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      Slider.range(
+        values: const RangeValues(40, 60),
+        step: 5,
+        minStepsBetweenThumbs: 2,
+        onChanged: (_) {},
+        semanticLabel: 'price',
+      ),
+    );
+    await pump(
+      tester,
+      Slider.range(
+        values: const RangeValues(50, 60),
+        step: 5,
+        minStepsBetweenThumbs: 2,
+        onChanged: (_) {},
+        semanticLabel: 'price',
+      ),
+    );
+    final start = find.semantics.byLabel('Start').evaluate().single;
+    expect(start.increasedValue, '50');
+    final end = find.semantics.byLabel('End').evaluate().single;
+    expect(end.decreasedValue, '60');
+    semantics.dispose();
+  });
+
+  testWidgets('announces invalid and adds no unnamed tap target', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        invalid: true,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+      ),
+    );
+    expect(
+      find.semantics.byLabel('volume').evaluate().single.validationResult,
+      SemanticsValidationResult.invalid,
+    );
+    expect(
+      find.semantics
+          .byAction(SemanticsAction.tap)
+          .evaluate()
+          .map((node) => node.label),
+      everyElement(isNotEmpty),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('a disabled slider shows the not-allowed cursor', (tester) async {
+    await pump(tester, const Volume(enabled: false));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: at(tester, 0.5));
+    await tester.pump();
+    expect(
+      RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1),
+      SystemMouseCursors.forbidden,
+    );
+  });
+
+  testWidgets('a focus node and autofocus reach the first thumb', (
+    tester,
+  ) async {
+    final node = FocusNode();
+    addTearDown(node.dispose);
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+        focusNode: node,
+        autofocus: true,
+      ),
+    );
+    await tester.pump();
+    expect(node.hasFocus, isTrue);
+    expect(node.hasPrimaryFocus, isFalse);
+  });
+
+  testWidgets('the value label can be replaced or dropped', (tester) async {
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+        valueLabelBuilder: (context, value) => Text('custom ${value.round()}'),
+      ),
+    );
+    expect(find.text('custom 50'), findsOne);
+    expect(find.text('50'), findsNothing);
+
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+        valueLabelBuilder: (context, value) => null,
+      ),
+    );
+    expect(find.text('50'), findsNothing);
+  });
+
+  testWidgets('a long value label is not cut to the thumb area', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+        formatLabel: (value) => 'a very long value label that is wide $value',
+      ),
+    );
+    final text = find.textContaining('a very long value label');
+    expect(
+      tester.renderObject<RenderParagraph>(text).didExceedMaxLines,
+      isFalse,
+    );
+  });
+
+  testWidgets('step ticks count decimal steps exactly', (tester) async {
+    await pump(
+      tester,
+      Slider(
+        value: 0.1,
+        max: 0.3,
+        step: 0.1,
+        onChanged: (_) {},
+        semanticLabel: 'ticks',
+        marks: const SliderMarks(),
+      ),
+    );
+    expect(find.byType(SliderMark), findsNWidgets(4));
+  });
+
+  testWidgets('a tick mark draws no label', (tester) async {
+    await pump(
+      tester,
+      Slider(
+        value: 50,
+        onChanged: (_) {},
+        semanticLabel: 'ticks',
+        marks: const SliderMarks(
+          children: [SliderMark.tick(value: 50), SliderMark(value: 100)],
+        ),
+      ),
+    );
+    expect(
+      find.descendant(
+        of: find.byType(SliderMarks),
+        matching: find.byType(Text),
+      ),
+      findsOne,
+    );
+  });
+
+  testWidgets('the marks row grows with the text scale', (tester) async {
+    Future<double> height(double scale) async {
+      await pump(
+        tester,
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Slider(
+            value: 50,
+            onChanged: (_) {},
+            semanticLabel: 'marks',
+            marks: const SliderMarks(children: [SliderMark(value: 0)]),
+          ),
+        ),
+      );
+      return tester.getSize(find.byType(Slider)).height;
+    }
+
+    final one = await height(1);
+    final two = await height(2);
+    expect(two - one, closeTo(14, 0.01));
+  });
+
+  testWidgets('warns about values outside min and max', (tester) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message!);
+    try {
+      await pump(
+        tester,
+        Slider(value: 150, onChanged: (_) {}, semanticLabel: 'volume'),
+      );
+    } finally {
+      debugPrint = original;
+    }
+    expect(logs, ['[IDS] Slider: values must be between min and max.']);
+  });
+
+  testWidgets('warns when a vertical slider gets less than 176px', (
+    tester,
+  ) async {
+    final logs = <String>[];
+    final original = debugPrint;
+    debugPrint = (message, {wrapWidth}) => logs.add(message!);
+    try {
+      await pump(
+        tester,
+        SizedBox(
+          height: 100,
+          child: Slider(
+            value: 50,
+            orientation: Axis.vertical,
+            onChanged: (_) {},
+            semanticLabel: 'volume',
+          ),
+        ),
+      );
+      await tester.pump();
+    } finally {
+      debugPrint = original;
+    }
+    expect(logs, [
+      '[IDS] Slider: a vertical Slider needs at least 176px of height; it got 100px.',
+    ]);
+  });
+
+  testWidgets('a vertical slider takes up and right up, down and left down', (
+    tester,
+  ) async {
+    for (final direction in TextDirection.values) {
+      final changes = <double>[];
+      await pump(
+        tester,
+        standing(
+          Volume(
+            key: ValueKey(direction),
+            orientation: Axis.vertical,
+            changes: changes,
+          ),
+        ),
+        direction: direction,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      for (final key in [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.arrowDown,
+        LogicalKeyboardKey.arrowLeft,
+        LogicalKeyboardKey.arrowLeft,
+      ]) {
+        await tester.sendKeyEvent(key);
+        await tester.pump();
+      }
+      expect(changes, [51, 52, 51, 50, 49], reason: '$direction');
+    }
+  });
+
+  testWidgets('a vertical slider maps the pointer from the bottom up', (
+    tester,
+  ) async {
+    final changes = <double>[];
+    final ends = <double>[];
+    await pump(
+      tester,
+      standing(
+        Volume(orientation: Axis.vertical, changes: changes, ends: ends),
+      ),
+    );
+    await tester.tapAt(up(tester, 0.75));
+    await tester.pump();
+    expect(changes, [75]);
+
+    final gesture = await tester.startGesture(up(tester, 0.1));
+    await gesture.moveTo(up(tester, 0.3));
+    await gesture.moveTo(up(tester, 0.4));
+    await gesture.up();
+    await tester.pump();
+    expect(changes.last, 40);
+    expect(ends, [75, 40]);
+    final box = tester.getRect(find.byType(GestureDetector).first);
+    final thumb = tester.getRect(find.byType(AnimatedContainer));
+    expect(thumb.center.dy, closeTo(box.bottom - 0.4 * box.height, 0.001));
+    expect(thumb.center.dx, box.center.dx);
+  });
+
+  testWidgets('largeStep sets the page and shift steps', (tester) async {
+    final changes = <double>[];
+    await pump(tester, Volume(largeStep: 5, changes: changes));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
+    expect(changes, [55, 60, 55]);
+    expect(
+      () => Slider(value: 0, largeStep: 0, onChanged: null),
+      throwsAssertionError,
+    );
+  });
+
+  testWidgets('a held key ends its change once, on release', (tester) async {
+    final changes = <double>[];
+    final ends = <double>[];
+    await pump(tester, Volume(changes: changes, ends: ends));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyRepeatEvent(LogicalKeyboardKey.arrowRight);
+    expect(changes, [51, 52, 53]);
+    expect(ends, isEmpty);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    expect(ends, [53]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(ends, [53, 54]);
+  });
+
+  testWidgets('losing focus mid key ends the change', (tester) async {
+    final ends = <double>[];
+    await pump(tester, Volume(ends: ends));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.arrowRight);
+    expect(ends, isEmpty);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    expect(ends, [51]);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    expect(ends, [51]);
+  });
+
+  testWidgets('range Home and End stop at the other thumb', (tester) async {
+    for (final (gap, start, end) in [
+      (0, const RangeValues(70, 70), const RangeValues(20, 20)),
+      (10, const RangeValues(60, 70), const RangeValues(20, 30)),
+    ]) {
+      final changes = <RangeValues>[];
+      await pump(
+        tester,
+        Price(
+          key: ValueKey('start $gap'),
+          changes: changes,
+          minStepsBetweenThumbs: gap,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.end);
+      expect(changes, [start], reason: 'gap $gap');
+
+      changes.clear();
+      await pump(
+        tester,
+        Price(
+          key: ValueKey('end $gap'),
+          changes: changes,
+          minStepsBetweenThumbs: gap,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.home);
+      expect(changes, [end], reason: 'gap $gap');
+    }
+  });
+
+  testWidgets('a tiny Field draws a tiny slider', (tester) async {
+    await pump(
+      tester,
+      Field(
+        size: IdsSize.tiny,
+        children: [
+          Slider(value: 50, onChanged: (_) {}, semanticLabel: 'volume'),
+        ],
+      ),
+    );
+    expect(tester.getRect(find.byType(GestureDetector).first).height, 32);
+    expect(
+      tester.getSize(find.byType(AnimatedContainer)),
+      const Size.square(14),
+    );
+    final track = tester.getSize(
+      find
+          .descendant(
+            of: find.byType(Slider),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    expect(track.height, 4);
+
+    await pump(
+      tester,
+      Slider(value: 50, onChanged: (_) {}, semanticLabel: 'volume'),
+    );
+    expect(
+      tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(Slider),
+                  matching: find.byType(DecoratedBox),
+                )
+                .first,
+          )
+          .height,
+      6,
+    );
+  });
+
+  testWidgets('invalid fills and rings in danger, alone or from a Field', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      Slider(value: 50, onChanged: (_) {}, semanticLabel: 'volume'),
+    );
+    final colors = colorsOf(tester);
+    expect(bars(tester), [colors.borderNeutral, colors.bgPrimarySolid]);
+
+    final semantics = tester.ensureSemantics();
+    for (final fromField in [false, true]) {
+      final slider = Slider(
+        key: ValueKey(fromField),
+        value: 50,
+        invalid: !fromField,
+        onChanged: (_) {},
+        semanticLabel: 'volume',
+      );
+      await pump(
+        tester,
+        fromField ? Field(invalid: true, children: [slider]) : slider,
+      );
+      expect(bars(tester), [
+        colors.borderNeutral,
+        colors.bgDangerSolid,
+      ], reason: 'from field $fromField');
+      expect(
+        find.semantics.byLabel('volume').evaluate().single.validationResult,
+        SemanticsValidationResult.invalid,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(thumbRing(tester), [
+        BoxShadow(
+          color: colors.borderDangerStrong.withValues(
+            alpha: colors.borderDangerStrong.a * 0.4,
+          ),
+          spreadRadius: 3,
+        ),
+      ]);
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('a disabled Field blocks the slider and dims it once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final changes = <double>[];
+    await pump(
+      tester,
+      Field(disabled: true, children: [Volume(changes: changes)]),
+    );
+    expect([
+      for (final opacity in tester.widgetList<Opacity>(
+        find.ancestor(
+          of: find.byType(GestureDetector).first,
+          matching: find.byType(Opacity),
+        ),
+      ))
+        opacity.opacity,
+    ], unorderedEquals([1, 0.5]));
+    await tester.tapAt(at(tester, 0.8));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    expect(changes, isEmpty);
+    expect(FocusManager.instance.primaryFocus, isA<FocusScopeNode>());
+    final data = find.semantics
+        .byLabel('volume')
+        .evaluate()
+        .single
+        .getSemanticsData();
+    expect(data.flagsCollection.isEnabled, Tristate.isFalse);
+    expect(data.hasAction(SemanticsAction.increase), isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('reduced motion shows the ring and bubble without animating', (
+    tester,
+  ) async {
+    for (final reduced in [false, true]) {
+      await pump(
+        tester,
+        MediaQuery(
+          data: MediaQueryData(disableAnimations: reduced),
+          child: Slider(value: 50, onChanged: (_) {}, semanticLabel: 'volume'),
+        ),
+      );
+      final duration = reduced ? Duration.zero : IdsMotion.fast;
+      expect(
+        tester
+            .widget<AnimatedContainer>(find.byType(AnimatedContainer))
+            .duration,
+        duration,
+        reason: 'reduced $reduced',
+      );
+      expect(
+        tester.widget<AnimatedOpacity>(find.byType(AnimatedOpacity)).duration,
+        duration,
+        reason: 'reduced $reduced',
+      );
+    }
   });
 }

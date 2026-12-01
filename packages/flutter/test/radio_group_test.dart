@@ -1,5 +1,7 @@
-import 'dart:ui' show CheckedState, Tristate;
+import 'dart:ui'
+    show CheckedState, PointerDeviceKind, SemanticsValidationResult, Tristate;
 
+import 'package:flutter/rendering.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart' hide RadioGroup;
 import 'package:flutter_test/flutter_test.dart';
@@ -95,6 +97,22 @@ Finder circle(Plan plan) =>
 bool checked(WidgetTester tester, Plan plan) =>
     tester.getSemantics(radio(plan)).flagsCollection.isChecked ==
     CheckedState.isTrue;
+
+ShapeDecoration look(WidgetTester tester, Plan plan) =>
+    tester.widget<AnimatedContainer>(circle(plan)).decoration!
+        as ShapeDecoration;
+
+Color edgeOf(WidgetTester tester, Plan plan) =>
+    (look(tester, plan).shape as CircleBorder).side.color;
+
+IdsColors colorsOf(WidgetTester tester) =>
+    IdsProvider.of(tester.element(circle(Plan.free))).colors;
+
+double opacityOf(WidgetTester tester, Plan plan) => tester
+    .widget<Opacity>(
+      find.descendant(of: radio(plan), matching: find.byType(Opacity)).first,
+    )
+    .opacity;
 
 bool focused(WidgetTester tester, Plan plan) =>
     Focus.of(tester.element(circle(plan))).hasPrimaryFocus;
@@ -402,6 +420,84 @@ void main() {
     expect(node.hasPrimaryFocus, isFalse);
   });
 
+  testWidgets('a vertical group fills its width and the whole row presses', (
+    tester,
+  ) async {
+    final changes = <Plan>[];
+    await pump(tester, SizedBox(width: 300, child: Plans(changes: changes)));
+    expect(tester.getSize(find.byType(RadioGroup<Plan>)).width, 300);
+    expect(tester.getSize(radio(Plan.pro)).width, 300);
+    await tester.tapAt(
+      tester.getRect(radio(Plan.pro)).centerRight - const Offset(4, 0),
+    );
+    expect(changes, [Plan.pro]);
+
+    await pump(tester, const Row(children: [Plans()]));
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byType(RadioGroup<Plan>)).width, lessThan(300));
+  });
+
+  testWidgets('announces invalid and required on the group and its radios', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      const Field(required: true, invalid: true, children: [Plans()]),
+    );
+    final group = find.semantics.byLabel('구독 플랜').evaluate().single;
+    expect(group.validationResult, SemanticsValidationResult.invalid);
+    expect(group.flagsCollection.isRequired, Tristate.isTrue);
+    expect(
+      tester.getSemantics(radio(Plan.pro)).validationResult,
+      SemanticsValidationResult.invalid,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('a custom indicator takes the dot size and color', (
+    tester,
+  ) async {
+    late Color? color;
+    late double? size;
+    await pump(
+      tester,
+      RadioGroup<bool>(
+        value: true,
+        onChanged: (_) {},
+        children: [
+          Radio(
+            value: true,
+            semanticLabel: 'star',
+            indicator: Builder(
+              builder: (context) {
+                color = IconTheme.of(context).color;
+                size = IconTheme.of(context).size;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    final colors = IdsProvider.of(
+      tester.element(find.byType(Radio<bool>)),
+    ).colors;
+    expect(color, colors.textOnPrimarySolid);
+    expect(size, 8);
+    expect(
+      tester.getSize(
+        find
+            .descendant(
+              of: find.byType(AnimatedScale),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      ),
+      const Size.square(8),
+    );
+  });
+
   testWidgets('a Radio outside a RadioGroup is a mistake', (tester) async {
     await pump(tester, const Radio(value: Plan.free));
     expect(
@@ -412,5 +508,400 @@ void main() {
         'Radio<Plan> must be rendered inside a RadioGroup<Plan>.',
       ),
     );
+  });
+
+  testWidgets('a tiny invalid radio hands a custom indicator 6 and danger', (
+    tester,
+  ) async {
+    late Color? iconColor;
+    late Color? textColor;
+    late double? size;
+    await pump(
+      tester,
+      RadioGroup<bool>(
+        value: true,
+        onChanged: (_) {},
+        size: IdsSize.tiny,
+        invalid: true,
+        children: [
+          Radio(
+            value: true,
+            semanticLabel: 'star',
+            indicator: Builder(
+              builder: (context) {
+                iconColor = IconTheme.of(context).color;
+                textColor = DefaultTextStyle.of(context).style.color;
+                size = IconTheme.of(context).size;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+    final colors = IdsProvider.of(
+      tester.element(find.byType(Radio<bool>)),
+    ).colors;
+    expect(iconColor, colors.textOnDangerSolid);
+    expect(textColor, colors.textOnDangerSolid);
+    expect(size, 6);
+    expect(
+      tester.getSize(
+        find
+            .descendant(
+              of: find.byType(AnimatedScale),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      ),
+      const Size.square(6),
+    );
+  });
+
+  testWidgets('the dot of an unchecked radio is faded out at half size', (
+    tester,
+  ) async {
+    await pump(tester, const Plans());
+    AnimatedOpacity fade(Plan plan) => tester.widget<AnimatedOpacity>(
+      find.descendant(of: radio(plan), matching: find.byType(AnimatedOpacity)),
+    );
+    AnimatedScale scale(Plan plan) => tester.widget<AnimatedScale>(
+      find.descendant(of: radio(plan), matching: find.byType(AnimatedScale)),
+    );
+    expect(fade(Plan.pro).opacity, 0);
+    expect(scale(Plan.pro).scale, 0.5);
+    expect(fade(Plan.free).opacity, 1);
+    expect(scale(Plan.free).scale, 1);
+  });
+
+  testWidgets('reduced motion checks a radio in one frame', (tester) async {
+    await pump(
+      tester,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: const Plans(),
+        ),
+      ),
+    );
+    expect(
+      tester.widget<AnimatedContainer>(circle(Plan.pro)).duration,
+      Duration.zero,
+    );
+    await tester.tap(circle(Plan.pro));
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+    final colors = colorsOf(tester);
+    final drawn = tester.widget<DecoratedBox>(
+      find
+          .descendant(of: circle(Plan.pro), matching: find.byType(DecoratedBox))
+          .first,
+    );
+    expect((drawn.decoration as ShapeDecoration).color, colors.bgPrimarySolid);
+    expect(
+      tester
+          .widget<FadeTransition>(
+            find.descendant(
+              of: radio(Plan.pro),
+              matching: find.byType(FadeTransition),
+            ),
+          )
+          .opacity
+          .value,
+      1,
+    );
+    expect(
+      tester
+          .widget<ScaleTransition>(
+            find.descendant(
+              of: radio(Plan.free),
+              matching: find.byType(ScaleTransition),
+            ),
+          )
+          .scale
+          .value,
+      0.5,
+    );
+  });
+
+  testWidgets('hovering darkens the edge, and the soft fill too', (
+    tester,
+  ) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: const Offset(500, 500));
+
+    await pump(tester, const Plans());
+    final colors = colorsOf(tester);
+    final control = IdsProvider.of(
+      tester.element(circle(Plan.pro)),
+    ).componentColors;
+    await mouse.moveTo(tester.getCenter(circle(Plan.pro)));
+    await tester.pumpAndSettle();
+    expect(edgeOf(tester, Plan.pro), colors.textNeutral);
+    expect(look(tester, Plan.pro).color, control.bgControlOutline);
+
+    await mouse.moveTo(tester.getCenter(circle(Plan.free)));
+    await tester.pumpAndSettle();
+    expect(edgeOf(tester, Plan.pro), control.borderControlOutline);
+    expect(look(tester, Plan.free).color, colors.bgPrimarySolid);
+    expect(edgeOf(tester, Plan.free), colors.bgPrimarySolid);
+
+    await mouse.moveTo(const Offset(500, 500));
+    await pump(tester, const Plans(variant: RadioVariant.soft));
+    await mouse.moveTo(tester.getCenter(circle(Plan.pro)));
+    await tester.pumpAndSettle();
+    expect(edgeOf(tester, Plan.pro), colors.textNeutral);
+    expect(
+      look(tester, Plan.pro).color,
+      Color.lerp(
+        colors.bgNeutralSoft,
+        colors.textNeutralStrong,
+        IdsStateOpacity.hover,
+      ),
+    );
+  });
+
+  testWidgets('a disabled radio fades, refuses a press and says so', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final changes = <Plan>[];
+    await pump(tester, Plans(disabledPlan: Plan.pro, changes: changes));
+    expect(opacityOf(tester, Plan.pro), 0.5);
+    expect(opacityOf(tester, Plan.free), 1);
+    expect(
+      tester
+          .widget<MouseRegion>(
+            find
+                .descendant(
+                  of: radio(Plan.pro),
+                  matching: find.byType(MouseRegion),
+                )
+                .first,
+          )
+          .cursor,
+      SystemMouseCursors.forbidden,
+    );
+    expect(
+      tester.getSemantics(radio(Plan.pro)).flagsCollection.isEnabled,
+      Tristate.isFalse,
+    );
+
+    await tester.tap(circle(Plan.pro), warnIfMissed: false);
+    await tester.tap(find.text('pro'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(changes, isEmpty);
+    expect(checked(tester, Plan.free), isTrue);
+    expect(focused(tester, Plan.pro), isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('the label text and its gap follow the size', (tester) async {
+    Future<(TextStyle, double)> label(IdsSize size) async {
+      await pump(tester, Plans(size: size));
+      return (
+        DefaultTextStyle.of(tester.element(find.text('free'))).style,
+        tester.getTopLeft(find.text('free')).dx -
+            tester.getTopRight(circle(Plan.free)).dx,
+      );
+    }
+
+    final (standard, standardGap) = await label(IdsSize.standard);
+    final ids = IdsProvider.of(tester.element(circle(Plan.free)));
+    expect(
+      standard,
+      ids.textStyle(
+        IdsTypography.bodyB3Regular,
+        color: ids.colors.textNeutralStrong,
+      ),
+    );
+    expect(standardGap, 8);
+
+    final (tiny, tinyGap) = await label(IdsSize.tiny);
+    expect(
+      tiny,
+      ids.textStyle(
+        IdsTypography.captionC1Regular,
+        color: ids.colors.textNeutralStrong,
+      ),
+    );
+    expect(tinyGap, 6);
+  });
+
+  testWidgets('a focused invalid radio rings in danger', (tester) async {
+    await pump(tester, const Plans(initial: null, invalid: true));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(focused(tester, Plan.free), isTrue);
+    final colors = colorsOf(tester);
+    final danger = colors.borderDangerStrong;
+    expect(edgeOf(tester, Plan.free), danger);
+    final ring = look(tester, Plan.free).shadows!.single;
+    expect(ring.color, danger.withValues(alpha: danger.a * 0.4));
+    expect(ring.spreadRadius, 3);
+    expect(look(tester, Plan.pro).shadows, isEmpty);
+
+    await pump(tester, const Plans(key: ValueKey('valid'), initial: null));
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    final primary = colors.borderPrimaryStrong;
+    expect(edgeOf(tester, Plan.free), primary);
+    expect(
+      look(tester, Plan.free).shadows!.single.color,
+      primary.withValues(alpha: primary.a * 0.4),
+    );
+  });
+
+  testWidgets(
+    'on Apple platforms a radio is selected or hinted as not selected',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const Plans());
+      final chosen = tester.getSemantics(radio(Plan.free));
+      final other = tester.getSemantics(radio(Plan.pro));
+      expect(chosen.flagsCollection.isSelected, Tristate.isTrue);
+      expect(chosen.hint, isEmpty);
+      expect(other.flagsCollection.isSelected, Tristate.isFalse);
+      expect(other.hint, 'Not selected');
+      semantics.dispose();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
+  );
+
+  testWidgets(
+    'elsewhere a radio carries no selected flag and no hint',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const Plans());
+      for (final plan in [Plan.free, Plan.pro]) {
+        final node = tester.getSemantics(radio(plan));
+        expect(node.flagsCollection.isSelected, Tristate.none);
+        expect(node.hint, isEmpty);
+      }
+      semantics.dispose();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.windows,
+    }),
+  );
+
+  testWidgets('a read only group is announced as read only', (tester) async {
+    final semantics = tester.ensureSemantics();
+    SemanticsNode group() => find.semantics.byLabel('구독 플랜').evaluate().single;
+
+    await pump(tester, const Plans(readOnly: true));
+    expect(group().flagsCollection.isReadOnly, isTrue);
+
+    await pump(tester, const Plans());
+    expect(group().flagsCollection.isReadOnly, isFalse);
+    semantics.dispose();
+  });
+
+  testWidgets('Home and End move focus in a read only group but keep the '
+      'choice', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final changes = <Plan>[];
+    await pump(
+      tester,
+      Plans(initial: Plan.pro, readOnly: true, changes: changes),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused(tester, Plan.pro), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(focused(tester, Plan.team), isTrue);
+    expect(checked(tester, Plan.pro), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+    expect(focused(tester, Plan.free), isTrue);
+    expect(checked(tester, Plan.pro), isTrue);
+    expect(changes, isEmpty);
+    semantics.dispose();
+  });
+
+  testWidgets('an invalid Field draws its radios in danger', (tester) async {
+    await pump(tester, const Field(invalid: true, children: [Plans()]));
+    final colors = colorsOf(tester);
+    expect(edgeOf(tester, Plan.pro), colors.borderDangerStrong);
+    expect(look(tester, Plan.free).color, colors.bgDangerSolid);
+  });
+
+  testWidgets("a radio's own variant wins over the group's", (tester) async {
+    await pump(
+      tester,
+      RadioGroup<Plan>(
+        value: Plan.free,
+        onChanged: (_) {},
+        variant: RadioVariant.soft,
+        children: const [
+          Radio(value: Plan.free, semanticLabel: 'free'),
+          Radio(
+            value: Plan.pro,
+            variant: RadioVariant.outline,
+            semanticLabel: 'pro',
+          ),
+          Radio(value: Plan.team, semanticLabel: 'team'),
+        ],
+      ),
+    );
+    final colors = colorsOf(tester);
+    final control = IdsProvider.of(
+      tester.element(circle(Plan.pro)),
+    ).componentColors;
+    expect(look(tester, Plan.pro).color, control.bgControlOutline);
+    expect(edgeOf(tester, Plan.pro), control.borderControlOutline);
+    expect(look(tester, Plan.team).color, colors.bgNeutralSoft);
+    expect(edgeOf(tester, Plan.team).a, 0);
+  });
+
+  testWidgets('a wrapping row keeps 12 between its lines', (tester) async {
+    await pump(
+      tester,
+      const SizedBox(width: 100, child: Plans(orientation: Axis.horizontal)),
+    );
+    final free = tester.getRect(radio(Plan.free));
+    final pro = tester.getRect(radio(Plan.pro));
+    final team = tester.getRect(radio(Plan.team));
+    expect(pro.left, free.left);
+    expect(pro.top - free.bottom, 12);
+    expect(team.top - pro.bottom, 12);
+  });
+
+  testWidgets('Home and End follow reading order in right to left', (
+    tester,
+  ) async {
+    final changes = <Plan>[];
+    await pump(
+      tester,
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: Plans(orientation: Axis.horizontal, changes: changes),
+      ),
+    );
+    expect(
+      tester.getCenter(radio(Plan.team)).dx,
+      lessThan(tester.getCenter(radio(Plan.free)).dx),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused(tester, Plan.free), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(focused(tester, Plan.team), isTrue);
+    expect(checked(tester, Plan.team), isTrue);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+    expect(focused(tester, Plan.free), isTrue);
+    expect(changes, [Plan.team, Plan.free]);
   });
 }

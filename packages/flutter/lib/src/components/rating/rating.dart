@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsValidationResult;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +10,28 @@ import '../../../tokens/ids_enums.dart';
 import '../../interaction/interactive.dart';
 import '../../layout/spaced_wrap.dart';
 import '../field/field.dart';
+
+class RatingItemState {
+  const RatingItemState({
+    required this.index,
+    required this.fill,
+    required this.value,
+    required this.previewValue,
+    required this.disabled,
+    required this.readOnly,
+    required this.invalid,
+  });
+
+  final int index;
+  final double fill;
+  final double value;
+  final double? previewValue;
+  final bool disabled;
+  final bool readOnly;
+  final bool invalid;
+
+  double get itemValue => index + 1.0;
+}
 
 class Rating extends StatefulWidget {
   const Rating({
@@ -20,9 +44,12 @@ class Rating extends StatefulWidget {
     this.size,
     this.readOnly = false,
     this.invalid = false,
+    this.required = false,
     this.getValueLabel,
     this.semanticLabel,
     this.itemBuilder,
+    this.focusNode,
+    this.autofocus = false,
   }) : assert(max > 0, 'Rating: max must be a positive integer.'),
        assert(step == 1 || step == 0.5, 'Rating: step must be 1 or 0.5.');
 
@@ -34,9 +61,13 @@ class Rating extends StatefulWidget {
   final IdsSize? size;
   final bool readOnly;
   final bool invalid;
+  final bool required;
   final String Function(double value, int max)? getValueLabel;
   final String? semanticLabel;
-  final Widget Function(BuildContext context, int index)? itemBuilder;
+  final Widget Function(BuildContext context, RatingItemState item)?
+  itemBuilder;
+  final FocusNode? focusNode;
+  final bool autofocus;
 
   @override
   State<Rating> createState() => _RatingState();
@@ -51,10 +82,13 @@ class _RatingState extends State<Rating> {
   static const _previewOpacity = 0.5;
   static const _disabledOpacity = 0.5;
 
-  final _node = FocusNode();
+  final _ownNode = FocusNode();
   double? _hover;
   double? _pressed;
+  bool _focused = false;
   Field? _field;
+
+  FocusNode get _node => widget.focusNode ?? _ownNode;
 
   bool get _enabled => widget.onChanged != null && !(_field?.disabled ?? false);
 
@@ -69,15 +103,43 @@ class _RatingState extends State<Rating> {
   double get _current => _normalize(widget.value);
 
   @override
+  void initState() {
+    super.initState();
+    _warn(null);
+  }
+
+  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _field = Field.maybeOf(context);
   }
 
   @override
+  void didUpdateWidget(Rating oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _warn(oldWidget);
+  }
+
+  @override
   void dispose() {
-    _node.dispose();
+    _ownNode.dispose();
     super.dispose();
+  }
+
+  void _warn(Rating? old) {
+    if (!kDebugMode) return;
+    final value = widget.value;
+    final outside = value.isFinite && (value < 0 || value > widget.max);
+    if (outside &&
+        (old == null || old.value != value || old.max != widget.max)) {
+      debugPrint('[IDS] Rating: value must be between 0 and max.');
+    }
+    final unnamed = !widget.readOnly && widget.semanticLabel == null;
+    final wasUnnamed =
+        old != null && !old.readOnly && old.semanticLabel == null;
+    if (unnamed && !wasUnnamed) {
+      debugPrint('[IDS] Rating: add a semanticLabel so it has a name.');
+    }
   }
 
   void _choose(double score) {
@@ -122,6 +184,7 @@ class _RatingState extends State<Rating> {
     };
     if (target == null) return KeyEventResult.ignored;
     _choose(target);
+    _preview(null);
     return KeyEventResult.handled;
   }
 
@@ -149,6 +212,7 @@ class _RatingState extends State<Rating> {
     final hover = _interactive ? _hover : null;
     final shown = hover ?? current;
     final interactive = _interactive;
+    final required = widget.required || (_field?.required ?? false);
 
     List<Widget> items({required bool focused}) => [
       for (var index = 0; index < widget.max; index++)
@@ -161,7 +225,18 @@ class _RatingState extends State<Rating> {
           empty: empty,
           glow: focused && !custom ? glow : null,
           glyph: switch (widget.itemBuilder) {
-            final builder? => (context) => builder(context, index),
+            final builder? => (context) => builder(
+              context,
+              RatingItemState(
+                index: index,
+                fill: (shown - index).clamp(0.0, 1.0),
+                value: current,
+                previewValue: hover,
+                disabled: !_enabled,
+                readOnly: widget.readOnly,
+                invalid: invalid,
+              ),
+            ),
             null => null,
           },
           onHover: interactive
@@ -203,6 +278,12 @@ class _RatingState extends State<Rating> {
         container: true,
         slider: true,
         label: name,
+        focusable: _enabled,
+        focused: _focused,
+        isRequired: required,
+        validationResult: invalid
+            ? SemanticsValidationResult.invalid
+            : SemanticsValidationResult.none,
         value: _valueLabel(current),
         increasedValue: _valueLabel(_normalize(current + step)),
         decreasedValue: _valueLabel(_normalize(current - step)),
@@ -211,6 +292,7 @@ class _RatingState extends State<Rating> {
         enabled: _enabled,
         child: ExcludeSemantics(
           child: MouseRegion(
+            cursor: _enabled ? MouseCursor.defer : SystemMouseCursors.forbidden,
             onExit: (_) => _preview(null),
             child: Focus(
               canRequestFocus: false,
@@ -218,9 +300,11 @@ class _RatingState extends State<Rating> {
               onKeyEvent: _key,
               onFocusChange: (focused) {
                 if (!focused) _preview(null);
+                if (focused != _focused) setState(() => _focused = focused);
               },
               child: Interactive(
                 focusNode: _node,
+                autofocus: widget.autofocus,
                 disabled: !_enabled,
                 onPressed: () {
                   final score = _pressed;

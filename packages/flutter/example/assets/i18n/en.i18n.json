@@ -290,7 +290,11 @@
         "Dragging the bar moves the content.",
         "Pressing the track moves a page toward the press."
       ],
-      "notice": "Notice"
+      "notice": "Notice",
+      "guide": "Guide",
+      "terms": "Terms",
+      "cities": "Cities",
+      "city": "City {number}"
     },
     "table": {
       "members": "Members",
@@ -331,7 +335,14 @@
       "sales": "Sales",
       "cost": "Cost",
       "profit": "Profit",
-      "month": "Month {month}"
+      "month": "Month {month}",
+      "longList": "Long list",
+      "number": "No.",
+      "score": "Score",
+      "student": "Student {number}",
+      "selectedRows": "Selected row",
+      "stripedCurrent": "Stripes and the current row",
+      "alignment": "Alignment"
     },
     "accordion": {
       "faqs": [
@@ -469,26 +480,30 @@
       "showAChoiceThatCannotChange": "When read only, the choice does not change. Arrow keys still move focus between radios."
     },
     "slider": {
-      "chooseARange": "Slider.range with RangeValues draws a range slider with two thumbs. The thumbs never pass each other.",
+      "chooseARange": "Slider.range with RangeValues draws a range slider with two thumbs. The thumbs never cross and stay minStepsBetweenThumbs steps apart. Screen readers read the same limit for how far each thumb can go.",
       "saveWhenTheDragEnds": "Hang saves and requests on onChangeEnd. Pressing anywhere on the track brings the nearest thumb and keeps dragging it. While dragging only onChanged runs, and on release onChangeEnd runs once.",
       "labelTheSteps": "A SliderMark inside SliderMarks draws a tick and a label at its value. formatLabel makes the label, and a child given to SliderMark replaces it. SliderMarks alone draws a tick at every step.",
-      "showTheValueWhileDragging": "The bubble above the thumb shows the value from formatLabel while the pointer is over it, while dragging and while it has keyboard focus.",
+      "showTheValueWhileDragging": "The bubble above the thumb shows the value from formatLabel while the pointer is over it, while dragging and while it has keyboard focus. To drop it, return null from valueLabelBuilder.",
       "nameEachThumb": "The thumbs of a range slider read as \"Start\" and \"End\" by default. thumbSemanticLabels renames them, and semanticLabel names the group.",
       "placeItVertically": "With orientation Axis.vertical it fills the parent's height and the bottom is the minimum. The up and down arrows change the value."
     },
     "rating": {
-      "pickHalfPoints": "With step 0.5, the leading half of a star is .5 and the trailing half is 1. The arrow keys move by half a point.",
+      "pickHalfPoints": "With step 0.5, the leading half of a star is .5 and the trailing half is 1. The arrow keys move by half a point. One more step down from the first star gives 0.",
       "previewTheScoreOnHover": "Hovering fills up to that score and reports it through onHover. The value changes only on press. Touch picks the score on press.",
       "showAnAverageScore": "readOnly draws a picture that cannot be changed. Screen readers read the name and score at once, and focus does not stop on it.",
       "changeTheGlyph": "The widget itemBuilder returns becomes the shape of every place. index lets each place have its own shape."
     },
     "scrollArea": {
       "fadeTheEdgesThatHideContent": "fade fades only the edges with more content. At the top the top is sharp, scrolling down fades it, and reaching the end sharpens the bottom.",
-      "drawALineOnceTheTopIsHidden": "Scrolling inside a ScrollArea bubbles up as a ScrollNotification, so a NotificationListener can read the position. Here a line appears under the header once content is hidden above. It marks the edge without fade."
+      "drawALineOnceTheTopIsHidden": "Scrolling inside a ScrollArea bubbles up as a ScrollNotification, so a NotificationListener can read the position. Here a line appears under the header once content is hidden above. It marks the edge without fade.",
+      "readLongTextWithTheKeyboard": "When it overflows and nothing inside takes focus, the ScrollArea becomes a Tab stop. Once inside, the arrows move 50px, PageUp, PageDown and Space move 87.5% of the visible height, and Home and End go to either end.",
+      "putAScrollbarOnTheStartSide": "The vertical bar is declared before the content, so it sits on the start (left) side, and the horizontal bar after it, so it sits at the bottom. With both bars declared, it scrolls both ways without an orientation.",
+      "scrollAListboxItself": "Put the app’s own ListView in a ScrollAreaViewport and that list scrolls while the ScrollArea only draws the bars. The list keeps its controller and its lazy building."
     },
     "table": {
       "selectARowOnPress": "A row with onPressed lightens under the pointer and presses anywhere. A selected row is painted primary soft. Keyboard and screen reader users reach the same action through a button in the row.",
-      "scrollAWideTable": "A wide table scrolls sideways. A TableHead in the body is a row header."
+      "scrollAWideTable": "A wide table scrolls sideways. With nothing focusable inside, the scroll area becomes a Tab stop and the arrow keys move it. A TableHead in the body is a row header.",
+      "pinTheHeaderWhileScrolling": "When the wrapping widget limits the height, the table scrolls inside it and the header row stays on top. ScrollArea draws the scrollbar."
     },
     "accordion": {
       "openOneSectionAtATime": "Only one section opens at a time. Opening another closes the open one, and pressing the open one again closes it.",
@@ -555,7 +570,11 @@
     },
     "scrollArea": {
       "variantSize": "hover shows while the pointer is over it or it scrolls, auto while it overflows, always with its track. none draws no bar.",
-      "fade": "Only the edges with more content are faded. The fade grows with the hidden distance and stops at 24px for standard and 16px for tiny."
+      "fade": "Only the edges with more content are faded. The fade grows with the hidden distance and stops at 24px for standard and 16px for tiny. Every row here starts away from both ends.",
+      "placement": "A bar declared after the content takes its default place (end, bottom); one declared before it takes the opposite side (start, top)."
+    },
+    "accordion": {
+      "composition": "indicatorPlacement decides where the chevron sits: before the title with start, at the end by default."
     }
   }
 }
