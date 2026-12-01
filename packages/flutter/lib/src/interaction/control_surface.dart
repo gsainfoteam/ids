@@ -168,15 +168,24 @@ controlSurface(
   };
 
   final (background, foreground) = switch ((toggle, state.pressed, variant)) {
+    (true, true, IdsVariant.transparent) => (
+      _transparent,
+      switch (scheme) {
+        IdsColorScheme.primary => colors.textPrimary,
+        IdsColorScheme.secondary => colors.textSecondary,
+        IdsColorScheme.tertiary => colors.textTertiary,
+        IdsColorScheme.neutral => colors.textNeutralStrong,
+        _ => roles.quiet,
+      },
+    ),
+    (true, false, IdsVariant.transparent) => (
+      _transparent,
+      colors.textNeutralStrong,
+    ),
     (true, false, _) => (quietBackground, roles.quiet),
     (true, true, IdsVariant.ghost || IdsVariant.outline) => (
       status ? roles.softHover : colors.bgNeutralSoftHover,
       status ? roles.onSoft : colors.textOnSurface,
-    ),
-    (true, true, IdsVariant.soft) => (roles.soft, roles.onSoft),
-    (true, true, IdsVariant.solid || IdsVariant.glossy) => (
-      roles.fill,
-      roles.onFill,
     ),
     (_, _, IdsVariant.solid) => (
       active

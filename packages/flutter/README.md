@@ -404,6 +404,13 @@ ToggleGroup<String>.multiple(
 )
 ```
 
+## IconToggle
+
+`IconToggle`은 `Toggle`과 같은 눌림 상태를 가진 정사각형 아이콘 버튼이다.
+`semanticLabel` 또는 아이콘의 접근성 이름을 제공한다. `IconToggle.builder`로
+눌림 상태에 따라 아이콘을 바꿀 수 있고, `ToggleGroup` 안에서는 `value`로
+그룹의 선택을 따른다.
+
 ## IconButton
 
 `IconButton`은 정사각형 아이콘 버튼입니다. `semanticLabel`로 버튼의 목적을 전달하며
