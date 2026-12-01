@@ -535,15 +535,6 @@
       "long": "A very long label that has to be cut with an ellipsis",
       "reset": "Bring the tags back"
     },
-    "breadcrumb": {
-      "label": "Path",
-      "home": "Home",
-      "docs": "Docs",
-      "components": "Components",
-      "navigation": "Navigation",
-      "forms": "Forms",
-      "page": "Breadcrumb"
-    },
     "pagination": {
       "label": "Pages",
       "showing": "Showing page",
@@ -658,11 +649,6 @@
       "removeATag": "onRemove adds a close button. Backspace and Delete remove the chip when it has focus. The parent decides what happens to the list.",
       "markAStatusWithADot": "A Chip with no children is a dot. Give it semanticLabel so assistive technology reads the status."
     },
-    "breadcrumb": {
-      "collapseALongPath": "maxItems keeps the first crumb and the tail and folds the middle into an ellipsis. Pressing it shows the hidden crumbs in place.",
-      "useYourOwnSeparator": "Place BreadcrumbSeparator between the items to replace the automatic chevrons.",
-      "addAnIconToALink": "A link takes any child, so an icon and text can sit together."
-    },
     "pagination": {
       "moveThroughALongList": "Pass page and onPageChange to keep the page yourself. The arrow keys, Home and End move between pages and keep focus on the current one.",
       "addFirstAndLastButtons": "Put your own parts in children: PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext and PaginationLast.",
@@ -736,9 +722,6 @@
     "chip": {
       "states": "Selected, removable, interactive and disabled chips side by side.",
       "size": "standard is 22px high and tiny is 18px."
-    },
-    "breadcrumb": {
-      "ellipsis": "There is no Menu yet, so the hidden crumbs open in place instead of a popup."
     },
     "pagination": {
       "variant": "variant draws the current page. Every other page is ghost."

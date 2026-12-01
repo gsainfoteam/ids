@@ -25,7 +25,6 @@ export 'src/components/aspect_ratio/aspect_ratio.dart';
 export 'src/components/avatar/avatar.dart';
 export 'src/components/avatar_group/avatar_group.dart';
 export 'src/components/badge/badge.dart';
-export 'src/components/breadcrumb/breadcrumb.dart';
 export 'src/components/button/button.dart';
 export 'src/components/button_group/button_group.dart';
 export 'src/components/card/card.dart';
