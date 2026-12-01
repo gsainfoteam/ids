@@ -37,7 +37,7 @@ void main() {
     ]) {
       await pumpButton(
         tester,
-        IdsButton(
+        Button(
           onPressed: press,
           size: size,
           leading: const Icon(Icons.add),
@@ -46,7 +46,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final button = tester.getRect(find.byType(IdsButton));
+      final button = tester.getRect(find.byType(Button));
       final labelFinder = find.text('Add');
       final label = tester.getRect(labelFinder);
       final icon = tester.getRect(find.byIcon(Icons.add));
@@ -71,7 +71,7 @@ void main() {
         width: 280,
         child: SizedBox(
           width: double.infinity,
-          child: IdsButton(
+          child: Button(
             onPressed: () => presses++,
             child: const Text('Save'),
           ),
@@ -79,7 +79,7 @@ void main() {
       ),
     );
 
-    final button = tester.getRect(find.byType(IdsButton));
+    final button = tester.getRect(find.byType(Button));
     expect(button.size, const Size(280, 36));
     expect(tester.getCenter(find.text('Save')), button.center);
     await tester.tapAt(button.centerRight.translate(-8, 0));
@@ -90,7 +90,7 @@ void main() {
     tester,
   ) async {
     final surface = find.descendant(
-      of: find.byType(IdsButton),
+      of: find.byType(Button),
       matching: find.byType(AnimatedContainer),
     );
     ShapeDecoration decoration() =>
@@ -104,7 +104,7 @@ void main() {
 
     await pumpButton(
       tester,
-      const IdsButton(
+      const Button(
         onPressed: press,
         colorScheme: IdsColorScheme.danger,
         child: Text('Delete'),
@@ -113,7 +113,7 @@ void main() {
     final lightColors = IdsProvider.of(tester.element(surface)).colors;
     final rest = background();
     expect(rest, lightColors.bgDangerSolid);
-    final center = tester.getCenter(find.byType(IdsButton));
+    final center = tester.getCenter(find.byType(Button));
     await mouse.moveTo(center);
     await tester.pumpAndSettle();
     expect(background(), lightColors.bgDangerHover);
@@ -125,7 +125,7 @@ void main() {
 
     await pumpButton(
       tester,
-      const IdsButton(
+      const Button(
         onPressed: press,
         variant: IdsVariant.outline,
         colorScheme: IdsColorScheme.danger,
@@ -146,7 +146,7 @@ void main() {
     );
     await pumpButton(
       tester,
-      const IdsButton(
+      const Button(
         onPressed: press,
         variant: IdsVariant.glossy,
         child: Text('Delete'),
@@ -172,7 +172,7 @@ void main() {
         StatefulBuilder(
           builder: (context, setState) {
             update = setState;
-            return IdsButton(
+            return Button(
               onPressed: () => setState(() {
                 presses++;
                 saving = true;
@@ -181,13 +181,13 @@ void main() {
               disabled: saving,
               busy: saving,
               focusableWhenDisabled: true,
-              leading: saving ? const IdsSpinner(decorative: true) : null,
+              leading: saving ? const Spinner(decorative: true) : null,
               child: Text(saving ? 'Saving' : 'Save'),
             );
           },
         ),
       );
-      final button = find.byType(IdsButton);
+      final button = find.byType(Button);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       expect(focus.hasPrimaryFocus, isTrue);
@@ -202,7 +202,7 @@ void main() {
       await tester.pump();
       expect(presses, 1);
       expect(focus.hasPrimaryFocus, isTrue);
-      expect(find.byType(IdsSpinner), findsOneWidget);
+      expect(find.byType(Spinner), findsOneWidget);
       final data = tester.getSemantics(button).getSemanticsData();
       expect(data.label, 'Saving');
       expect(data.flagsCollection.isButton, isTrue);
@@ -227,14 +227,14 @@ void main() {
     (tester) async {
       final disabledFocus = FocusNode();
       addTearDown(disabledFocus.dispose);
-      final states = <IdsInteractiveState>[];
+      final states = <InteractiveState>[];
       await pumpButton(
         tester,
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            IdsButton(focusNode: disabledFocus, child: const Text('Disabled')),
-            IdsButton.builder(
+            Button(focusNode: disabledFocus, child: const Text('Disabled')),
+            Button.builder(
               onPressed: press,
               onInteractionChange: states.add,
               builder: (_, state) =>

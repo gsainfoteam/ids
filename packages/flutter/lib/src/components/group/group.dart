@@ -2,11 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
-import '../divider/ids_divider.dart';
+import '../divider/divider.dart';
 
 @immutable
-class IdsGroupData {
-  const IdsGroupData({
+class GroupData {
+  const GroupData({
     required this.orientation,
     required this.attached,
     this.size,
@@ -18,7 +18,7 @@ class IdsGroupData {
 
   @override
   bool operator ==(Object other) =>
-      other is IdsGroupData &&
+      other is GroupData &&
       other.orientation == orientation &&
       other.attached == attached &&
       other.size == size;
@@ -27,8 +27,8 @@ class IdsGroupData {
   int get hashCode => Object.hash(orientation, attached, size);
 }
 
-class IdsGroup extends StatelessWidget {
-  const IdsGroup({
+class Group extends StatelessWidget {
+  const Group({
     super.key,
     this.orientation = Axis.horizontal,
     this.attached = true,
@@ -45,7 +45,7 @@ class IdsGroup extends StatelessWidget {
 
   static const _gap = 8.0;
 
-  static IdsGroupData? maybeOf(BuildContext context) =>
+  static GroupData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_IdsGroupScope>()?.data;
 
   @override
@@ -63,7 +63,7 @@ class IdsGroup extends StatelessWidget {
       explicitChildNodes: true,
       label: semanticLabel,
       child: _IdsGroupScope(
-        data: IdsGroupData(
+        data: GroupData(
           orientation: orientation,
           attached: attached,
           size: size ?? maybeOf(context)?.size,
@@ -76,21 +76,21 @@ class IdsGroup extends StatelessWidget {
   }
 }
 
-class IdsGroupSeparator extends StatelessWidget {
-  const IdsGroupSeparator({super.key});
+class GroupSeparator extends StatelessWidget {
+  const GroupSeparator({super.key});
 
   static const _spacedLength = 20.0;
   static const _spacedTinyLength = 16.0;
 
   @override
   Widget build(BuildContext context) {
-    final group = IdsGroup.maybeOf(context);
+    final group = Group.maybeOf(context);
     assert(
       group != null,
-      'IdsGroupSeparator must be rendered inside an IdsGroup.',
+      'GroupSeparator must be rendered inside an Group.',
     );
     final horizontalGroup = group!.orientation == Axis.horizontal;
-    final divider = IdsDivider(
+    final divider = Divider(
       orientation: horizontalGroup ? Axis.vertical : Axis.horizontal,
     );
     if (group.attached) return divider;
@@ -111,7 +111,7 @@ class IdsGroupSeparator extends StatelessWidget {
 class _IdsGroupScope extends InheritedWidget {
   const _IdsGroupScope({required this.data, required super.child});
 
-  final IdsGroupData data;
+  final GroupData data;
 
   @override
   bool updateShouldNotify(_IdsGroupScope old) => old.data != data;

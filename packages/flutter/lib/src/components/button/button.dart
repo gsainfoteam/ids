@@ -6,10 +6,10 @@ import '../../../tokens/ids_motion.dart';
 import '../../../tokens/ids_typography.dart';
 import '../../../tokens/ids_sizes.dart';
 import '../../interaction/control_surface.dart';
-import '../../interaction/ids_interactive.dart';
+import '../../interaction/interactive.dart';
 
-class IdsButton extends StatelessWidget {
-  const IdsButton({
+class Button extends StatelessWidget {
+  const Button({
     super.key,
     required Widget this.child,
     this.onPressed,
@@ -27,9 +27,9 @@ class IdsButton extends StatelessWidget {
     this.onInteractionChange,
   }) : builder = null;
 
-  const IdsButton.builder({
+  const Button.builder({
     super.key,
-    required Widget Function(BuildContext, IdsInteractiveState) this.builder,
+    required Widget Function(BuildContext, InteractiveState) this.builder,
     this.onPressed,
     this.leading,
     this.trailing,
@@ -46,7 +46,7 @@ class IdsButton extends StatelessWidget {
   }) : child = null;
 
   final Widget? child;
-  final Widget Function(BuildContext, IdsInteractiveState)? builder;
+  final Widget Function(BuildContext, InteractiveState)? builder;
   final VoidCallback? onPressed;
   final Widget? leading;
   final Widget? trailing;
@@ -59,7 +59,7 @@ class IdsButton extends StatelessWidget {
   final FocusNode? focusNode;
   final bool autofocus;
   final String? semanticLabel;
-  final ValueChanged<IdsInteractiveState>? onInteractionChange;
+  final ValueChanged<InteractiveState>? onInteractionChange;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +97,7 @@ class IdsButton extends StatelessWidget {
               : isDisabled
               ? SystemMouseCursors.forbidden
               : SystemMouseCursors.click,
-          child: IdsInteractive(
+          child: Interactive(
             onPressed: onPressed,
             disabled: isDisabled,
             focusableWhenDisabled: focusableWhenDisabled,

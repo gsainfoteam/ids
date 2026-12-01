@@ -11,7 +11,7 @@ final buttonUseCases = [
     builder: (context) => themed(
       context,
       Center(
-        child: IdsButton(
+        child: Button(
           variant: context.knobs.object.dropdown(
             label: 'variant',
             options: IdsVariant.values,
@@ -42,7 +42,7 @@ final buttonUseCases = [
     builder: (context) => themed(
       context,
       Center(
-        child: IdsButton(
+        child: Button(
           onPressed: () {},
           child: Text(context.strings.demo.buttonSample.save),
         ),
@@ -69,7 +69,7 @@ final buttonUseCases = [
                 children: [
                   SizedBox(width: 70, child: Text(scheme.name)),
                   for (final variant in IdsVariant.values)
-                    IdsButton(
+                    Button(
                       variant: variant,
                       colorScheme: scheme,
                       onPressed: () {},
@@ -86,7 +86,7 @@ final buttonUseCases = [
                 children: [
                   SizedBox(width: 70, child: Text(size.name)),
                   for (final variant in IdsVariant.values)
-                    IdsButton(
+                    Button(
                       size: size,
                       variant: variant,
                       onPressed: () {},
@@ -97,20 +97,20 @@ final buttonUseCases = [
             const Text('Icons'),
             for (final size in IdsSize.values)
               galleryRow(size.name, [
-                IdsButton(
+                Button(
                   size: size,
                   leading: const Icon(Icons.add),
                   onPressed: () {},
                   child: Text(context.strings.demo.buttonSample.newPost),
                 ),
-                IdsButton(
+                Button(
                   size: size,
                   variant: IdsVariant.soft,
                   trailing: const Icon(Icons.arrow_forward),
                   onPressed: () {},
                   child: Text(context.strings.demo.buttonSample.next),
                 ),
-                IdsButton(
+                Button(
                   size: size,
                   variant: IdsVariant.outline,
                   leading: const Icon(Icons.file_upload_outlined),
@@ -118,7 +118,7 @@ final buttonUseCases = [
                   onPressed: () {},
                   child: Text(context.strings.demo.buttonSample.export),
                 ),
-                IdsButton(
+                Button(
                   size: size,
                   variant: IdsVariant.ghost,
                   colorScheme: IdsColorScheme.danger,
@@ -130,7 +130,7 @@ final buttonUseCases = [
             const Text('States'),
             galleryRow('disabled', [
               for (final variant in IdsVariant.values)
-                IdsButton(
+                Button(
                   variant: variant,
                   disabled: true,
                   child: Text(variant.name),
@@ -138,27 +138,27 @@ final buttonUseCases = [
             ]),
             galleryRow('loading', [
               for (final variant in IdsVariant.values)
-                IdsButton(
+                Button(
                   variant: variant,
                   disabled: true,
                   busy: true,
-                  leading: const IdsSpinner(decorative: true),
+                  leading: const Spinner(decorative: true),
                   child: Text(context.strings.demo.buttonSample.saving),
                 ),
-              IdsButton(
+              Button(
                 size: IdsSize.tiny,
                 disabled: true,
                 busy: true,
-                leading: IdsSpinner(decorative: true),
+                leading: Spinner(decorative: true),
                 child: Text(context.strings.demo.buttonSample.saving),
               ),
             ]),
             galleryRow('asChild · navigation', [
-              IdsButton(
+              Button(
                 onPressed: () => openGalleryLink(context),
                 child: Text(context.strings.demo.buttonSample.link),
               ),
-              IdsButton(
+              Button(
                 variant: IdsVariant.outline,
                 disabled: true,
                 child: Text(context.strings.demo.buttonSample.disabledLink),
@@ -167,7 +167,7 @@ final buttonUseCases = [
             const Text('Full width'),
             SizedBox(
               width: double.infinity,
-              child: IdsButton(
+              child: Button(
                 leading: const Icon(Icons.check),
                 onPressed: () {},
                 child: Text(context.strings.demo.buttonSample.confirm),
@@ -202,12 +202,12 @@ class _SaveButtonState extends State<_SaveButton> {
   }
 
   @override
-  Widget build(BuildContext context) => IdsButton(
+  Widget build(BuildContext context) => Button(
     onPressed: _save,
     disabled: _saving,
     busy: _saving,
     focusableWhenDisabled: true,
-    leading: _saving ? const IdsSpinner(decorative: true) : null,
+    leading: _saving ? const Spinner(decorative: true) : null,
     child: Text(
       _saving
           ? context.strings.demo.buttonSample.saving

@@ -63,7 +63,7 @@ class ShowcaseSection extends StatelessWidget {
               ),
             Padding(
               padding: EdgeInsets.only(top: ids.dimension(4)),
-              child: const IdsDivider(decorative: true),
+              child: const Divider(decorative: true),
             ),
           ],
         ),

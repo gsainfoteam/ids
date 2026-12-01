@@ -51,7 +51,7 @@ class ProviderPreview extends StatelessWidget {
                       Text(
                         'Text scale: ${MediaQuery.textScalerOf(context).scale(16) / 16}',
                       ),
-                      IdsLabel(
+                      Label(
                         required: true,
                         child: Text(
                           'IDS sans: ${context.strings.demo.specimen}',
@@ -68,8 +68,8 @@ class ProviderPreview extends StatelessWidget {
                       for (final family in IdsColorRoles.families)
                         FamilySwatch(family: family, colors: colors),
                       Text(ids.messages.commonLoading),
-                      const IdsSpinner(),
-                      const IdsDivider(),
+                      const Spinner(),
+                      const Divider(),
                       Text(ids.messages.commonClose),
                     ],
                   ),
@@ -188,7 +188,7 @@ class ScopePreview extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
         children: [
-          IdsLabel(child: Text(name)),
+          Label(child: Text(name)),
           Text(
             '${ids.theme.primary == blue ? 'Blue' : 'Purple'} / ${ids.resolvedMode.name}',
             style: ids.textStyle(

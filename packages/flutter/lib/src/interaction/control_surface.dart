@@ -5,7 +5,7 @@ import '../../theme/ids_resolved_theme.dart';
 import '../../tokens/ids_color_roles.dart';
 import '../color/oklch.dart';
 import '../../tokens/ids_enums.dart';
-import 'ids_interactive.dart';
+import 'interactive.dart';
 
 import 'control_color_states.dart';
 
@@ -154,7 +154,7 @@ controlSurface(
   IdsResolvedTheme theme,
   IdsVariant variant,
   IdsColorScheme scheme,
-  IdsInteractiveState state,
+  InteractiveState state,
 ) {
   final colors = theme.colors;
   final roles = _controlColors(colors, scheme);

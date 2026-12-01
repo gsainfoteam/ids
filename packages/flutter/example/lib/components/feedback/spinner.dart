@@ -10,7 +10,7 @@ final spinner = WidgetbookComponent(
   useCases: [
     WidgetbookUseCase(
       name: 'Playground',
-      builder: (context) => IdsSpinner(
+      builder: (context) => Spinner(
         size: context.knobs.objectOrNull.segmented(
           label: 'size',
           description: context.strings.notes.spinner.size,
@@ -22,7 +22,7 @@ final spinner = WidgetbookComponent(
         decorative: context.knobs.boolean(label: 'decorative'),
       ),
     ),
-    WidgetbookUseCase(name: 'Usage', builder: (context) => const IdsSpinner()),
+    WidgetbookUseCase(name: 'Usage', builder: (context) => const Spinner()),
     WidgetbookUseCase(
       name: 'Gallery',
       builder: (context) {
@@ -34,19 +34,19 @@ final spinner = WidgetbookComponent(
               children: [
                 const ShowcaseRow(
                   label: 'auto',
-                  children: [IdsSpinner(decorative: true)],
+                  children: [Spinner(decorative: true)],
                 ),
                 for (final size in IdsSize.values)
                   ShowcaseRow(
                     label: size.name,
-                    children: [IdsSpinner(size: size, decorative: true)],
+                    children: [Spinner(size: size, decorative: true)],
                   ),
                 ShowcaseRow(
                   label: 'IconTheme 32',
                   children: [
                     IconTheme.merge(
                       data: const IconThemeData(size: 32),
-                      child: const IdsSpinner(decorative: true),
+                      child: const Spinner(decorative: true),
                     ),
                   ],
                 ),
@@ -58,14 +58,14 @@ final spinner = WidgetbookComponent(
               children: [
                 const ShowcaseRow(
                   label: 'textNeutralStrong',
-                  children: [IdsSpinner(decorative: true)],
+                  children: [Spinner(decorative: true)],
                 ),
                 ShowcaseRow(
                   label: 'textPrimary',
                   children: [
                     IconTheme.merge(
                       data: IconThemeData(color: ids.colors.textPrimary),
-                      child: const IdsSpinner(decorative: true),
+                      child: const Spinner(decorative: true),
                     ),
                   ],
                 ),
@@ -83,7 +83,7 @@ final spinner = WidgetbookComponent(
                           data: IconThemeData(
                             color: ids.colors.textOnPrimarySolid,
                           ),
-                          child: const IdsSpinner(decorative: true),
+                          child: const Spinner(decorative: true),
                         ),
                       ),
                     ),
@@ -110,7 +110,7 @@ final spinner = WidgetbookComponent(
             child: Row(
               spacing: ids.dimension(8),
               children: [
-                const IdsSpinner(decorative: true),
+                const Spinner(decorative: true),
                 Text(context.strings.demo.spinner.loadingList, style: style),
               ],
             ),
@@ -128,7 +128,7 @@ final spinnerChecks = WidgetbookComponent(
       name: 'Reduced motion pulses instead of turning',
       builder: (context) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: const IdsSpinner(size: IdsSize.standard),
+        child: const Spinner(size: IdsSize.standard),
       ),
     ),
   ],

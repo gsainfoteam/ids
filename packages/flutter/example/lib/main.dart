@@ -18,7 +18,7 @@ final directories = <WidgetbookNode>[
       WidgetbookFolder(
         name: 'Action',
         children: [
-          WidgetbookComponent(name: 'IdsButton', useCases: buttonUseCases),
+          WidgetbookComponent(name: 'Button', useCases: buttonUseCases),
         ],
       ),
       WidgetbookFolder(name: 'Form', children: [field]),
