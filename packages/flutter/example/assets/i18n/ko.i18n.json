@@ -479,6 +479,84 @@
       "thisWeek": "이번 주",
       "thisMonth": "이번 달",
       "passwordAndAccountClosure": "비밀번호와 탈퇴"
+    },
+    "switchControl": {
+      "airplaneMode": "비행기 모드",
+      "notifications": "알림",
+      "marketing": "마케팅 메일",
+      "email": "이메일 알림",
+      "push": "푸시 알림",
+      "terms": "약관 동의",
+      "sound": "소리",
+      "muted": "음소거"
+    },
+    "textArea": {
+      "label": "메시지",
+      "placeholder": "메시지를 입력하세요",
+      "sample": "빠른 답변 고마워요. 오늘 밤에 슬라이드를 보낼게요.",
+      "long": "첫째 줄\n둘째 줄\n셋째 줄\n넷째 줄\n다섯째 줄\n여섯째 줄\n일곱째 줄\n여덟째 줄",
+      "error": "한 문장 이상 적어 주세요.",
+      "bold": "굵게",
+      "attach": "첨부"
+    },
+    "passwordField": {
+      "label": "비밀번호",
+      "placeholder": "비밀번호를 입력하세요",
+      "sample": "correct horse battery",
+      "capsLock": "Caps Lock이 켜져 있습니다",
+      "error": "8자 이상 입력하세요.",
+      "showing": "보이는 중",
+      "hidden": "숨김"
+    },
+    "numberField": {
+      "label": "수량",
+      "placeholder": "숫자를 입력하세요",
+      "price": "가격",
+      "percent": "불투명도",
+      "ratio": "비율"
+    },
+    "alert": {
+      "title": "변경 사항을 저장했습니다",
+      "description": "계정에 백업해 두었습니다.",
+      "warningTitle": "저장 공간이 거의 찼습니다",
+      "warningDescription": "공간을 비우거나 요금제를 올려 주세요.",
+      "undo": "실행 취소",
+      "viewPlan": "요금제 보기",
+      "dismiss": "닫기",
+      "reopen": "알림 다시 보기"
+    },
+    "chip": {
+      "design": "디자인",
+      "engineering": "개발",
+      "research": "리서치",
+      "product": "기획",
+      "online": "온라인",
+      "starred": "즐겨찾기",
+      "long": "줄임표로 잘려야 할 만큼 아주 긴 이름표 글",
+      "reset": "태그 되돌리기"
+    },
+    "pagination": {
+      "label": "페이지",
+      "showing": "현재 페이지",
+      "of": "/"
+    },
+    "marquee": {
+      "label": "파트너",
+      "items": [
+        "에이콤",
+        "글로벡스",
+        "이니텍",
+        "엄브렐라",
+        "훌리",
+        "스타크"
+      ],
+      "headlines": [
+        "모든 브랜치에서 빌드가 통과했습니다",
+        "새 버전이 나왔습니다",
+        "문서가 새 주소로 옮겨졌습니다",
+        "디자인 토큰이 동기화되었습니다"
+      ],
+      "news": "최신 소식"
     }
   },
   "examples": {
@@ -555,6 +633,50 @@
       "showACardWhileItLoads": "loading이면 자식은 보이지 않고 포커스와 스크린 리더에서 빠집니다. 끝나면 구조는 그대로라 화면이 밀리지 않고 자식이 다시 만들어지지 않습니다.",
       "holdTheHeightOfText": "text 모양은 글자 스타일의 줄 높이 한 칸마다 1em 막대를 그립니다. 그래서 글이 들어와도 높이가 같습니다.",
       "loadAList": "목록은 행 모양을 합성해 그리고, 끝나면 실제 Item으로 바꿉니다. 불러오는 중이라는 알림은 Spinner나 앱의 상태 문구가 한 번 맡습니다."
+    },
+    "switchControl": {
+      "turnASettingOnOrOff": "새 값은 onCheckedChange로 받아 상태에 둡니다. checked를 넘기면 부모가 값을 정합니다.",
+      "labelItWithAField": "스위치 위에 FieldLabel을 둡니다. 라벨이 스크린 리더에 스위치의 이름이 됩니다.",
+      "showAnIconInTheThumb": "SwitchThumb은 child를 받습니다. 아이콘은 손잡이 색을 따라갑니다.",
+      "reportAnInvalidSwitch": "invalid는 트랙을 danger 색으로 그립니다. required는 스위치가 켜질 때까지 Form을 막습니다."
+    },
+    "textArea": {
+      "showHowManyCharactersAreLeft": "maxLength는 한도에서 입력을 막습니다. bottom에 TextAreaCount를 두면 글자 수를 보이고, 한도에 가까워지면 남은 수를 읽어 줍니다.",
+      "limitHowTallItGrows": "글이 늘면 rows에서 maxRows까지 영역이 커집니다. 그 뒤로는 안에서 스크롤됩니다.",
+      "addAToolbar": "top과 bottom은 위젯을 받습니다. 각각 글과 선으로 나뉜 막대를 그립니다.",
+      "reportAnInvalidValue": "required는 글이 생길 때까지 Form을 막습니다. 오류는 영역 아래에 나옵니다.",
+      "letPeopleResizeIt": "resize로 손잡이를 고릅니다. vertical은 높이, horizontal은 너비, both는 모서리 손잡이입니다. 끌거나 방향키(Shift는 큰 걸음, Home과 End는 한계)로 조절하고, 두 번 누르거나 Enter로 되돌리고, 끄는 중 Escape로 취소합니다."
+    },
+    "passwordField": {
+      "controlTheVisibility": "visible과 onVisibleChange를 넘기면 상태를 직접 들고 있을 수 있습니다. 다른 컨트롤에서 보이게 하는 경우가 그렇습니다.",
+      "warnWhenCapsLockIsOn": "capsLockLabel을 주면 Caps Lock이 켜져 있고 필드에 포커스가 있는 동안 표시가 나옵니다. 스크린 리더는 이 문구를 한 번 읽습니다.",
+      "validateOnSubmit": "폼이 저장될 때마다 글자가 다시 가려집니다. 제출 뒤에 비밀번호가 화면에 남지 않습니다."
+    },
+    "numberField": {
+      "keepAQuantityBetweenLimits": "min과 max가 값을 묶고, step은 입력한 값을 눈금에 맞춥니다. 방향키는 한 단계, Shift는 열 배, Alt는 십분의 일, Page Up·Down은 열 배, Home·End는 한계로 이동합니다.",
+      "stepByATenth": "0.1 단계는 세 번 누르면 0.30000000000000004가 아니라 0.3이 됩니다. 단계 버튼을 누르고 있으면 반복합니다.",
+      "formatACurrency": "NumberFormat을 넘기면 값을 원하는 형식으로 보이고 읽습니다. 입력은 로케일의 형식을 따릅니다.",
+      "putTheButtonsOnBothSides": "leading에 NumberFieldDecrement, trailing에 NumberFieldIncrement를 두면 더하기·빼기 배치가 됩니다."
+    },
+    "alert": {
+      "announceAStatus": "warning과 danger 알림은 바로 읽어 줍니다. 나머지는 스크린 리더가 쉴 때 읽습니다.",
+      "letPeopleDismissIt": "AlertClose를 더하면 버튼이나 Escape 키로 알림을 닫을 수 있습니다. open과 onOpenChange를 넘기면 상태를 직접 들고 있습니다.",
+      "offerANextStep": "AlertActions 안에 버튼을 둡니다. 줄이 좁으면 글 아래로 줄바꿈됩니다."
+    },
+    "chip": {
+      "pickTags": "Chip에 onSelectedChange(또는 selected)를 주면 토글이 됩니다. 선택된 칩은 colorScheme 색으로 채워집니다.",
+      "removeATag": "onRemove는 닫기 버튼을 더합니다. 포커스가 있을 때 Backspace와 Delete로도 칩을 지웁니다. 목록은 부모가 정합니다.",
+      "markAStatusWithADot": "children이 없는 Chip은 점입니다. semanticLabel을 주면 보조 기술이 상태를 읽습니다."
+    },
+    "pagination": {
+      "moveThroughALongList": "page와 onPageChange를 넘기면 페이지를 직접 들고 있습니다. 방향키, Home, End로 페이지를 옮기고 포커스는 현재 페이지에 남습니다.",
+      "addFirstAndLastButtons": "children에 PaginationFirst, PaginationPrevious, PaginationLink, PaginationNext, PaginationLast를 직접 놓습니다.",
+      "showFewerPages": "siblingCount와 boundaryCount는 현재 페이지 옆과 양 끝에 보이는 페이지 수를 정합니다."
+    },
+    "marquee": {
+      "scrollALogoStrip": "띠에는 접근성 이름을 줍니다. 한 번 더 반복해 이음새가 없고, 포인터나 포커스가 올라가면 멈춥니다.",
+      "letPeoplePauseIt": "children에 MarqueePause를 두면 재생·일시 정지 버튼이 생깁니다. playing과 onPlayingChange를 넘기면 상태를 직접 들고 있습니다.",
+      "runItVertically": "up과 down은 세로로 흐릅니다. 흐를 높이가 있어야 합니다."
     }
   },
   "notes": {
@@ -602,6 +724,36 @@
       "text": "줄마다 그 글자 스타일의 줄 높이 한 칸에 1em 막대를 그립니다. 여러 줄이면 마지막 줄은 60%입니다.",
       "composition": "카드와 목록 행은 모양을 합성해서 만듭니다.",
       "wrapping": "loading이면 자식의 크기 그대로 칠하고, 끝나면 같은 구조에서 자식이 보입니다."
+    },
+    "switchControl": {
+      "thumb": "켜지면 손잡이가 글의 끝 쪽에 놓입니다. 오른쪽에서 왼쪽으로 쓰는 글에서는 왼쪽으로 갑니다."
+    },
+    "textArea": {
+      "rows": "영역은 rows줄에서 시작해 글이 늘면 maxRows까지 커집니다.",
+      "bars": "top과 bottom은 children이 있을 때만 막대를 그립니다.",
+      "resize": "auto는 글에 맞춰 커지고 none은 rows에 머뭅니다. vertical, horizontal, both에서만 손잡이를 그립니다."
+    },
+    "passwordField": {
+      "toggle": "토글은 비밀번호 표시 문구로 이름이 붙은 IconToggle입니다. Tab 순서에서는 빠져 있어 필드의 자리를 지킵니다."
+    },
+    "numberField": {
+      "stepper": "leading과 trailing이 없으면 끝에 겹쳐진 NumberFieldStepper가 그려집니다.",
+      "bounds": "min과 max를 벗어난 값은 입력하는 동안 필드를 invalid로 표시합니다. 필드를 벗어나면 범위 안으로 돌아옵니다."
+    },
+    "alert": {
+      "icon": "아이콘은 colorScheme을 따릅니다. neutral은 AlertIcon을 더하지 않으면 없습니다.",
+      "variants": "solid와 soft는 테마 색을 입습니다. outline과 ghost는 중립이고 아이콘과 제목에만 색을 줍니다."
+    },
+    "chip": {
+      "states": "선택됨, 지울 수 있음, 누를 수 있음, 비활성 칩을 나란히 둡니다.",
+      "size": "standard는 높이 22px, tiny는 18px입니다."
+    },
+    "pagination": {
+      "variant": "variant는 현재 페이지를 그립니다. 나머지 페이지는 ghost입니다."
+    },
+    "marquee": {
+      "reduced": "동작 줄이기가 켜져 있으면 움직이지 않습니다. 항목은 줄바꿈되어 가운데에 모이고 일시 정지 버튼도 그리지 않습니다.",
+      "speed": "slow는 초당 25, normal은 50, fast는 100픽셀입니다. pixelsPerSecond로 직접 정합니다."
     }
   }
 }

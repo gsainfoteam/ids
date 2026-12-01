@@ -22,6 +22,7 @@ class Button extends StatelessWidget implements IdsGroupedControl {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.selected,
     this.onInteractionChange,
   }) : builder = null;
 
@@ -40,6 +41,7 @@ class Button extends StatelessWidget implements IdsGroupedControl {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.selected,
     this.onInteractionChange,
   }) : child = null;
 
@@ -57,6 +59,7 @@ class Button extends StatelessWidget implements IdsGroupedControl {
   final FocusNode? focusNode;
   final bool autofocus;
   final String? semanticLabel;
+  final bool? selected;
   final ValueChanged<InteractiveState>? onInteractionChange;
 
   @override
@@ -74,6 +77,7 @@ class Button extends StatelessWidget implements IdsGroupedControl {
     focusNode: focusNode,
     autofocus: autofocus,
     semanticLabel: semanticLabel,
+    selected: selected,
     onInteractionChange: onInteractionChange,
     child: child,
   );
