@@ -19,3 +19,5 @@ their sizes and colors from the Figma file.
   with a prefix.
 - `Accordion` and `Accordion.multiple` open sections with a height animation and keep their
   content's state while closed.
+- `EmptyActions` no longer wraps its last action when its parent sizes it to its content
+  (an `IntrinsicWidth` or a table column); its spacing is now counted in that width.

@@ -8,6 +8,7 @@ import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
 import '../../../tokens/ids_typography.dart';
 import '../../layout/covering_image.dart';
+import '../../layout/spaced_wrap.dart';
 
 enum EmptyVariant { outline, soft, ghost }
 
@@ -259,7 +260,7 @@ class EmptyActions extends StatelessWidget {
     final spacing = ids.dimension(_spacing);
     return Padding(
       padding: EdgeInsets.only(top: ids.dimension(_gaps[scope.size]!)),
-      child: Wrap(
+      child: SpacedWrap(
         spacing: spacing,
         runSpacing: spacing,
         alignment: scope.align == EmptyAlign.center

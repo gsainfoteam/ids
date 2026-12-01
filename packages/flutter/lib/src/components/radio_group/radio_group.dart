@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart' as widgets show RadioGroup;
 
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
+import '../../layout/spaced_wrap.dart';
 import '../radio/radio.dart';
 import '../radio/radio_group_scope.dart';
 
@@ -117,7 +118,7 @@ class _RadioGroupState<T> extends State<RadioGroup<T>> {
                 spacing: ids.dimension(_gap),
                 children: widget.children,
               ),
-              Axis.horizontal => Wrap(
+              Axis.horizontal => SpacedWrap(
                 spacing: ids.dimension(_inlineGap),
                 runSpacing: ids.dimension(_gap),
                 crossAxisAlignment: WrapCrossAlignment.center,

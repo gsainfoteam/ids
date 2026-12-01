@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/src/layout/spaced_wrap.dart';
 
 import 'test_theme.dart';
 
@@ -68,7 +69,7 @@ Future<void> pump(
 );
 
 Finder item(int index) => find
-    .descendant(of: find.byType(Wrap), matching: find.byType(Listener))
+    .descendant(of: find.byType(SpacedWrap), matching: find.byType(Listener))
     .at(index);
 
 Offset half(WidgetTester tester, int index, {required bool start}) {
@@ -103,7 +104,7 @@ void main() {
       Score(key: const ValueKey('rtl'), step: 0.5, changes: changes),
       direction: TextDirection.rtl,
     );
-    final rect = tester.getRect(find.byType(Wrap));
+    final rect = tester.getRect(find.byType(SpacedWrap));
     await tester.tapAt(Offset(rect.right - 2, rect.center.dy));
     expect(changes, [0.5]);
   });
@@ -160,11 +161,14 @@ void main() {
   testWidgets('read only and disabled ratings do not change', (tester) async {
     final changes = <double>[];
     await pump(tester, Score(readOnly: true, changes: changes));
-    await tester.tap(find.byType(Wrap), warnIfMissed: false);
+    await tester.tap(find.byType(SpacedWrap), warnIfMissed: false);
     await pump(tester, Score(enabled: false, changes: changes));
-    await tester.tap(find.byType(Wrap), warnIfMissed: false);
+    await tester.tap(find.byType(SpacedWrap), warnIfMissed: false);
     expect(
-      find.descendant(of: find.byType(Wrap), matching: find.byType(Listener)),
+      find.descendant(
+        of: find.byType(SpacedWrap),
+        matching: find.byType(Listener),
+      ),
       findsNothing,
     );
     expect(changes, isEmpty);
@@ -182,13 +186,13 @@ void main() {
     await pump(tester, const Score(initial: 3));
     expect(tester.getSize(item(0)), const Size.square(28));
     expect(tester.getTopLeft(item(1)).dx - tester.getTopRight(item(0)).dx, 6);
-    expect(tester.getSize(find.byType(Wrap)).height, 44);
+    expect(tester.getSize(find.byType(SpacedWrap)).height, 44);
     expect(find.byType(Icon), findsNothing);
 
     int glows() => tester
         .widgetList<CustomPaint>(
           find.descendant(
-            of: find.byType(Wrap),
+            of: find.byType(SpacedWrap),
             matching: find.byType(CustomPaint),
           ),
         )
@@ -198,6 +202,38 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pump();
     expect(glows(), resting + 5);
+  });
+
+  testWidgets('a custom glyph reads the empty and filled colors', (
+    tester,
+  ) async {
+    final drawn = <Color?>[];
+    late IdsColors colors;
+    await pump(
+      tester,
+      Builder(
+        builder: (context) {
+          colors = IdsProvider.of(context).colors;
+          return Rating(
+            value: 1,
+            max: 2,
+            onChanged: (_) {},
+            itemBuilder: (context, _) {
+              drawn.add(IconTheme.of(context).color);
+              return const SizedBox.expand();
+            },
+          );
+        },
+      ),
+    );
+    expect(drawn.toSet(), {colors.borderNeutralStrong, colors.bgPrimarySolid});
+  });
+
+  testWidgets('stays on one line in a parent that sizes to its content', (
+    tester,
+  ) async {
+    await pump(tester, const IntrinsicWidth(child: Score(initial: 3)));
+    expect(tester.getSize(find.byType(SpacedWrap)), const Size(164, 44));
   });
 
   testWidgets('pressing a star focuses the rating without a ring', (
@@ -215,7 +251,7 @@ void main() {
 
   testWidgets('stars sit in the middle of the control height', (tester) async {
     await pump(tester, const Score(initial: 3));
-    final box = tester.getRect(find.byType(Wrap));
+    final box = tester.getRect(find.byType(SpacedWrap));
     expect(tester.getRect(item(0)).center.dy, box.center.dy);
   });
 }

@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import '../../../theme/ids_provider.dart';
 import '../../../tokens/ids_enums.dart';
 import '../../interaction/interactive.dart';
+import '../../layout/spaced_wrap.dart';
 import '../field/field.dart';
 
 class Rating extends StatefulWidget {
@@ -159,7 +160,10 @@ class _RatingState extends State<Rating> {
           ),
           empty: empty,
           glow: focused && !custom ? glow : null,
-          glyph: widget.itemBuilder?.call(context, index),
+          glyph: switch (widget.itemBuilder) {
+            final builder? => (context) => builder(context, index),
+            null => null,
+          },
           onHover: interactive
               ? (position) => _preview(_scoreAt(index, position, item))
               : null,
@@ -172,7 +176,7 @@ class _RatingState extends State<Rating> {
 
     Widget row({bool focused = false}) => ConstrainedBox(
       constraints: BoxConstraints(minHeight: ids.dimension(_heights[size]!)),
-      child: Wrap(
+      child: SpacedWrap(
         spacing: ids.dimension(_gap),
         runSpacing: ids.dimension(_gap),
         runAlignment: WrapAlignment.center,
@@ -262,7 +266,7 @@ class _Item extends StatelessWidget {
   final Color filled;
   final Color empty;
   final Color? glow;
-  final Widget? glyph;
+  final WidgetBuilder? glyph;
   final ValueChanged<Offset>? onHover;
   final ValueChanged<Offset>? onDown;
   final VoidCallback onRelease;
@@ -281,7 +285,7 @@ class _Item extends StatelessWidget {
             )
           : IconTheme.merge(
               data: IconThemeData(color: color, size: size),
-              child: Center(child: custom),
+              child: Center(child: Builder(builder: custom)),
             ),
     );
 
