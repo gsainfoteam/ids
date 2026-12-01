@@ -1,3 +1,5 @@
+export 'package:intl/intl.dart' show NumberFormat;
+
 export 'messages/ids_messages.dart';
 
 export 'tokens/ids_enums.dart';
@@ -39,6 +41,7 @@ export 'src/components/item/item.dart';
 export 'src/components/kbd/kbd.dart';
 export 'src/components/label/label.dart';
 export 'src/components/skeleton/skeleton.dart';
+export 'src/components/number_field/number_field.dart';
 export 'src/components/password_field/password_field.dart';
 export 'src/components/spinner/spinner.dart';
 export 'src/components/switch/switch.dart';

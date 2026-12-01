@@ -507,6 +507,13 @@
       "error": "Use at least 8 characters.",
       "showing": "Showing",
       "hidden": "Hidden"
+    },
+    "numberField": {
+      "label": "Quantity",
+      "placeholder": "Enter a number",
+      "price": "Price",
+      "percent": "Opacity",
+      "ratio": "Ratio"
     }
   },
   "examples": {
@@ -600,6 +607,12 @@
       "controlTheVisibility": "Pass visible and onVisibleChange to keep the state yourself, for example to show it from another control.",
       "warnWhenCapsLockIsOn": "Give capsLockLabel and a mark appears while Caps Lock is on and the field has focus. Screen readers hear the label once.",
       "validateOnSubmit": "The text hides again whenever the form saves, so a password never stays on screen after submit."
+    },
+    "numberField": {
+      "keepAQuantityBetweenLimits": "min and max bound the value, and step snaps typed values to the grid. Arrow keys step, Shift steps ten times, Alt a tenth, Page Up and Down ten times, Home and End jump to the bounds.",
+      "stepByATenth": "A step of 0.1 lands on 0.3 after three presses, not 0.30000000000000004. Hold a step button to repeat.",
+      "formatACurrency": "Pass a NumberFormat to show and read the value your way. Typing follows the format of the locale.",
+      "putTheButtonsOnBothSides": "Put NumberFieldDecrement in leading and NumberFieldIncrement in trailing for a plus and minus layout."
     }
   },
   "notes": {
@@ -657,6 +670,10 @@
     },
     "passwordField": {
       "toggle": "The toggle is an IconToggle named by the Show password message. It is out of the Tab order so the field keeps its place."
+    },
+    "numberField": {
+      "stepper": "With no leading or trailing, a stacked NumberFieldStepper is drawn at the end.",
+      "bounds": "A value outside min and max marks the field invalid while you type. Leaving the field snaps it back."
     }
   }
 }

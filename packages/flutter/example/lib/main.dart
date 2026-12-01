@@ -25,6 +25,7 @@ import 'components/icon_toggle_usecase.dart';
 import 'components/tabs_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
+import 'components/form/number_field.dart';
 import 'components/form/password_field.dart';
 import 'components/form/switch.dart';
 import 'components/form/text_area.dart';
@@ -68,6 +69,7 @@ final directories = <WidgetbookNode>[
             useCases: checkboxGroupUseCases,
           ),
           field,
+          numberField,
           passwordField,
           switchControl,
           textArea,

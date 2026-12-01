@@ -507,6 +507,13 @@
       "error": "8자 이상 입력하세요.",
       "showing": "보이는 중",
       "hidden": "숨김"
+    },
+    "numberField": {
+      "label": "수량",
+      "placeholder": "숫자를 입력하세요",
+      "price": "가격",
+      "percent": "불투명도",
+      "ratio": "비율"
     }
   },
   "examples": {
@@ -600,6 +607,12 @@
       "controlTheVisibility": "visible과 onVisibleChange를 넘기면 상태를 직접 들고 있을 수 있습니다. 다른 컨트롤에서 보이게 하는 경우가 그렇습니다.",
       "warnWhenCapsLockIsOn": "capsLockLabel을 주면 Caps Lock이 켜져 있고 필드에 포커스가 있는 동안 표시가 나옵니다. 스크린 리더는 이 문구를 한 번 읽습니다.",
       "validateOnSubmit": "폼이 저장될 때마다 글자가 다시 가려집니다. 제출 뒤에 비밀번호가 화면에 남지 않습니다."
+    },
+    "numberField": {
+      "keepAQuantityBetweenLimits": "min과 max가 값을 묶고, step은 입력한 값을 눈금에 맞춥니다. 방향키는 한 단계, Shift는 열 배, Alt는 십분의 일, Page Up·Down은 열 배, Home·End는 한계로 이동합니다.",
+      "stepByATenth": "0.1 단계는 세 번 누르면 0.30000000000000004가 아니라 0.3이 됩니다. 단계 버튼을 누르고 있으면 반복합니다.",
+      "formatACurrency": "NumberFormat을 넘기면 값을 원하는 형식으로 보이고 읽습니다. 입력은 로케일의 형식을 따릅니다.",
+      "putTheButtonsOnBothSides": "leading에 NumberFieldDecrement, trailing에 NumberFieldIncrement를 두면 더하기·빼기 배치가 됩니다."
     }
   },
   "notes": {
@@ -657,6 +670,10 @@
     },
     "passwordField": {
       "toggle": "토글은 비밀번호 표시 문구로 이름이 붙은 IconToggle입니다. Tab 순서에서는 빠져 있어 필드의 자리를 지킵니다."
+    },
+    "numberField": {
+      "stepper": "leading과 trailing이 없으면 끝에 겹쳐진 NumberFieldStepper가 그려집니다.",
+      "bounds": "min과 max를 벗어난 값은 입력하는 동안 필드를 invalid로 표시합니다. 필드를 벗어나면 범위 안으로 돌아옵니다."
     }
   }
 }
