@@ -21,6 +21,8 @@ const b = SizedBox(key: Key('b'), width: 30, height: 36);
 Rect rectOf(WidgetTester tester, String key) =>
     tester.getRect(find.byKey(Key(key)));
 
+Widget _sizeText(BuildContext context) => Text(Group.sizeOf(context)!.name);
+
 void main() {
   testWidgets('attached children touch and share the tallest height', (
     tester,
@@ -31,7 +33,14 @@ void main() {
   });
 
   testWidgets('separated children keep 8px apart', (tester) async {
-    await pump(tester, const Group(attached: false, children: [a, b]));
+    await pump(
+      tester,
+      const Group(
+        children: [
+          Wrap(spacing: 8, children: [a, b]),
+        ],
+      ),
+    );
     expect(rectOf(tester, 'b').left, 48);
   });
 
@@ -59,45 +68,22 @@ void main() {
     expect(tester.getSize(find.byType(Divider)), const Size(40, 1));
   });
 
-  testWidgets('spaced separator is a short line centered in the gap', (
+  testWidgets('a wrapped separator defaults to the group control height', (
     tester,
   ) async {
     await pump(
       tester,
-      const Group(attached: false, children: [a, GroupSeparator(), b]),
-    );
-    final line = tester.getRect(find.byType(Divider));
-    expect(line.size, const Size(1, 20));
-    expect(line.left, 48);
-    expect(line.center.dy, rectOf(tester, 'b').center.dy);
-    expect(rectOf(tester, 'b').left, 57);
-
-    await pump(
-      tester,
       const Group(
-        attached: false,
         size: IdsSize.tiny,
-        children: [a, GroupSeparator(), b],
-      ),
-    );
-    expect(tester.getSize(find.byType(Divider)), const Size(1, 16));
-  });
-
-  testWidgets('vertical spaced separator is a short horizontal line', (
-    tester,
-  ) async {
-    await pump(
-      tester,
-      const Group(
-        orientation: Axis.vertical,
-        attached: false,
-        children: [a, GroupSeparator(), b],
+        children: [
+          Wrap(spacing: 8, children: [a, GroupSeparator(), b]),
+        ],
       ),
     );
     final line = tester.getRect(find.byType(Divider));
-    expect(line.size, const Size(20, 1));
-    expect(line.top, 28);
-    expect(line.center.dx, rectOf(tester, 'a').center.dx);
+    expect(line.size, const Size(1, 32));
+    expect(line.left, 48);
+    expect(rectOf(tester, 'b').left, 57);
   });
 
   testWidgets('a nested group takes the outer size', (tester) async {
@@ -106,11 +92,11 @@ void main() {
       const Group(
         size: IdsSize.tiny,
         children: [
-          Group(attached: false, children: [a, GroupSeparator(), b]),
+          Group(children: [Builder(builder: _sizeText)]),
         ],
       ),
     );
-    expect(tester.getSize(find.byType(Divider)), const Size(1, 16));
+    expect(find.text('tiny'), findsOneWidget);
   });
 
   testWidgets('separator outside a group fails', (tester) async {

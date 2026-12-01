@@ -310,6 +310,38 @@ export const BuildAToolbar: Story = {
   },
 };
 
+export const LabelledSeparator: Story = {
+  argTypes: { separator: { control: 'radio', options: ['semantic', 'decorative'] } },
+  args: { separator: 'semantic' },
+  parameters: {
+    docs: {
+      description: {
+        story: '구분선에 문구를 넣어 두 동작을 구분합니다. separator를 decorative로 설정하면 보조 기술에서 구분선을 숨깁니다.',
+      },
+    },
+  },
+  render: ({ separator }) => (
+    <ButtonGroup
+      orientation="vertical"
+      variant="outline"
+      separator={separator}
+      aria-label="파일 동작"
+    >
+      <Button>저장</Button>
+      <ButtonGroup.Separator>또는</ButtonGroup.Separator>
+      <Button>삭제</Button>
+    </ButtonGroup>
+  ),
+  play: async ({ args, canvas }) => {
+    await expect(canvas.getByText('또는')).toBeVisible();
+    if (args.separator === 'decorative') {
+      await expect(canvas.queryByRole('separator')).toBeNull();
+    } else {
+      await expect(canvas.getByRole('separator')).toHaveAttribute('aria-orientation', 'horizontal');
+    }
+  },
+};
+
 export const RightToLeft: Story = {
   tags: ['verification'],
   render: () => (

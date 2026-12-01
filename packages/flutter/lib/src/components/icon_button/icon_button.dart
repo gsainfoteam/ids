@@ -1,16 +1,18 @@
 import 'package:flutter/widgets.dart';
 
+import '../group/group.dart';
+
 import '../../../tokens/ids_enums.dart';
 import '../../interaction/button_control.dart';
 import '../../interaction/interactive.dart';
 
-class IconButton extends StatelessWidget {
+class IconButton extends StatelessWidget implements IdsGroupedControl {
   const IconButton({
     super.key,
     required Widget icon,
     this.onPressed,
-    this.variant = IdsVariant.ghost,
-    this.size = IdsSize.standard,
+    this.variant,
+    this.size,
     this.colorScheme = IdsColorScheme.primary,
     this.disabled = false,
     this.busy = false,
@@ -26,8 +28,8 @@ class IconButton extends StatelessWidget {
     super.key,
     required Widget Function(BuildContext, InteractiveState) icon,
     this.onPressed,
-    this.variant = IdsVariant.ghost,
-    this.size = IdsSize.standard,
+    this.variant,
+    this.size,
     this.colorScheme = IdsColorScheme.primary,
     this.disabled = false,
     this.busy = false,
@@ -42,8 +44,8 @@ class IconButton extends StatelessWidget {
   final Widget? _icon;
   final Widget Function(BuildContext, InteractiveState)? _builder;
   final VoidCallback? onPressed;
-  final IdsVariant variant;
-  final IdsSize size;
+  final IdsVariant? variant;
+  final IdsSize? size;
   final IdsColorScheme colorScheme;
   final bool disabled;
   final bool busy;
@@ -58,8 +60,8 @@ class IconButton extends StatelessWidget {
     builder: _builder,
     square: true,
     onPressed: onPressed,
-    variant: variant,
-    size: size,
+    variant: variant ?? Group.variantOf(context) ?? IdsVariant.ghost,
+    size: size ?? Group.sizeOf(context) ?? IdsSize.standard,
     colorScheme: colorScheme,
     disabled: disabled,
     busy: busy,
