@@ -107,9 +107,16 @@ final slider = WidgetbookComponent(
           label: 'values.end',
           initialValue: 70,
         );
-        final min = knobs.double.input(label: 'min', initialValue: 0);
+        final enteredMin = knobs.double.input(label: 'min', initialValue: 0);
         final enteredMax = knobs.double.input(label: 'max', initialValue: 100);
-        final max = enteredMax > min ? enteredMax : min + 1;
+        final (min, max) =
+            enteredMin.isFinite &&
+                enteredMax.isFinite &&
+                enteredMax > enteredMin
+            ? (enteredMin, enteredMax)
+            : enteredMin + 1 > enteredMin
+            ? (enteredMin, enteredMin + 1)
+            : (0.0, 100.0);
         final enteredStep = knobs.double.input(label: 'step', initialValue: 1);
         final step = enteredStep > 0 ? enteredStep : 1.0;
         double inside(double entered) =>

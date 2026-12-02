@@ -16,6 +16,7 @@ Widget _rating({
   bool required = false,
   bool autofocus = false,
   String? semanticLabel,
+  String Function(double value, int max)? getValueLabel,
   Widget Function(BuildContext context, RatingItemState item)? itemBuilder,
 }) => Controlled<double>(
   initial: initial,
@@ -30,6 +31,7 @@ Widget _rating({
     required: required,
     autofocus: autofocus,
     semanticLabel: semanticLabel,
+    getValueLabel: getValueLabel,
     itemBuilder: itemBuilder,
   ),
 );
@@ -84,6 +86,12 @@ final rating = WidgetbookComponent(
               label: 'semanticLabel',
               initialValue: context.strings.demo.rating.satisfaction,
             ),
+            getValueLabel: context.knobs.boolean(label: 'getValueLabel')
+                ? (value, max) => '${value.toStringAsFixed(1)} / $max'
+                : null,
+            itemBuilder: context.knobs.boolean(label: 'itemBuilder')
+                ? (_, _) => const Icon(Icons.favorite)
+                : null,
           ),
         );
       },
