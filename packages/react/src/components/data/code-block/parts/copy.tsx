@@ -37,7 +37,7 @@ export function CodeBlockCopy({ className, children, onClick, ...props }: CodeBl
     children ??
     (copied ? <CheckIcon aria-hidden="true" /> : <ClipboardDocumentIcon aria-hidden="true" />);
   const text = copied ? t('common.copied') : language;
-  const name = props['aria-label'] ?? (copied ? t('common.copied') : t('common.copy'));
+  const name = copied ? t('common.copied') : (props['aria-label'] ?? t('common.copy'));
   const textClass = text === undefined ? styles.status() : styles.language();
 
   return (

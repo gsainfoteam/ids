@@ -295,6 +295,22 @@ test('after copying, the visible text, the name and the announcement all say it 
   expect(writeText).toHaveBeenCalledWith(SAVE);
 });
 
+test('after copying, a custom name gives way to the copied text', async () => {
+  copyingSucceeds();
+  const screen = await render(
+    <CodeBlock language="bash">
+      {'pnpm install'}
+      <CodeBlock.Copy aria-label="명령어 복사" />
+    </CodeBlock>,
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'bash 명령어 복사', exact: true }));
+
+  await expect
+    .element(screen.getByRole('button', { name: '복사했습니다', exact: true }))
+    .toHaveTextContent('복사했습니다');
+});
+
 test('without the Clipboard API the language stays as text and there is no button', async () => {
   withoutClipboard();
   const screen = await render(<CodeBlock language="tsx">{SAVE}</CodeBlock>);
