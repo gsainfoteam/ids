@@ -23,7 +23,8 @@ their sizes and colors from the Figma file.
   thumb is grabbed by holding it for a moment, so quick swipes along the edge scroll the content.
 - `Table` lays out header, body and footer rows in its own grid: `colSpan` and `rowSpan` on
   cells, `columnWidths`, `current` rows, and a header that stays on top when the table scrolls
-  inside a bounded height. It wraps cell text before it scrolls sideways. Its parts share names
+  inside a bounded height. It wraps body cell text before it scrolls sideways, while header labels stay on one line, and Tab follows the rows in order. Its parts share names
   with Flutter's `Table`, `TableRow` and `TableCell`, so import one of them with a prefix.
 - `Accordion` and `Accordion.multiple` open sections with a height animation and keep their
-  content's state while closed.
+  content's state while closed. On the web a trigger reads as a button inside a heading, as
+  React's `<h3><button>` does.
