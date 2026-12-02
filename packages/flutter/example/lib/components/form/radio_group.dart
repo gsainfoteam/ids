@@ -43,6 +43,7 @@ class _Plans extends StatelessWidget {
       _Plan.team: strings.team,
     };
     return Controlled<_Plan?>(
+      key: ValueKey(initial),
       initial: initial,
       builder: (value, onChanged) => RadioGroup<_Plan>(
         value: value,
@@ -74,6 +75,12 @@ final radioGroup = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Playground',
       builder: (context) => _Plans(
+        initial: context.knobs.objectOrNull.segmented(
+          label: 'value',
+          options: _Plan.values,
+          initialOption: _Plan.free,
+          labelBuilder: (plan) => plan.name,
+        ),
         semanticLabel: context.knobs.stringOrNull(
           label: 'semanticLabel',
           initialValue: context.strings.demo.radioGroup.label,

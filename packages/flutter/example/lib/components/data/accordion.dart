@@ -99,7 +99,20 @@ final accordion = WidgetbookComponent(
           for (final (index, faq) in faqs.indexed)
             _item('$index', Text(faq.question), Text(faq.answer)),
         ];
+        final keys = [for (final item in items) item.value];
         final multiple = context.knobs.boolean(label: 'multiple');
+        final value = context.knobs.objectOrNull.segmented(
+          label: 'value',
+          options: keys,
+          initialOption: keys.first,
+        );
+        final values = context.knobs.iterable
+            .segmented(
+              label: 'values',
+              options: keys,
+              initialOption: [keys.first],
+            )
+            .toList();
         final variant = context.knobs.object.segmented(
           label: 'variant',
           options: AccordionVariant.values,
@@ -117,22 +130,25 @@ final accordion = WidgetbookComponent(
         final disabled = context.knobs.boolean(label: 'disabled');
         return ConstrainedBox(
           constraints: BoxConstraints(maxWidth: context.dimension(448)),
-          child: multiple
-              ? _multiple(
-                  initial: const ['0'],
-                  variant: variant,
-                  size: size,
-                  disabled: disabled,
-                  children: items,
-                )
-              : _single(
-                  initial: '0',
-                  collapsible: collapsible,
-                  variant: variant,
-                  size: size,
-                  disabled: disabled,
-                  children: items,
-                ),
+          child: KeyedSubtree(
+            key: ValueKey(multiple ? values.join(',') : value),
+            child: multiple
+                ? _multiple(
+                    initial: values,
+                    variant: variant,
+                    size: size,
+                    disabled: disabled,
+                    children: items,
+                  )
+                : _single(
+                    initial: value,
+                    collapsible: collapsible,
+                    variant: variant,
+                    size: size,
+                    disabled: disabled,
+                    children: items,
+                  ),
+          ),
         );
       },
     ),

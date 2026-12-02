@@ -34,6 +34,9 @@ final progress = WidgetbookComponent(
             options: ProgressColorScheme.values,
             labelBuilder: (scheme) => scheme.name,
           ),
+          getValueLabel: context.knobs.boolean(label: 'getValueLabel')
+              ? (value, max) => '${value.round()} / ${max.round()}'
+              : null,
           semanticLabel: context.knobs.stringOrNull(label: 'semanticLabel'),
           children: [
             ProgressLabel(child: Text(context.strings.demo.progress.uploading)),

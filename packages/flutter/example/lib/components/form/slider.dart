@@ -23,11 +23,13 @@ Widget _single({
   String? semanticLabel,
   SliderMarks? marks,
   bool autofocus = false,
+  ValueChanged<double>? onChangeEnd,
 }) => Controlled<double>(
   initial: initial,
   builder: (value, onChanged) => Slider(
     value: value,
     onChanged: enabled ? onChanged : null,
+    onChangeEnd: onChangeEnd,
     min: min,
     max: max,
     step: step,
@@ -46,17 +48,42 @@ Widget _single({
 
 Widget _range({
   RangeValues initial = const RangeValues(20, 70),
+  double min = 0,
+  double max = 100,
+  double step = 1,
   Axis orientation = Axis.horizontal,
   IdsSize? size,
+  bool enabled = true,
+  bool readOnly = false,
+  bool invalid = false,
+  double? largeStep,
+  String Function(double value)? formatLabel,
+  bool valueLabel = true,
   String? semanticLabel,
+  ({String start, String end})? thumbSemanticLabels,
+  int minStepsBetweenThumbs = 0,
+  SliderMarks? marks,
+  bool autofocus = false,
 }) => Controlled<RangeValues>(
   initial: initial,
   builder: (values, onChanged) => Slider.range(
     values: values,
-    onChanged: onChanged,
+    onChanged: enabled ? onChanged : null,
+    min: min,
+    max: max,
+    step: step,
     orientation: orientation,
     size: size,
+    readOnly: readOnly,
+    invalid: invalid,
+    largeStep: largeStep,
+    formatLabel: formatLabel,
+    valueLabelBuilder: valueLabel ? null : (context, value) => null,
     semanticLabel: semanticLabel,
+    thumbSemanticLabels: thumbSemanticLabels,
+    minStepsBetweenThumbs: minStepsBetweenThumbs,
+    marks: marks,
+    autofocus: autofocus,
   ),
 );
 
@@ -66,53 +93,123 @@ final slider = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Playground',
       builder: (context) {
-        final min = context.knobs.double.input(label: 'min', initialValue: 0);
-        final max = context.knobs.double.input(label: 'max', initialValue: 100);
-        final step = context.knobs.double.input(label: 'step', initialValue: 1);
+        final strings = context.strings.demo.slider;
+        final knobs = context.knobs;
+        final enteredValue = knobs.double.input(
+          label: 'value',
+          initialValue: 50,
+        );
+        final enteredStart = knobs.double.input(
+          label: 'values.start',
+          initialValue: 20,
+        );
+        final enteredEnd = knobs.double.input(
+          label: 'values.end',
+          initialValue: 70,
+        );
+        final min = knobs.double.input(label: 'min', initialValue: 0);
+        final enteredMax = knobs.double.input(label: 'max', initialValue: 100);
+        final max = enteredMax > min ? enteredMax : min + 1;
+        final enteredStep = knobs.double.input(label: 'step', initialValue: 1);
+        final step = enteredStep > 0 ? enteredStep : 1.0;
+        double inside(double entered) =>
+            entered.isFinite ? entered.clamp(min, max).toDouble() : min;
+        final value = inside(enteredValue);
+        final start = inside(enteredStart);
+        final end = inside(enteredEnd);
+        final values = RangeValues(
+          start < end ? start : end,
+          start < end ? end : start,
+        );
+        final orientation = knobs.object.segmented(
+          label: 'orientation',
+          options: Axis.values.reversed.toList(),
+          labelBuilder: (axis) => axis.name,
+        );
+        final size = knobs.objectOrNull.segmented(
+          label: 'size',
+          options: IdsSize.values,
+          labelBuilder: (size) => size.name,
+          defaultToNull: true,
+        );
+        final enabled = knobs.boolean(label: 'onChanged', initialValue: true);
+        final readOnly = knobs.boolean(label: 'readOnly');
+        final invalid = knobs.boolean(label: 'invalid');
+        final enteredLargeStep = knobs.doubleOrNull.input(
+          label: 'largeStep',
+          initialValue: null,
+        );
+        final largeStep = enteredLargeStep != null && enteredLargeStep > 0
+            ? enteredLargeStep
+            : null;
+        final formatLabel = knobs.boolean(label: 'formatLabel')
+            ? (double value) => '${value.round()}%'
+            : null;
+        final valueLabel = knobs.boolean(
+          label: 'valueLabelBuilder',
+          initialValue: true,
+        );
+        final marks = knobs.boolean(label: 'marks')
+            ? const SliderMarks()
+            : null;
+        final autofocus = knobs.boolean(label: 'autofocus');
+        final semanticLabel = knobs.stringOrNull(
+          label: 'semanticLabel',
+          initialValue: strings.volume,
+        );
+        final range = knobs.boolean(label: 'Slider.range');
+        final minStepsBetweenThumbs = knobs.int.slider(
+          label: 'minStepsBetweenThumbs',
+          initialValue: 0,
+          min: 0,
+          max: 10,
+        );
+        final thumbSemanticLabels = knobs.boolean(label: 'thumbSemanticLabels')
+            ? (start: strings.lowestPrice, end: strings.highestPrice)
+            : null;
         return Padding(
           padding: EdgeInsets.only(top: context.dimension(32)),
           child: SizedBox(
             width: context.dimension(320),
-            child: _single(
-              orientation: context.knobs.object.segmented(
-                label: 'orientation',
-                options: Axis.values.reversed.toList(),
-                labelBuilder: (axis) => axis.name,
-              ),
-              size: context.knobs.objectOrNull.segmented(
-                label: 'size',
-                options: IdsSize.values,
-                labelBuilder: (size) => size.name,
-                defaultToNull: true,
-              ),
-              enabled: context.knobs.boolean(
-                label: 'onChanged',
-                initialValue: true,
-              ),
-              readOnly: context.knobs.boolean(label: 'readOnly'),
-              invalid: context.knobs.boolean(label: 'invalid'),
-              min: min,
-              max: max > min ? max : min + 1,
-              step: step > 0 ? step : 1,
-              largeStep: context.knobs.doubleOrNull.input(
-                label: 'largeStep',
-                initialValue: null,
-              ),
-              formatLabel: context.knobs.boolean(label: 'formatLabel')
-                  ? (value) => '${value.round()}%'
-                  : null,
-              valueLabel: context.knobs.boolean(
-                label: 'valueLabelBuilder',
-                initialValue: true,
-              ),
-              marks: context.knobs.boolean(label: 'marks')
-                  ? const SliderMarks()
-                  : null,
-              autofocus: context.knobs.boolean(label: 'autofocus'),
-              semanticLabel: context.knobs.stringOrNull(
-                label: 'semanticLabel',
-                initialValue: context.strings.demo.slider.volume,
-              ),
+            child: KeyedSubtree(
+              key: ValueKey(range ? values : value),
+              child: range
+                  ? _range(
+                      initial: values,
+                      min: min,
+                      max: max,
+                      step: step,
+                      orientation: orientation,
+                      size: size,
+                      enabled: enabled,
+                      readOnly: readOnly,
+                      invalid: invalid,
+                      largeStep: largeStep,
+                      formatLabel: formatLabel,
+                      valueLabel: valueLabel,
+                      semanticLabel: semanticLabel,
+                      thumbSemanticLabels: thumbSemanticLabels,
+                      minStepsBetweenThumbs: minStepsBetweenThumbs,
+                      marks: marks,
+                      autofocus: autofocus,
+                    )
+                  : _single(
+                      initial: value,
+                      min: min,
+                      max: max,
+                      step: step,
+                      orientation: orientation,
+                      size: size,
+                      enabled: enabled,
+                      readOnly: readOnly,
+                      invalid: invalid,
+                      largeStep: largeStep,
+                      formatLabel: formatLabel,
+                      valueLabel: valueLabel,
+                      semanticLabel: semanticLabel,
+                      marks: marks,
+                      autofocus: autofocus,
+                    ),
             ),
           ),
         );
@@ -328,20 +425,18 @@ final slider = WidgetbookComponent(
           padding: EdgeInsets.only(top: context.dimension(32)),
           child: SizedBox(
             width: context.dimension(320),
-            child: Controlled<(double, double?)>(
-              initial: (50, null),
-              builder: (state, onChanged) => Column(
+            child: Controlled<double?>(
+              initial: null,
+              builder: (saved, onSaved) => Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: context.dimension(12),
                 children: [
-                  Slider(
-                    value: state.$1,
-                    onChanged: (value) => onChanged((value, state.$2)),
-                    onChangeEnd: (value) => onChanged((state.$1, value)),
+                  _single(
+                    onChangeEnd: onSaved,
                     semanticLabel: context.strings.demo.slider.volume,
                   ),
-                  if (state.$2 case final saved?)
+                  if (saved != null)
                     Text(
                       context.strings.demo.slider.saved(value: saved.round()),
                     ),

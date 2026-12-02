@@ -11,6 +11,7 @@ final radio = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Playground',
       builder: (context) {
+        final value = context.knobs.boolean(label: 'value', initialValue: true);
         final variant = context.knobs.objectOrNull.segmented(
           label: 'variant',
           options: RadioVariant.values,
@@ -32,12 +33,12 @@ final radio = WidgetbookComponent(
         );
         return Controlled<bool?>(
           initial: null,
-          builder: (value, onChanged) => RadioGroup<bool>(
-            value: value,
+          builder: (chosen, onChanged) => RadioGroup<bool>(
+            value: chosen,
             onChanged: onChanged,
             children: [
               Radio(
-                value: true,
+                value: value,
                 variant: variant,
                 size: size,
                 disabled: disabled,

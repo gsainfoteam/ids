@@ -173,22 +173,23 @@ class Example extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ids.dimension(24),
-        children: [
-          Text(
-            description,
-            style: ids.textStyle(
-              IdsTypography.bodyB3Regular,
-              color: ids.colors.textNeutral,
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: ids.dimension(24),
+          children: [
+            Text(
+              description,
+              style: ids.textStyle(
+                IdsTypography.bodyB3Regular,
+                color: ids.colors.textNeutral,
+              ),
             ),
-          ),
-          Flexible(child: child),
-        ],
+            child,
+          ],
+        ),
       ),
     );
   }

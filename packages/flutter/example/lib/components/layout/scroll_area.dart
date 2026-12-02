@@ -200,24 +200,38 @@ final scrollArea = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Playground',
       builder: (context) {
-        final orientation = context.knobs.object.dropdown(
+        final orientation = context.knobs.objectOrNull.dropdown(
           label: 'orientation',
           options: ScrollAreaOrientation.values,
+          initialOption: ScrollAreaOrientation.vertical,
           labelBuilder: (orientation) => orientation.name,
         );
         final verticalBar = context.knobs.object.segmented(
           label: 'vertical bar',
-          options: const ['after', 'before'],
+          options: const ['after', 'before', 'omitted'],
           description: context.strings.notes.scrollArea.placement,
         );
         final horizontalBar = context.knobs.object.segmented(
           label: 'horizontal bar',
-          options: const ['after', 'before'],
+          options: const ['after', 'before', 'omitted'],
         );
-        final horizontal = orientation == ScrollAreaOrientation.horizontal;
+        final scrolls =
+            orientation ??
+            switch ((verticalBar, horizontalBar)) {
+              (_, 'omitted') => ScrollAreaOrientation.vertical,
+              ('omitted', _) => ScrollAreaOrientation.horizontal,
+              _ => ScrollAreaOrientation.both,
+            };
+        final vertical = scrolls == ScrollAreaOrientation.horizontal
+            ? 'omitted'
+            : verticalBar;
+        final horizontal = scrolls == ScrollAreaOrientation.vertical
+            ? 'omitted'
+            : horizontalBar;
+        final wide = scrolls == ScrollAreaOrientation.horizontal;
         return _Frame(
-          height: horizontal ? null : 160,
-          width: horizontal ? 288 : 224,
+          height: wide ? null : 160,
+          width: wide ? 288 : 224,
           child: ScrollArea(
             variant: context.knobs.object.dropdown(
               label: 'variant',
@@ -231,7 +245,7 @@ final scrollArea = WidgetbookComponent(
               labelBuilder: (size) => size.name,
             ),
             orientation: orientation,
-            fade: context.knobs.objectOrNull.dropdown(
+            fade: context.knobs.objectOrNull.segmented(
               label: 'fade',
               options: ScrollAreaFade.values,
               labelBuilder: (fade) => fade.name,
@@ -239,14 +253,14 @@ final scrollArea = WidgetbookComponent(
             ),
             semanticLabel: context.knobs.stringOrNull(label: 'semanticLabel'),
             children: [
-              if (verticalBar == 'before')
+              if (vertical == 'before')
                 const ScrollAreaScrollbar(orientation: Axis.vertical),
-              if (horizontalBar == 'before')
+              if (horizontal == 'before')
                 const ScrollAreaScrollbar(orientation: Axis.horizontal),
-              _contentFor(orientation),
-              if (verticalBar == 'after')
+              _contentFor(scrolls),
+              if (vertical == 'after')
                 const ScrollAreaScrollbar(orientation: Axis.vertical),
-              if (horizontalBar == 'after')
+              if (horizontal == 'after')
                 const ScrollAreaScrollbar(orientation: Axis.horizontal),
             ],
           ),

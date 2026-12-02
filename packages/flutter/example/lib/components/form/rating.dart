@@ -39,34 +39,54 @@ final rating = WidgetbookComponent(
   useCases: [
     WidgetbookUseCase(
       name: 'Playground',
-      builder: (context) => _rating(
-        size: context.knobs.objectOrNull.segmented(
+      builder: (context) {
+        final enteredValue = context.knobs.double.input(
+          label: 'value',
+          initialValue: 3,
+        );
+        final size = context.knobs.objectOrNull.segmented(
           label: 'size',
           options: IdsSize.values,
           labelBuilder: (size) => size.name,
           defaultToNull: true,
-        ),
-        step: context.knobs.object.segmented(
+        );
+        final step = context.knobs.object.segmented(
           label: 'step',
           options: const [1.0, 0.5],
           labelBuilder: (step) => '$step',
-        ),
-        max: context.knobs.int.slider(
+        );
+        final max = context.knobs.int.slider(
           label: 'max',
           initialValue: 5,
           min: 1,
           max: 10,
-        ),
-        enabled: context.knobs.boolean(label: 'onChanged', initialValue: true),
-        readOnly: context.knobs.boolean(label: 'readOnly'),
-        invalid: context.knobs.boolean(label: 'invalid'),
-        required: context.knobs.boolean(label: 'required'),
-        autofocus: context.knobs.boolean(label: 'autofocus'),
-        semanticLabel: context.knobs.stringOrNull(
-          label: 'semanticLabel',
-          initialValue: context.strings.demo.rating.satisfaction,
-        ),
-      ),
+        );
+        final inside = enteredValue.isFinite
+            ? enteredValue.clamp(0, max).toDouble()
+            : 0.0;
+        final value = (inside / step).round() * step;
+        return KeyedSubtree(
+          key: ValueKey(value),
+          child: _rating(
+            initial: value,
+            step: step,
+            max: max,
+            size: size,
+            enabled: context.knobs.boolean(
+              label: 'onChanged',
+              initialValue: true,
+            ),
+            readOnly: context.knobs.boolean(label: 'readOnly'),
+            invalid: context.knobs.boolean(label: 'invalid'),
+            required: context.knobs.boolean(label: 'required'),
+            autofocus: context.knobs.boolean(label: 'autofocus'),
+            semanticLabel: context.knobs.stringOrNull(
+              label: 'semanticLabel',
+              initialValue: context.strings.demo.rating.satisfaction,
+            ),
+          ),
+        );
+      },
     ),
     WidgetbookUseCase(
       name: 'Usage',
@@ -235,25 +255,28 @@ final rating = WidgetbookComponent(
       name: 'Preview the score on hover',
       builder: (context) => Example(
         description: context.strings.examples.rating.previewTheScoreOnHover,
-        child: Controlled<(double, double?)>(
-          initial: (3, null),
-          builder: (state, onChanged) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: context.dimension(8),
-            children: [
-              Rating(
-                value: state.$1,
-                onChanged: (value) => onChanged((value, state.$2)),
-                onHover: (score) => onChanged((state.$1, score)),
-                semanticLabel: context.strings.demo.rating.satisfaction,
-              ),
-              Text(
-                context.strings.demo.rating.previewing(
-                  score: '${state.$2 ?? '-'}',
+        child: Controlled<double>(
+          initial: 3,
+          builder: (value, onChanged) => Controlled<double?>(
+            initial: null,
+            builder: (preview, onHover) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: context.dimension(8),
+              children: [
+                Rating(
+                  value: value,
+                  onChanged: onChanged,
+                  onHover: onHover,
+                  semanticLabel: context.strings.demo.rating.satisfaction,
                 ),
-              ),
-            ],
+                Text(
+                  context.strings.demo.rating.previewing(
+                    score: '${preview ?? '-'}',
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
