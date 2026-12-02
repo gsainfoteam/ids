@@ -1339,6 +1339,7 @@ void main() {
     final changes = <double>[];
     for (final (max, step, key, landsOn) in [
       (0.000001, 0.0000001, LogicalKeyboardKey.arrowRight, 0.0000001),
+      (1e-20, 1e-21, LogicalKeyboardKey.arrowRight, 1e-21),
       (10.4, 6.0, LogicalKeyboardKey.end, 10.4),
     ]) {
       await pump(

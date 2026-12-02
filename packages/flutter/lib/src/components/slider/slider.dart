@@ -121,7 +121,7 @@ class _SliderState extends State<Slider> {
   static const _heights = {IdsSize.standard: 44.0, IdsSize.tiny: 32.0};
   static const _verticalLength = 176.0;
   static const _largeStepFactor = 10;
-  static const _mostDecimalPlaces = 20;
+  static const _mostDecimalPlacesToStringAsFixedTakes = 20;
   static const _marksGap = 4.0;
   static const _marksHeight = 20.0;
   static const _marksWidth = 40.0;
@@ -227,6 +227,7 @@ class _SliderState extends State<Slider> {
       widget.min,
       ?beside,
     ].map(_decimalPlaces).reduce(math.max);
+    if (places > _mostDecimalPlacesToStringAsFixedTakes) return value;
     return double.parse(value.toStringAsFixed(places));
   }
 
@@ -237,7 +238,7 @@ class _SliderState extends State<Slider> {
         ? 0
         : digits.length - point - 1;
     final shifted = exponent.isEmpty ? 0 : int.parse(exponent.single);
-    return (written - shifted).clamp(0, _mostDecimalPlaces);
+    return math.max(0, written - shifted);
   }
 
   (double, double) _bounds(int index, List<double> values) {
