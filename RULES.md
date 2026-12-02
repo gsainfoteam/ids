@@ -975,13 +975,15 @@ instead of copying React's names:
 | a native `<input>` holding the text | `controller` (`TextEditingController`) and `focusNode`, made inside when not given, as `TextField` does; selection, scroll and animation state take a controller too |
 | `disabled` on a control | a `null` callback (`onPressed: null`), as in Material; `disabled` stays on a widget with no callback of its own that hands the state down (`IdsField`) |
 | `className`, `style` | none: the app wraps the widget (`Padding`, `SizedBox`); no `padding`, `color` or `textStyle` parameters |
-| `asChild`, a part's tag | a `Widget` slot; heading semantics come from the part's own `Semantics` |
+| `asChild`, a part's tag | a `Widget` slot; a heading part's level is the next row |
+| a heading part's tag (`<Card.Title asChild><h2>`) | `headingLevel` on that part (`CardTitle`, `EmptyTitle`, `AccordionTrigger`): Flutter has no tag to swap, so the level is the one parameter that picks it. Its default is React's default tag, `3` for an `h3` and `null` (no heading) for a `div` |
 | native attributes, `aria-label` | the framework's parameters (`key`, `focusNode`, `autofocus`) and `semanticLabel` |
 | `X.Part` | an `IdsXPart` widget (`IdsFieldLabel`), placed in `children`, or in a named `Widget?` slot (`header:`, `leading:`) when it has one fixed place; a `null` slot draws nothing |
 | `useX()` hook | `IdsXController`, a `ChangeNotifier` the app creates in its `State`, disposes there and hands over as `controller:`, like `TabController` or `PaginatedDataTable`'s `source` |
 
 `variant`, `size` and the color prop take the same enums on both platforms. The option count, the
-flag ban, shape over role, presence over `show`/`hide` and `XGroup` apply unchanged.
+flag ban, shape over role, presence over `show`/`hide` and `XGroup` apply unchanged; a heading
+part's `headingLevel` is the table's stand-in for a tag, not a flag.
 
 **Strings.** User-facing strings go through `useInternalTranslate()` with a stable dotted key
 (`t('dialog.close')`, `t('textArea.remaining', { remaining })`), never a Korean literal and never

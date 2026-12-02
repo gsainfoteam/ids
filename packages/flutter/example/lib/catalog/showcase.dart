@@ -1,7 +1,12 @@
 import 'package:flutter/widgets.dart';
-import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/ids.dart' hide Table, TableCell, TableRow;
 
 String showcaseLabel(Object? value) => value is Enum ? value.name : '$value';
+
+String grouped(int value) => value.toString().replaceAllMapped(
+  RegExp(r'\B(?=(\d{3})+(?!\d))'),
+  (_) => ',',
+);
 
 class Showcase extends StatelessWidget {
   const Showcase({super.key, required this.children});
@@ -168,22 +173,23 @@ class Example extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: _maxWidth),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: ids.dimension(24),
-        children: [
-          Text(
-            description,
-            style: ids.textStyle(
-              IdsTypography.bodyB3Regular,
-              color: ids.colors.textNeutral,
+    return SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: _maxWidth),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: ids.dimension(24),
+          children: [
+            Text(
+              description,
+              style: ids.textStyle(
+                IdsTypography.bodyB3Regular,
+                color: ids.colors.textNeutral,
+              ),
             ),
-          ),
-          Flexible(child: child),
-        ],
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -215,4 +221,22 @@ class _ShowcaseHeading extends StatelessWidget {
 
 extension IdsDimensionOf on BuildContext {
   double dimension(double value) => IdsProvider.of(this).dimension(value);
+}
+
+class Controlled<T> extends StatefulWidget {
+  const Controlled({super.key, required this.initial, required this.builder});
+
+  final T initial;
+  final Widget Function(T value, ValueChanged<T> onChanged) builder;
+
+  @override
+  State<Controlled<T>> createState() => _ControlledState<T>();
+}
+
+class _ControlledState<T> extends State<Controlled<T>> {
+  late T _value = widget.initial;
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(_value, (value) => setState(() => _value = value));
 }

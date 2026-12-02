@@ -96,6 +96,9 @@ WidgetbookUseCase(
 - 캔버스는 페이지 색(`bgBase`)에 32px padding을 둔다. 캔버스 자체는 스크롤하지
   않는다. `Showcase`는 스스로 스크롤하고, 페이지 전체를 그리는 데모는 자기 scroll view를 가진다.
   캔버스까지 스크롤하면 그 안의 scroll view가 높이 제한을 받지 못한다.
+  `Example`도 설명과 데모를 함께 스스로 스크롤하고 너비를 640으로 제한하되 데모에는 느슨한 너비를
+  주므로, 데모의 `ConstrainedBox(maxWidth: …)`가 그대로 적용된다. 그래서 `Example`의 데모 안에
+  높이를 채우는 scroll view(`Expanded`/`Flexible`)를 두지 않고, 필요하면 고정 높이 상자에 넣는다.
 
 ### 문구와 색
 

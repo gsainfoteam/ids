@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart' hide Card;
-import 'package:ids_flutter/ids.dart';
+import 'package:ids_flutter/ids.dart' hide Table, TableCell, TableRow;
 import 'package:widgetbook/widgetbook.dart';
 
 import '../../catalog/showcase.dart';
