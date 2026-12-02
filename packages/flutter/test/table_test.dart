@@ -972,6 +972,247 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.getRect(cellBox('free')).right, lessThanOrEqualTo(320));
   });
+
+  testWidgets('a header label too long for the table scrolls into view', (
+    tester,
+  ) async {
+    const label = 'a header label of several words';
+    await pump(
+      tester,
+      const Table(
+        children: [
+          TableHeader(
+            children: [
+              TableRow(
+                children: [
+                  TableHead(child: Text(label)),
+                  TableHead(child: Text('another label of several words')),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    final drawn = tester.renderObject<RenderParagraph>(find.text(label));
+    expect(
+      drawn.size.width,
+      greaterThanOrEqualTo(drawn.getMaxIntrinsicWidth(double.infinity)),
+    );
+  });
+
+  testWidgets('a row keeps its cells when it becomes pressable', (
+    tester,
+  ) async {
+    Widget table(VoidCallback? onPressed) => Table(
+      children: [
+        TableBody(
+          children: [
+            TableRow(
+              onPressed: onPressed,
+              children: const [TableCell(child: _Counter(name: 'a'))],
+            ),
+          ],
+        ),
+      ],
+    );
+    await pump(tester, table(null));
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    addTearDown(mouse.removePointer);
+    await mouse.addPointer(location: tester.getCenter(find.text('a:0')));
+    await tester.tap(find.text('a:0'));
+    await tester.pumpAndSettle();
+    expect(cellDecoration(tester, 'a:1').color!.a, 0);
+
+    await pump(tester, table(() {}));
+    expect(find.text('a:1'), findsOne);
+    expect(cellDecoration(tester, 'a:1').color!.a, greaterThan(0));
+
+    await pump(tester, table(null));
+    expect(find.text('a:1'), findsOne);
+    expect(cellDecoration(tester, 'a:1').color!.a, 0);
+  });
+
+  testWidgets('rows in different sections may share a key', (tester) async {
+    const shared = ValueKey('summary');
+    await pump(
+      tester,
+      const Table(
+        children: [
+          TableHeader(
+            children: [
+              TableRow(
+                key: shared,
+                children: [TableHead(child: Text('head'))],
+              ),
+            ],
+          ),
+          TableBody(
+            children: [
+              TableRow(
+                key: shared,
+                children: [TableCell(child: Text('one'))],
+              ),
+            ],
+          ),
+          TableBody(
+            children: [
+              TableRow(
+                key: shared,
+                children: [TableCell(child: Text('two'))],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text('two'), findsOne);
+  });
+
+  testWidgets('a spanning cell widens only the columns without a set width', (
+    tester,
+  ) async {
+    const wide = ValueKey('wide');
+    await pump(
+      tester,
+      const Table(
+        variant: TableVariant.ghost,
+        columnWidths: [80, null],
+        children: [
+          TableBody(
+            children: [
+              TableRow(
+                children: [
+                  TableCell(
+                    colSpan: 2,
+                    child: SizedBox(key: wide, width: 400, height: 10),
+                  ),
+                ],
+              ),
+              TableRow(
+                children: [
+                  TableCell(child: Text('a')),
+                  TableCell(child: Text('b')),
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(tester.getSize(find.byKey(wide)).width, 400);
+    expect(tester.getSize(cellBox('a')).width, 80);
+  });
+
+  testWidgets('a cell laid over a row span is a mistake', (tester) async {
+    await pump(
+      tester,
+      const Table(
+        children: [
+          TableBody(
+            children: [
+              TableRow(
+                children: [
+                  TableCell(child: Text('a')),
+                  TableCell(rowSpan: 2, child: Text('tall')),
+                  TableCell(child: Text('c')),
+                ],
+              ),
+              TableRow(children: [TableCell(colSpan: 2, child: Text('over'))]),
+            ],
+          ),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isAssertionError);
+  });
+
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'Tab follows the rows, not the pinned header, in ${direction.name}',
+      (tester) async {
+        final nodes = {
+          for (final name in [
+            'head start',
+            'head end',
+            for (var index = 0; index < 30; index++) ...[
+              'row $index start',
+              'row $index end',
+            ],
+          ])
+            name: FocusNode(debugLabel: name),
+        };
+        addTearDown(() {
+          for (final node in nodes.values) {
+            node.dispose();
+          }
+        });
+        Widget control(String name) =>
+            Focus(focusNode: nodes[name], child: Text(name));
+        await pump(
+          tester,
+          Table(
+            children: [
+              TableHeader(
+                children: [
+                  TableRow(
+                    children: [
+                      TableHead(child: control('head start')),
+                      TableHead(child: control('head end')),
+                    ],
+                  ),
+                ],
+              ),
+              TableBody(
+                children: [
+                  for (var index = 0; index < 30; index++)
+                    row([
+                      TableCell(child: control('row $index start')),
+                      TableCell(child: control('row $index end')),
+                    ]),
+                ],
+              ),
+            ],
+          ),
+          height: 200,
+          direction: direction,
+        );
+        final vertical = tester.state<ScrollableState>(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Scrollable &&
+                widget.axisDirection == AxisDirection.down,
+          ),
+        );
+        vertical.position.jumpTo(
+          tester.getTopLeft(find.text('row 5 start')).dy -
+              tester.getBottomLeft(find.text('head start')).dy,
+        );
+        await tester.pumpAndSettle();
+        String focused() => primaryFocus!.debugLabel!;
+
+        nodes['row 5 start']!.requestFocus();
+        await tester.pump();
+        primaryFocus!.previousFocus();
+        await tester.pumpAndSettle();
+        expect(focused(), 'row 4 end');
+
+        primaryFocus!.nextFocus();
+        await tester.pumpAndSettle();
+        expect(focused(), 'row 5 start');
+        primaryFocus!.nextFocus();
+        await tester.pumpAndSettle();
+        expect(focused(), 'row 5 end');
+
+        nodes['row 0 start']!.requestFocus();
+        await tester.pump();
+        primaryFocus!.previousFocus();
+        await tester.pumpAndSettle();
+        expect(focused(), 'head end');
+      },
+    );
+  }
 }
 
 class _Counter extends StatefulWidget {

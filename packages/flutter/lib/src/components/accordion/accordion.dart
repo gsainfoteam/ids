@@ -10,6 +10,7 @@ import '../../../tokens/ids_enums.dart';
 import '../../../tokens/ids_motion.dart';
 import '../../../tokens/ids_typography.dart';
 import '../../interaction/interactive.dart';
+import '../../interaction/pressable_surface.dart';
 
 enum AccordionVariant { outline, soft, ghost }
 
@@ -59,7 +60,6 @@ class Accordion<T> extends StatefulWidget {
 
 class _AccordionState<T> extends State<Accordion<T>> {
   static const _gaps = {
-    AccordionVariant.outline: 0.0,
     AccordionVariant.soft: 8.0,
     AccordionVariant.ghost: 4.0,
   };
@@ -136,6 +136,7 @@ class _AccordionState<T> extends State<Accordion<T>> {
   Widget build(BuildContext context) {
     final ids = IdsProvider.of(context);
     final items = widget.children;
+    final outline = widget.variant == AccordionVariant.outline;
     return _AccordionScope(
       open: List.of(widget._open),
       variant: widget.variant,
@@ -151,13 +152,14 @@ class _AccordionState<T> extends State<Accordion<T>> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
-          spacing: ids.dimension(_gaps[widget.variant]!),
           children: [
             for (final (index, item) in items.indexed) ...[
-              if (index > 0 && widget.variant == AccordionVariant.outline)
+              if (index > 0)
                 SizedBox(
-                  height: 1,
-                  child: ColoredBox(color: ids.colors.borderNeutral),
+                  height: outline ? 1 : ids.dimension(_gaps[widget.variant]!),
+                  child: outline
+                      ? ColoredBox(color: ids.colors.borderNeutral)
+                      : null,
                 ),
               item,
             ],
@@ -276,7 +278,9 @@ class _AccordionItemState<T> extends State<AccordionItem<T>> {
       link: _link,
       title: [
         for (final child in widget.children)
-          if (child case AccordionTrigger(child: Text(textSpan: null, :final data)))
+          if (child case AccordionTrigger(
+            child: Text(textSpan: null, :final data),
+          ))
             data,
       ].firstOrNull,
       child: Column(
@@ -285,21 +289,21 @@ class _AccordionItemState<T> extends State<AccordionItem<T>> {
         children: widget.children,
       ),
     );
-    return switch (root.variant) {
-      AccordionVariant.soft => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: ids.colors.bgBlock,
-          shape: ids.shape(
-            radius: ids.radius.standard + ids.dimension(_softPadding),
-          ),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(ids.dimension(_softPadding)),
-          child: content,
-        ),
+    final soft = root.variant == AccordionVariant.soft;
+    return DecoratedBox(
+      decoration: soft
+          ? ShapeDecoration(
+              color: ids.colors.bgBlock,
+              shape: ids.shape(
+                radius: ids.radius.standard + ids.dimension(_softPadding),
+              ),
+            )
+          : const BoxDecoration(),
+      child: Padding(
+        padding: EdgeInsets.all(soft ? ids.dimension(_softPadding) : 0),
+        child: content,
       ),
-      AccordionVariant.outline || AccordionVariant.ghost => content,
-    };
+    );
   }
 }
 
@@ -333,8 +337,6 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
   static const _paddingX = 12.0;
   static const _gap = 8.0;
   static const _icon = 16.0;
-  static const _ringWidth = 3.0;
-  static const _ringAlpha = 0.4;
   static const _disabledOpacity = 0.5;
   static const _underlineDrop = 4.0;
   static const _underlineThickness = 1.0;
@@ -375,11 +377,11 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
       color: colors.textNeutralStrong,
     );
 
-    return Semantics(
+    final trigger = Semantics(
       container: true,
       button: true,
-      header: true,
-      headingLevel: widget.headingLevel,
+      header: !kIsWeb,
+      headingLevel: kIsWeb ? null : widget.headingLevel,
       expanded: item.open,
       enabled: !item.disabled && !item.locked,
       controlsNodes: {item.link.id},
@@ -410,6 +412,7 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
                     color: colors.textNeutral,
                   ),
                   child: AnimatedRotation(
+                    key: ValueKey(reduced),
                     turns: item.open ? 0.5 : 0,
                     duration: reduced ? Duration.zero : IdsMotion.normal,
                     curve: _easeOut,
@@ -446,16 +449,10 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
                       : colors.textNeutralStrong.withValues(
                           alpha: colors.textNeutralStrong.a * layer,
                         ),
-                  shape: ids.shape(radius: ids.radius.standard),
-                  shadows: [
-                    if (state.focusVisible)
-                      BoxShadow(
-                        color: colors.borderPrimaryStrong.withValues(
-                          alpha: colors.borderPrimaryStrong.a * _ringAlpha,
-                        ),
-                        spreadRadius: _ringWidth,
-                      ),
-                  ],
+                  shape: ids.shape(
+                    radius: ids.radius.standard,
+                    side: FocusRing.around(colors, state),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,6 +487,13 @@ class _AccordionTriggerState extends State<AccordionTrigger> {
           },
         ),
       ),
+    );
+    if (!kIsWeb) return trigger;
+    return Semantics(
+      container: true,
+      header: true,
+      headingLevel: widget.headingLevel,
+      child: trigger,
     );
   }
 }
@@ -655,7 +659,7 @@ class _AccordionContentState extends State<AccordionContent>
     final outline = root.variant == AccordionVariant.outline;
     final standard = root.size == IdsSize.standard;
     final title = item.title;
-    final region = title != null && !_controller.isDismissed;
+    final region = title != null && open;
     return Semantics(
       identifier: item.link.id,
       container: true,
@@ -671,34 +675,37 @@ class _AccordionContentState extends State<AccordionContent>
             ignoring: !open,
             child: ExcludeFocus(
               excluding: !open,
-              child: AnimatedBuilder(
-                animation: _height,
-                builder: (context, child) => ClipRect(
-                  child: Align(
-                    alignment: AlignmentDirectional.topStart,
-                    heightFactor: _height.value,
-                    child: child,
-                  ),
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      outline ? 0 : ids.dimension(_paddingX),
-                      0,
-                      outline ? 0 : ids.dimension(_paddingX),
-                      ids.dimension(
-                        _paddingsBottom[(root.variant, root.size)]!,
-                      ),
+              child: ExcludeSemantics(
+                excluding: !open,
+                child: AnimatedBuilder(
+                  animation: _height,
+                  builder: (context, child) => ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.topStart,
+                      heightFactor: _height.value,
+                      child: child,
                     ),
-                    child: DefaultTextStyle(
-                      style: ids.textStyle(
-                        standard
-                            ? IdsTypography.bodyB3Regular
-                            : IdsTypography.captionC1Regular,
-                        color: ids.colors.textNeutralStrong,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        outline ? 0 : ids.dimension(_paddingX),
+                        0,
+                        outline ? 0 : ids.dimension(_paddingX),
+                        ids.dimension(
+                          _paddingsBottom[(root.variant, root.size)]!,
+                        ),
                       ),
-                      child: widget.child,
+                      child: DefaultTextStyle(
+                        style: ids.textStyle(
+                          standard
+                              ? IdsTypography.bodyB3Regular
+                              : IdsTypography.captionC1Regular,
+                          color: ids.colors.textNeutralStrong,
+                        ),
+                        child: widget.child,
+                      ),
                     ),
                   ),
                 ),

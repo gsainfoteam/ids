@@ -29,6 +29,10 @@ class ScrollAreaContainerCorners extends InheritedWidget {
 
 enum ScrollAreaPinnedEdge { top, start }
 
+abstract interface class ScrollAreaPinner {
+  bool pins(RenderObject target);
+}
+
 class ScrollAreaPinnedExtents extends ChangeNotifier {
   final _extents = {
     for (final edge in ScrollAreaPinnedEdge.values) edge: <Object, double>{},
@@ -36,6 +40,10 @@ class ScrollAreaPinnedExtents extends ChangeNotifier {
 
   double operator [](ScrollAreaPinnedEdge edge) =>
       _extents[edge]!.values.fold(0.0, math.max);
+
+  bool holds(ScrollAreaPinnedEdge edge, RenderObject target) => _extents[edge]!
+      .keys
+      .any((owner) => owner is ScrollAreaPinner && owner.pins(target));
 
   bool _disposed = false;
 

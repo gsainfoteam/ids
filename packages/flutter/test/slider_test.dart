@@ -293,6 +293,12 @@ void main() {
     final changes = <double>[];
     await pump(tester, Volume(readOnly: true, changes: changes));
     await tester.tapAt(at(tester, 0.8));
+    await tester.pump();
+    expect(
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<Slider>(),
+      isNotNull,
+    );
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     expect(changes, isEmpty);
   });
@@ -998,8 +1004,10 @@ void main() {
     expect(changes, [51, 52, 53]);
     expect(ends, isEmpty);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
     expect(ends, [53]);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
     expect(ends, [53, 54]);
   });
 
@@ -1197,5 +1205,190 @@ void main() {
         reason: 'reduced $reduced',
       );
     }
+  });
+
+  testWidgets('a quick tap commits what the parent kept, not what it sent', (
+    tester,
+  ) async {
+    const most = 60.0;
+    var value = 50.0;
+    final ends = <double>[];
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Slider(
+          value: value,
+          semanticLabel: 'capped',
+          onChanged: (next) => setState(() => value = next.clamp(0, most)),
+          onChangeEnd: ends.add,
+        ),
+      ),
+    );
+    await tester.tapAt(at(tester, 0.8));
+    await tester.pump();
+    expect(ends, [most]);
+    await tester.tapAt(at(tester, 0.9));
+    await tester.pump();
+    expect(ends, [most]);
+  });
+
+  testWidgets('a quick tap ends through the callback its change built', (
+    tester,
+  ) async {
+    var draft = 50.0;
+    final draftsTheEndSaw = <double>[];
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          final built = draft;
+          return Slider(
+            value: built,
+            semanticLabel: 'draft',
+            onChanged: (next) => setState(() => draft = next),
+            onChangeEnd: (_) => draftsTheEndSaw.add(built),
+          );
+        },
+      ),
+    );
+    await tester.tapAt(at(tester, 0.8));
+    await tester.pump();
+    expect(draftsTheEndSaw, [80]);
+  });
+
+  testWidgets('turning read only mid drag stops the drag', (tester) async {
+    var locked = false;
+    final changes = <double>[];
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Slider(
+          value: 50,
+          readOnly: locked,
+          semanticLabel: 'lock',
+          onChanged: (value) {
+            changes.add(value);
+            setState(() => locked = true);
+          },
+        ),
+      ),
+    );
+    final gesture = await tester.startGesture(at(tester, 0.5));
+    await gesture.moveTo(at(tester, 0.7));
+    await tester.pump();
+    await gesture.moveTo(at(tester, 0.9));
+    await gesture.up();
+    await tester.pump();
+    expect(changes, [70]);
+  });
+
+  testWidgets('a key released mid drag leaves the commit to the pointer', (
+    tester,
+  ) async {
+    final ends = <double>[];
+    await pump(tester, Volume(ends: ends));
+    final gesture = await tester.startGesture(at(tester, 0.5));
+    await gesture.moveTo(at(tester, 0.7));
+    await tester.pump();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(ends, isEmpty);
+    await gesture.moveTo(at(tester, 0.8));
+    await gesture.up();
+    await tester.pump();
+    expect(ends, [80]);
+  });
+
+  testWidgets('a range that becomes one value mid drag drops the drag', (
+    tester,
+  ) async {
+    var range = true;
+    final ends = <Object>[];
+    await pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => range
+            ? Slider.range(
+                values: const RangeValues(20, 70),
+                semanticLabel: 'swap',
+                onChanged: (_) => setState(() => range = false),
+                onChangeEnd: ends.add,
+              )
+            : Slider(
+                value: 20,
+                semanticLabel: 'swap',
+                onChanged: (_) {},
+                onChangeEnd: ends.add,
+              ),
+      ),
+    );
+    final gesture = await tester.startGesture(at(tester, 0.7));
+    await gesture.moveTo(at(tester, 0.8));
+    await tester.pump();
+    await gesture.moveTo(at(tester, 0.9));
+    await gesture.up();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(ends, isEmpty);
+  });
+
+  testWidgets('awkward steps stay exact and their ticks stay few', (
+    tester,
+  ) async {
+    final changes = <double>[];
+    for (final (max, step, key, landsOn) in [
+      (0.000001, 0.0000001, LogicalKeyboardKey.arrowRight, 0.0000001),
+      (10.4, 6.0, LogicalKeyboardKey.end, 10.4),
+    ]) {
+      await pump(
+        tester,
+        Slider(
+          key: ValueKey(step),
+          value: 0,
+          max: max,
+          step: step,
+          semanticLabel: 'awkward',
+          onChanged: changes.add,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(key);
+      expect(changes.last, landsOn, reason: 'step $step');
+    }
+
+    final ranges = <RangeValues>[];
+    for (final start in [0.2, 0.1]) {
+      await pump(
+        tester,
+        Slider.range(
+          key: ValueKey(start),
+          values: RangeValues(start, 0.3),
+          max: 1,
+          step: 0.1,
+          minStepsBetweenThumbs: 1,
+          semanticLabel: 'gap',
+          onChanged: ranges.add,
+        ),
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    }
+    expect(ranges, [const RangeValues(0.2, 0.3)]);
+
+    await pump(
+      tester,
+      Slider(
+        value: 0,
+        step: 0.000001,
+        semanticLabel: 'dense',
+        onChanged: (_) {},
+        marks: const SliderMarks(),
+      ),
+    );
+    expect(
+      find.byType(SliderMark).evaluate().length,
+      inInclusiveRange(_width, 2 * _width + 1),
+    );
   });
 }

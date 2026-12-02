@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/widgets.dart' hide Table, TableCell, TableRow;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ids_flutter/ids.dart';
 import 'package:ids_flutter/src/components/scroll_area/scroll_area_edges.dart';
@@ -1313,5 +1313,212 @@ void main() {
     );
     await tester.pump();
     expect(trackOf(tester, Axis.horizontal).left, 62);
+  });
+
+  testWidgets('content that stops taking focus hands Tab back to the area', (
+    tester,
+  ) async {
+    final focusable = ValueNotifier(true);
+    addTearDown(focusable.dispose);
+    await pump(
+      tester,
+      ScrollArea(
+        child: ValueListenableBuilder(
+          valueListenable: focusable,
+          builder: (context, focusable, _) => Column(
+            children: [
+              Focus(
+                debugLabel: 'inside',
+                canRequestFocus: focusable,
+                child: const SizedBox(height: 20),
+              ),
+              lines(20),
+            ],
+          ),
+        ),
+      ),
+    );
+    focusable.value = false;
+    await tester.pump();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(FocusManager.instance.primaryFocus?.debugLabel, 'ScrollArea');
+  });
+
+  testWidgets('a viewport child that drops its list alone drops the bar', (
+    tester,
+  ) async {
+    final listed = ValueNotifier(true);
+    addTearDown(listed.dispose);
+    await pump(
+      tester,
+      ScrollArea(
+        variant: ScrollAreaVariant.always,
+        children: [
+          ScrollAreaViewport(
+            child: ValueListenableBuilder(
+              valueListenable: listed,
+              builder: (context, listed, _) => listed
+                  ? ListView(children: [lines(20)])
+                  : const SizedBox.expand(),
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(_boxes(Axis.vertical), findsNWidgets(2));
+    listed.value = false;
+    await tester.pump();
+    await tester.pump();
+    expect(_boxes(Axis.vertical), findsOne);
+  });
+
+  testWidgets('keyboard focus stops clear of a pinned header', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final nodes = [
+      for (var index = 0; index < 12; index++)
+        FocusNode(debugLabel: 'item $index'),
+    ];
+    addTearDown(() {
+      for (final node in nodes) {
+        node.dispose();
+      }
+    });
+    await pump(
+      tester,
+      ScrollArea(
+        controller: controller,
+        child: Column(
+          children: [
+            const ScrollAreaPinned(
+              edge: ScrollAreaPinnedEdge.top,
+              child: SizedBox(height: 40, width: 100),
+            ),
+            for (final node in nodes)
+              Focus(focusNode: node, child: const SizedBox(height: 30)),
+          ],
+        ),
+      ),
+    );
+    nodes[7].requestFocus();
+    await tester.pump();
+    controller.jumpTo(210);
+    await tester.pump();
+    double topOf(int index) => tester
+        .getRect(
+          find.byWidgetPredicate(
+            (widget) => widget is Focus && widget.focusNode == nodes[index],
+          ),
+        )
+        .top;
+    expect(topOf(7), 40);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(nodes[6].hasPrimaryFocus, isTrue);
+    expect(topOf(6), 40);
+  });
+
+  testWidgets('a thumb drag does not move a list that replaces the dragged', (
+    tester,
+  ) async {
+    final first = ScrollController();
+    final second = ScrollController();
+    addTearDown(first.dispose);
+    addTearDown(second.dispose);
+    Widget area(ScrollController controller) => ScrollArea(
+      variant: ScrollAreaVariant.always,
+      children: [
+        ScrollAreaViewport(
+          child: ListView.builder(
+            key: ObjectKey(controller),
+            controller: controller,
+            itemCount: 20,
+            itemExtent: 20,
+            itemBuilder: (context, index) => Text('row $index'),
+          ),
+        ),
+      ],
+    );
+    await pump(tester, area(first));
+    final grip = tester.getCenter(_boxes(Axis.vertical).at(1));
+    final mouse = await mouseAt(tester, grip);
+    await mouse.down(grip);
+    await mouse.moveBy(const Offset(0, 12));
+    await tester.pump();
+    expect(first.offset, greaterThan(0));
+
+    await pump(tester, area(second));
+    await mouse.moveBy(const Offset(0, 12));
+    await tester.pump();
+    expect(second.offset, 0);
+    await mouse.up();
+  });
+
+  testWidgets('a table keeps keyboard focus below its pinned header', (
+    tester,
+  ) async {
+    final head = FocusNode(debugLabel: 'head');
+    final cells = [
+      for (var index = 0; index < 12; index++)
+        FocusNode(debugLabel: 'cell $index'),
+    ];
+    addTearDown(() {
+      for (final node in [head, ...cells]) {
+        node.dispose();
+      }
+    });
+    Widget control(FocusNode node) =>
+        Focus(focusNode: node, child: const SizedBox(width: 40, height: 20));
+    Rect rectOf(FocusNode node) => tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget is Focus && widget.focusNode == node,
+      ),
+    );
+    await pump(
+      tester,
+      size: const Size(320, 160),
+      Table(
+        children: [
+          TableHeader(
+            children: [
+              TableRow(children: [TableHead(child: control(head))]),
+            ],
+          ),
+          TableBody(
+            children: [
+              for (final node in cells)
+                TableRow(children: [TableCell(child: control(node))]),
+            ],
+          ),
+        ],
+      ),
+    );
+    await tester.pump();
+    final headerBottom = tester.getRect(find.byType(Table)).top + 40;
+    for (var index = 0; index <= 9; index++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    expect(cells[8].hasPrimaryFocus, isTrue);
+
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    for (var index = 7; index >= 5; index--) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(cells[index].hasPrimaryFocus, isTrue);
+      expect(rectOf(cells[index]).top, greaterThanOrEqualTo(headerBottom));
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+
+    final scrolled = rectOf(cells[5]).top;
+    head.requestFocus();
+    await tester.pump();
+    expect(head.hasPrimaryFocus, isTrue);
+    expect(rectOf(cells[5]).top, scrolled);
   });
 }

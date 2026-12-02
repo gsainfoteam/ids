@@ -904,4 +904,25 @@ void main() {
     expect(focused(tester, Plan.free), isTrue);
     expect(changes, [Plan.team, Plan.free]);
   });
+
+  testWidgets('Tab enters at the first enabled radio while the chosen one is '
+      'disabled, and at the chosen one once it is enabled', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, const Plans(disabledPlan: Plan.free));
+    await tester.pumpAndSettle();
+    expect(checked(tester, Plan.free), isTrue);
+    expect(look(tester, Plan.free).color, colorsOf(tester).bgPrimarySolid);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused(tester, Plan.pro), isTrue);
+    expect(checked(tester, Plan.free), isTrue);
+
+    FocusManager.instance.primaryFocus!.unfocus();
+    await pump(tester, const Plans());
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(focused(tester, Plan.free), isTrue);
+    semantics.dispose();
+  });
 }

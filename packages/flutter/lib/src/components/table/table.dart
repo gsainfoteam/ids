@@ -65,9 +65,10 @@ class _TableState extends State<Table> {
     super.dispose();
   }
 
-  void _hover(int row, bool inside) {
-    if (inside && _hovered != row) setState(() => _hovered = row);
-    if (!inside && _hovered == row) setState(() => _hovered = null);
+  void _hover(int row, bool inside, {required bool shown}) {
+    if (inside ? _hovered == row : _hovered != row) return;
+    _hovered = inside ? row : null;
+    if (shown) setState(() {});
   }
 
   @override
@@ -94,8 +95,12 @@ class _TableState extends State<Table> {
     );
     final sections = [
       for (final section in _Section.values)
-        for (final child in widget.children.whereType<_TableSection>())
-          if (child._section == section) (section, child.children),
+        for (final (ordinal, child)
+            in widget.children
+                .whereType<_TableSection>()
+                .where((child) => child._section == section)
+                .indexed)
+          (section, child.key ?? ordinal, child.children),
     ];
     final caption = widget.children.whereType<TableCaption>().firstOrNull;
 
@@ -158,12 +163,13 @@ class _TableState extends State<Table> {
           ),
         ),
       );
-      final press = row.onPressed;
-      if (section == _Section.body && press != null) {
+      if (section == _Section.body) {
+        final press = row.onPressed;
+        final pressable = press != null;
         drawn = MouseRegion(
-          cursor: SystemMouseCursors.click,
-          onEnter: (_) => _hover(position, true),
-          onExit: (_) => _hover(position, false),
+          cursor: pressable ? SystemMouseCursors.click : MouseCursor.defer,
+          onEnter: (_) => _hover(position, true, shown: pressable),
+          onExit: (_) => _hover(position, false, shown: pressable),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
@@ -183,12 +189,12 @@ class _TableState extends State<Table> {
 
     final cells = <Widget>[];
     final selectedRows = <int>{};
-    final occupied = <int, Set<int>>{};
-    final covered = <int, int>{};
+    final filled = <int, Set<int>>{};
+    var overlapping = false;
     var position = 0;
     var headerRows = 0;
     var columns = 0;
-    for (final (section, sectionRows) in sections) {
+    for (final (section, sectionKey, sectionRows) in sections) {
       for (final (index, row) in sectionRows.indexed) {
         final selected = section == _Section.body && row.selected;
         final marked =
@@ -216,7 +222,7 @@ class _TableState extends State<Table> {
             : base == null
             ? foreground.withValues(alpha: foreground.a * IdsStateOpacity.hover)
             : Color.lerp(base, foreground, IdsStateOpacity.hover);
-        final taken = occupied.remove(position) ?? <int>{};
+        final taken = filled.putIfAbsent(position, () => <int>{});
         var column = 0;
         for (final (cellIndex, part) in row.children.indexed) {
           while (taken.contains(column)) {
@@ -226,21 +232,27 @@ class _TableState extends State<Table> {
               ? (part.rowSpan, part.colSpan)
               : (1, 1);
           final rowSpan = math.min(askedRows, sectionRows.length - index);
-          for (var spanned = 0; spanned < rowSpan; spanned++) {
-            covered[position + spanned] =
-                (covered[position + spanned] ?? 0) + columnSpan;
-          }
-          final lastRow = position + rowSpan - 1;
-          for (var below = position + 1; below <= lastRow; below++) {
-            occupied.putIfAbsent(below, () => <int>{}).addAll([
-              for (var c = 0; c < columnSpan; c++) column + c,
-            ]);
+          for (
+            var spanned = position;
+            spanned < position + rowSpan;
+            spanned++
+          ) {
+            final columnsInRow = filled.putIfAbsent(spanned, () => <int>{});
+            for (var c = column; c < column + columnSpan; c++) {
+              if (!columnsInRow.add(c)) overlapping = true;
+            }
           }
           cells.add(
             _Placed(
               key: row.key == null
                   ? null
-                  : ValueKey((row.key, part.key ?? cellIndex)),
+                  : ValueKey((
+                      section,
+                      sectionKey,
+                      row.key,
+                      part.key ?? cellIndex,
+                    )),
+              wraps: part is! TableHead,
               row: position,
               column: column,
               rowSpan: rowSpan,
@@ -268,7 +280,12 @@ class _TableState extends State<Table> {
     }
 
     assert(
-      covered.values.every((count) => count == columns),
+      !overlapping,
+      'A cell lies over a column that a rowSpan from an earlier row already '
+      'takes. Leave that column to the spanning cell.',
+    );
+    assert(
+      filled.values.every((columnsInRow) => columnsInRow.length == columns),
       'Every TableRow needs to cover every column. Give a cell colSpan or '
       'rowSpan to fill the gap.',
     );
@@ -325,7 +342,13 @@ class _TableState extends State<Table> {
           controller: _vertical,
           child: _TableBox(
             viewport: constraints.maxWidth,
-            children: [grid, ?captionBox],
+            children: [
+              FocusTraversalGroup(
+                policy: WidgetOrderTraversalPolicy(),
+                child: grid,
+              ),
+              ?captionBox,
+            ],
           ),
         );
         return ScrollAreaContainerCorners(
@@ -358,6 +381,7 @@ class _TableState extends State<Table> {
 }
 
 class _GridCellData extends ContainerBoxParentData<RenderBox> {
+  bool wraps = true;
   int row = 0;
   int column = 0;
   int rowSpan = 1;
@@ -367,6 +391,7 @@ class _GridCellData extends ContainerBoxParentData<RenderBox> {
 class _Placed extends ParentDataWidget<_GridCellData> {
   const _Placed({
     super.key,
+    required this.wraps,
     required this.row,
     required this.column,
     required this.rowSpan,
@@ -374,6 +399,7 @@ class _Placed extends ParentDataWidget<_GridCellData> {
     required super.child,
   });
 
+  final bool wraps;
   final int row;
   final int column;
   final int rowSpan;
@@ -382,13 +408,15 @@ class _Placed extends ParentDataWidget<_GridCellData> {
   @override
   void applyParentData(RenderObject renderObject) {
     final data = renderObject.parentData! as _GridCellData;
-    if (data.row == row &&
+    if (data.wraps == wraps &&
+        data.row == row &&
         data.column == column &&
         data.rowSpan == rowSpan &&
         data.columnSpan == columnSpan) {
       return;
     }
     data
+      ..wraps = wraps
       ..row = row
       ..column = column
       ..rowSpan = rowSpan
@@ -459,7 +487,8 @@ class _Grid extends MultiChildRenderObjectWidget {
 class _RenderGrid extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _GridCellData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _GridCellData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _GridCellData>
+    implements ScrollAreaPinner {
   _RenderGrid({
     required TableLayout layout,
     required List<double?> fixedWidths,
@@ -597,6 +626,15 @@ class _RenderGrid extends RenderBox
   bool _isHeader(RenderBox child) =>
       (child.parentData! as _GridCellData).row < _headerRows;
 
+  @override
+  bool pins(RenderObject target) {
+    RenderObject? cell = target;
+    while (cell != null && cell.parent != this) {
+      cell = cell.parent;
+    }
+    return cell is RenderBox && _isHeader(cell);
+  }
+
   void _scrolled() {
     markNeedsPaint();
     markNeedsSemanticsUpdate();
@@ -635,41 +673,42 @@ class _RenderGrid extends RenderBox
   );
 
   (List<double>, List<double>) _contentWidths() {
-    final mins = List.filled(_columns, 0.0);
-    final maxes = List.filled(_columns, 0.0);
+    final mins = [
+      for (var column = 0; column < _columns; column++) _fixedAt(column) ?? 0.0,
+    ];
+    final maxes = [...mins];
     final spanning = <(RenderBox, _GridCellData)>[];
+    double most(RenderBox child) => child.getMaxIntrinsicWidth(double.infinity);
+    double least(RenderBox child, _GridCellData data) =>
+        data.wraps ? child.getMinIntrinsicWidth(double.infinity) : most(child);
     for (final (child, data) in _cells) {
       if (data.columnSpan > 1) {
         spanning.add((child, data));
         continue;
       }
-      mins[data.column] = math.max(
-        mins[data.column],
-        child.getMinIntrinsicWidth(double.infinity),
-      );
-      maxes[data.column] = math.max(
-        maxes[data.column],
-        child.getMaxIntrinsicWidth(double.infinity),
-      );
+      if (_fixedAt(data.column) != null) continue;
+      mins[data.column] = math.max(mins[data.column], least(child, data));
+      maxes[data.column] = math.max(maxes[data.column], most(child));
     }
     void spread(List<double> widths, _GridCellData data, double needed) {
       final end = math.min(data.column + data.columnSpan, _columns);
-      final have = _sumOf(widths, data.column, end);
-      if (needed <= have) return;
-      final extra = (needed - have) / (end - data.column);
-      for (var column = data.column; column < end; column++) {
-        widths[column] += extra;
+      final growing = [
+        for (var column = data.column; column < end; column++)
+          if (_fixedAt(column) == null) column,
+      ];
+      final short = needed - _sumOf(widths, data.column, end);
+      if (short <= 0) return;
+      for (final column in growing) {
+        widths[column] += short / growing.length;
       }
     }
 
     for (final (child, data) in spanning) {
-      spread(mins, data, child.getMinIntrinsicWidth(double.infinity));
-      spread(maxes, data, child.getMaxIntrinsicWidth(double.infinity));
+      spread(mins, data, least(child, data));
+      spread(maxes, data, most(child));
     }
     for (var column = 0; column < _columns; column++) {
-      final fixed = _fixedAt(column);
-      mins[column] = fixed ?? mins[column];
-      maxes[column] = fixed ?? math.max(maxes[column], mins[column]);
+      maxes[column] = math.max(maxes[column], mins[column]);
     }
     return (mins, maxes);
   }
@@ -934,6 +973,7 @@ class _RenderGrid extends RenderBox
         ..updateWith(config: rowConfig, childrenInInversePaintOrder: cells);
       rows.add(rowNode);
     }
+    _rowNodes.removeWhere((row, _) => row >= _rows);
     node.updateWith(config: config, childrenInInversePaintOrder: rows);
   }
 }

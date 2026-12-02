@@ -126,6 +126,8 @@ void main() {
     expect(await shown(0.29, max: 1), '29%');
     expect(await shown(0.57, max: 1), '57%');
     expect(await shown(8400000, max: 8388608), '100%');
+    expect(await shown(1e308, max: 1e308), '100%');
+    expect(await shown(5e307, max: 1e308), '50%');
   });
 
   testWidgets('without a value it has no value and keeps sliding', (
@@ -374,6 +376,29 @@ void main() {
       lessThan(tester.getRect(find.text('40%')).left),
     );
     expect(tester.getRect(find.text('40%')).right, _width);
+  });
+
+  testWidgets('a value longer than the bar stays inside it and ends in an '
+      'ellipsis', (tester) async {
+    const long = '123456789 bytes of 987654321 bytes';
+    await pump(
+      tester,
+      Progress(
+        value: 40,
+        getValueLabel: (value, max) => long,
+        children: const [
+          ProgressLabel(child: Text('label')),
+          ProgressValue(),
+        ],
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final value = tester.getRect(find.text(long));
+    expect(value.left, greaterThanOrEqualTo(0));
+    expect(value.right, _width);
+    final paragraph = tester.renderObject<RenderParagraph>(find.text(long));
+    expect(paragraph.overflow, TextOverflow.ellipsis);
+    expect(paragraph.didExceedMaxLines, isTrue);
   });
 
   testWidgets('without a value it slides from the right in right to left', (

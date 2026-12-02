@@ -1,5 +1,6 @@
 import 'dart:ui' show PointerDeviceKind, SemanticsRole, Tristate;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' show Icons;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -107,6 +108,9 @@ AnimatedContainer triggerBox(WidgetTester tester, String title) =>
 ShapeDecoration triggerDecoration(WidgetTester tester, String title) =>
     triggerBox(tester, title).decoration! as ShapeDecoration;
 
+BorderSide triggerRing(WidgetTester tester, String title) =>
+    (triggerDecoration(tester, title).shape as OutlinedBorder).side;
+
 IdsScope idsOf(WidgetTester tester) =>
     IdsProvider.of(tester.element(find.byType(Accordion<Faq>).first));
 
@@ -199,7 +203,9 @@ void main() {
     expect(answer(Faq.payment), findsOne);
   });
 
-  testWidgets('the trigger reads as an expandable header', (tester) async {
+  testWidgets('the trigger reads as an expandable header', skip: kIsWeb, (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     await pump(tester, const Faqs(initial: Faq.shipping));
     final open = header('shipping?');
@@ -211,42 +217,77 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('a trigger takes a heading level and an indicator', (
-    tester,
-  ) async {
-    final semantics = tester.ensureSemantics();
-    double? iconSize;
-    await pump(
-      tester,
-      Accordion<String>(
-        value: 'a',
-        onChanged: (_) {},
-        children: [
-          AccordionItem(
-            value: 'a',
-            children: [
-              AccordionTrigger(
-                headingLevel: 2,
-                indicatorBuilder: (context, open) {
-                  iconSize = IconTheme.of(context).size;
-                  return Text(open ? 'minus' : 'plus');
-                },
-                child: const Text('a?'),
-              ),
-              const AccordionContent(child: Text('a!')),
-            ],
-          ),
-        ],
-      ),
-    );
-    expect(find.text('minus'), findsOne);
-    expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
-    expect(iconSize, 16);
-    final trigger = header('a?');
-    expect(trigger.headingLevel, 2);
-    expect(trigger.flagsCollection.isButton, isTrue);
-    semantics.dispose();
-  });
+  testWidgets(
+    'a trigger takes a heading level and an indicator',
+    skip: kIsWeb,
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      double? iconSize;
+      await pump(
+        tester,
+        Accordion<String>(
+          value: 'a',
+          onChanged: (_) {},
+          children: [
+            AccordionItem(
+              value: 'a',
+              children: [
+                AccordionTrigger(
+                  headingLevel: 2,
+                  indicatorBuilder: (context, open) {
+                    iconSize = IconTheme.of(context).size;
+                    return Text(open ? 'minus' : 'plus');
+                  },
+                  child: const Text('a?'),
+                ),
+                const AccordionContent(child: Text('a!')),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(find.text('minus'), findsOne);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
+      expect(iconSize, 16);
+      final trigger = header('a?');
+      expect(trigger.headingLevel, 2);
+      expect(trigger.flagsCollection.isButton, isTrue);
+      semantics.dispose();
+    },
+  );
+
+  testWidgets(
+    'on the web the heading holds an expandable button, as React draws it',
+    skip: !kIsWeb,
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, const Faqs(initial: Faq.shipping));
+      final button = header('shipping?');
+      final heading = button.parent!;
+      expect(heading.flagsCollection.isHeader, isTrue);
+      expect(heading.headingLevel, 3);
+      expect(heading.flagsCollection.isButton, isFalse);
+      expect(heading.label, isEmpty);
+      expect(
+        heading.getSemanticsData().hasAction(SemanticsAction.tap),
+        isFalse,
+      );
+      expect(button.flagsCollection.isHeader, isFalse);
+      expect(button.headingLevel, 0);
+      expect(button.flagsCollection.isExpanded, Tristate.isTrue);
+      expect(button.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      expect(
+        find.semantics.byPredicate(
+          (node) =>
+              node.label == 'shipping?' &&
+              node.getSemanticsData().role != SemanticsRole.region,
+        ),
+        findsOne,
+      );
+      expect(header('returns?').flagsCollection.isExpanded, Tristate.isFalse);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('a leading indicator sits before the title', (tester) async {
     await pump(
@@ -374,6 +415,89 @@ void main() {
     expect(tester.element(find.text('shipping!')), same(element));
   });
 
+  testWidgets('switching to or from soft keeps the content state', (
+    tester,
+  ) async {
+    Future<void> pumpVariant(AccordionVariant variant) => pump(
+      tester,
+      Accordion<String>(
+        value: 'a',
+        variant: variant,
+        onChanged: (_) {},
+        children: letters(['a']),
+      ),
+    );
+    await pumpVariant(AccordionVariant.outline);
+    final element = tester.element(find.text('a!'));
+    for (final variant in [AccordionVariant.soft, AccordionVariant.ghost]) {
+      await pumpVariant(variant);
+      expect(
+        tester.element(find.text('a!')),
+        same(element),
+        reason: '$variant',
+      );
+    }
+  });
+
+  testWidgets('switching from outline keeps the items between the lines', (
+    tester,
+  ) async {
+    Future<void> pumpVariant(AccordionVariant variant) => pump(
+      tester,
+      Accordion<String>.multiple(
+        values: const ['a', 'b', 'c'],
+        variant: variant,
+        onChanged: (_) {},
+        children: letters(['a', 'b', 'c']),
+      ),
+    );
+    await pumpVariant(AccordionVariant.outline);
+    final element = tester.element(find.text('b!'));
+    await pumpVariant(AccordionVariant.ghost);
+    expect(tester.element(find.text('b!')), same(element));
+  });
+
+  testWidgets('closing content leaves semantics before it finishes', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(tester, const Faqs(initial: Faq.shipping));
+    await tester.tap(find.text('shipping?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(answer(Faq.shipping), findsOne);
+    expect(
+      find.semantics.byPredicate(
+        (node) => node.getSemanticsData().role == SemanticsRole.region,
+      ),
+      findsNothing,
+    );
+    expect(find.semantics.byLabel('shipping!'), findsNothing);
+    await tester.pumpAndSettle();
+    semantics.dispose();
+  });
+
+  testWidgets('reduced motion turned on mid-turn ends the indicator turn', (
+    tester,
+  ) async {
+    Future<void> pumpReduced(bool reduced) => pump(
+      tester,
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: reduced),
+          child: const Faqs(),
+        ),
+      ),
+    );
+    await pumpReduced(false);
+    await tester.tap(find.text('shipping?'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    await pumpReduced(true);
+    await tester.pump();
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
   testWidgets('closing eases out like opening', (tester) async {
     await pump(tester, const Faqs(initial: Faq.shipping));
     final full = tester.getSize(find.byType(ClipRect).first).height;
@@ -412,17 +536,24 @@ void main() {
     (tester) async {
       final inner = FocusNode();
       addTearDown(inner.dispose);
-      await pump(tester, _Closable(inner: inner));
+      Future<void> pumpOpen(String? open) => pump(
+        tester,
+        Accordion<String>(
+          value: open,
+          onChanged: (_) {},
+          children: letters(
+            ['a'],
+            bodies: {'a': Focus(focusNode: inner, child: const Text('a!'))},
+          ),
+        ),
+      );
+      await pumpOpen('a');
       inner.requestFocus();
       await tester.pump();
-      expect(inner.hasFocus, isTrue);
-      await tester.tap(find.text('a?'));
+      expect(inner.hasPrimaryFocus, isTrue);
+      await pumpOpen(null);
       await tester.pumpAndSettle();
-      expect(
-        FocusManager.instance.primaryFocus?.context
-            ?.findAncestorWidgetOfExactType<AccordionTrigger>(),
-        isNotNull,
-      );
+      expect(hasFocus(tester, 'a?'), isTrue);
     },
   );
 
@@ -782,22 +913,26 @@ void main() {
   ) async {
     await pump(tester, const Faqs());
     final strong = idsOf(tester).colors.borderPrimaryStrong;
-    expect(triggerDecoration(tester, 'shipping?').shadows, isEmpty);
+    expect(triggerRing(tester, 'shipping?').width, 0);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    final ring = triggerDecoration(tester, 'shipping?').shadows!.single;
-    expect(ring.color, strong.withValues(alpha: strong.a * 0.4));
-    expect(ring.spreadRadius, 3);
-    expect(ring.blurRadius, 0);
-    expect(ring.offset, Offset.zero);
-    expect(triggerDecoration(tester, 'shipping?').shape, idsOf(tester).shape());
+    expect(
+      triggerDecoration(tester, 'shipping?').shape,
+      idsOf(tester).shape(
+        side: BorderSide(
+          color: strong.withValues(alpha: strong.a * 0.4),
+          width: 3,
+          strokeAlign: BorderSide.strokeAlignOutside,
+        ),
+      ),
+    );
 
     await tester.tap(find.text('returns?'), kind: PointerDeviceKind.mouse);
     await tester.pumpAndSettle();
     expect(hasFocus(tester, 'returns?'), isTrue);
-    expect(triggerDecoration(tester, 'returns?').shadows, isEmpty);
-    expect(triggerDecoration(tester, 'shipping?').shadows, isEmpty);
+    expect(triggerRing(tester, 'returns?').width, 0);
+    expect(triggerRing(tester, 'shipping?').width, 0);
   });
 
   testWidgets('ArrowUp wraps to the last header, Home returns to the first', (
@@ -1095,34 +1230,4 @@ void main() {
       greaterThan(tester.getTopRight(find.text('a?')).dx),
     );
   });
-}
-
-class _Closable extends StatefulWidget {
-  const _Closable({required this.inner});
-
-  final FocusNode inner;
-
-  @override
-  State<_Closable> createState() => _ClosableState();
-}
-
-class _ClosableState extends State<_Closable> {
-  String? _open = 'a';
-
-  @override
-  Widget build(BuildContext context) => Accordion<String>(
-    value: _open,
-    onChanged: (value) => setState(() => _open = value),
-    children: [
-      AccordionItem(
-        value: 'a',
-        children: [
-          const AccordionTrigger(child: Text('a?')),
-          AccordionContent(
-            child: Focus(focusNode: widget.inner, child: const Text('a!')),
-          ),
-        ],
-      ),
-    ],
-  );
 }

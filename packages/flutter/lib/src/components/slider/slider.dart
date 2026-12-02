@@ -121,6 +121,7 @@ class _SliderState extends State<Slider> {
   static const _heights = {IdsSize.standard: 44.0, IdsSize.tiny: 32.0};
   static const _verticalLength = 176.0;
   static const _largeStepFactor = 10;
+  static const _mostDecimalPlaces = 20;
   static const _marksGap = 4.0;
   static const _marksHeight = 20.0;
   static const _marksWidth = 40.0;
@@ -174,6 +175,11 @@ class _SliderState extends State<Slider> {
   void didUpdateWidget(Slider oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sent = null;
+    if (oldWidget._values.length != widget._values.length) {
+      _dragging = null;
+      _changeStart = null;
+      _tied = false;
+    }
     _warn(oldWidget);
   }
 
@@ -212,26 +218,36 @@ class _SliderState extends State<Slider> {
     final low = widget.min;
     final step = widget.step;
     final stepped = low + ((raw - low) / step).round() * step;
+    return _onTheGrid(stepped).clamp(low, widget.max).toDouble();
+  }
+
+  double _onTheGrid(double value, [double? beside]) {
     final places = [
-      step,
-      low,
-    ].map(_decimalPlaces).reduce((a, b) => a > b ? a : b);
-    return double.parse(stepped.clamp(low, widget.max).toStringAsFixed(places));
+      widget.step,
+      widget.min,
+      ?beside,
+    ].map(_decimalPlaces).reduce(math.max);
+    return double.parse(value.toStringAsFixed(places));
   }
 
   static int _decimalPlaces(double number) {
-    final text = number.toString();
-    final point = text.indexOf('.');
-    return point < 0 || text.endsWith('.0') ? 0 : text.length - point - 1;
+    final [digits, ...exponent] = number.toString().split('e');
+    final point = digits.indexOf('.');
+    final written = point < 0 || digits.endsWith('.0')
+        ? 0
+        : digits.length - point - 1;
+    final shifted = exponent.isEmpty ? 0 : int.parse(exponent.single);
+    return (written - shifted).clamp(0, _mostDecimalPlaces);
   }
 
   (double, double) _bounds(int index, List<double> values) {
     final gap = widget.minStepsBetweenThumbs * widget.step;
-    final lower = index > 0 ? values[index - 1] + gap : widget.min;
-    final upper = index < values.length - 1
-        ? values[index + 1] - gap
-        : widget.max;
-    return (lower, upper);
+    double apart(int other, double by) =>
+        _onTheGrid(values[other] + by, values[other]);
+    return (
+      index > 0 ? apart(index - 1, gap) : widget.min,
+      index < values.length - 1 ? apart(index + 1, -gap) : widget.max,
+    );
   }
 
   double _reach(int index, double raw, List<double> values) {
@@ -262,10 +278,21 @@ class _SliderState extends State<Slider> {
     final start = _changeStart;
     _changeStart = null;
     if (start == null) return;
-    final values = _current;
-    if (start.indexed.any((entry) => entry.$2 != values[entry.$1])) {
+    if (_sent == null) return _commit(start);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _commit(start);
+    });
+  }
+
+  void _commit(List<double> start) {
+    final values = _values;
+    if (start.length == values.length && !listEquals(start, values)) {
       widget._onChangeEnd?.call(values);
     }
+  }
+
+  void _endUnlessDragging() {
+    if (_dragging == null) _end();
   }
 
   int _closest(double target) {
@@ -347,7 +374,7 @@ class _SliderState extends State<Slider> {
     final index = _nodes.indexWhere((node) => node.hasPrimaryFocus);
     if (index < 0 || index >= _values.length) return KeyEventResult.ignored;
     if (event is KeyUpEvent) {
-      _end();
+      _endUnlessDragging();
       return KeyEventResult.ignored;
     }
     if (_pointerFocus) setState(() => _pointerFocus = false);
@@ -396,7 +423,7 @@ class _SliderState extends State<Slider> {
     final size = widget.size ?? _field?.size ?? IdsSize.standard;
     final thumb = ids.dimension(_thumbs[size]!);
     _thumbExtent = thumb;
-    if (!_enabled) {
+    if (!_canChange) {
       _dragging = null;
       _changeStart = null;
     }
@@ -628,7 +655,7 @@ class _SliderState extends State<Slider> {
               if (_root.hasPrimaryFocus) _nodes[0].requestFocus();
               return;
             }
-            _end();
+            _endUnlessDragging();
             if (_pointerFocus) setState(() => _pointerFocus = false);
           },
           child: slider,
@@ -844,19 +871,13 @@ class SliderMarks extends StatelessWidget {
   final List<SliderMark>? children;
 
   static const _epsilon = 1e-9;
+  static const _mostTicksPerPixel = 2;
 
   @override
   Widget build(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_SliderScope>();
     assert(scope != null, 'SliderMarks must be given to a Slider as marks.');
     final slider = scope!.slider;
-    final count = ((slider.max - slider.min) / slider.step + _epsilon).floor();
-    final marks =
-        children ??
-        [
-          for (var index = 0; index <= count; index++)
-            SliderMark.tick(value: slider.min + index * slider.step),
-        ];
     final vertical = slider.orientation == Axis.vertical;
     final rtl = !vertical && Directionality.of(context) == TextDirection.rtl;
 
@@ -868,6 +889,20 @@ class SliderMarks extends StatelessWidget {
               : constraints.maxWidth;
           double center(double value) =>
               (value - slider.min) / (slider.max - slider.min) * length;
+          final steps = math.min(
+            (slider.max - slider.min) / slider.step + _epsilon,
+            double.maxFinite,
+          );
+          final stepsPerTick = math.max(
+            1.0,
+            (steps / (length * _mostTicksPerPixel)).ceilToDouble(),
+          );
+          final marks =
+              children ??
+              [
+                for (var index = 0.0; index <= steps; index += stepsPerTick)
+                  SliderMark.tick(value: slider.min + index * slider.step),
+              ];
           return Stack(
             clipBehavior: Clip.none,
             children: [

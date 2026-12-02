@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../theme/ids_provider.dart';
@@ -19,7 +22,10 @@ enum ProgressColorScheme {
 
 const _floatSlack = 1e-9;
 
-double _percentOf(double value, double max) => value * 100 / max;
+double _percentOf(double value, double max) {
+  final scaled = value * 100;
+  return scaled.isFinite ? scaled / max : value / max * 100;
+}
 
 class ProgressState {
   const ProgressState._({
@@ -142,9 +148,7 @@ class _ProgressRoot extends State<Progress> {
 
   Widget _header(List<Widget> row, double gap) {
     final labelled = row.any((child) => child is ProgressLabel);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
+    return _Header(
       spacing: gap,
       children: [
         for (final child in row) ...[
@@ -202,6 +206,92 @@ class _ProgressRoot extends State<Progress> {
   }
 }
 
+class _Header extends Row {
+  const _Header({required super.spacing, required super.children})
+    : super(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+      );
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderHeader(
+    textDirection: getEffectiveTextDirection(context),
+    spacing: spacing,
+  );
+}
+
+class _RenderHeader extends RenderFlex {
+  _RenderHeader({super.textDirection, super.spacing})
+    : super(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+      );
+
+  static FlexParentData _slot(RenderBox child) =>
+      child.parentData! as FlexParentData;
+
+  static int _flex(RenderBox child) => _slot(child).flex ?? 0;
+
+  @override
+  void performLayout() {
+    if (!constraints.hasBoundedWidth) return super.performLayout();
+    final children = getChildrenAsList();
+    final width = constraints.maxWidth;
+    final tallest = constraints.maxHeight;
+    var free = width - spacing * (children.length - 1);
+    for (final child in children.where((child) => _flex(child) == 0)) {
+      child.layout(
+        BoxConstraints(maxWidth: math.max(0, free), maxHeight: tallest),
+        parentUsesSize: true,
+      );
+      free -= child.size.width;
+    }
+    final flexible = children.where((child) => _flex(child) > 0);
+    final shares = flexible.fold(0, (sum, child) => sum + _flex(child));
+    for (final child in flexible) {
+      final share = math.max(0, free) * _flex(child) / shares;
+      child.layout(
+        BoxConstraints(
+          minWidth: _slot(child).fit == FlexFit.tight ? share : 0,
+          maxWidth: share,
+          maxHeight: tallest,
+        ),
+        parentUsesSize: true,
+      );
+    }
+
+    double? baseline(RenderBox child) =>
+        child.getDistanceToBaseline(TextBaseline.alphabetic, onlyReal: true);
+    final ascent = children.fold(
+      0.0,
+      (most, child) => math.max(most, baseline(child) ?? 0),
+    );
+    double top(RenderBox child) => switch (baseline(child)) {
+      final baseline? => ascent - baseline,
+      null => 0,
+    };
+    size = constraints.constrain(
+      Size(
+        width,
+        children.fold(
+          0,
+          (most, child) => math.max(most, top(child) + child.size.height),
+        ),
+      ),
+    );
+    var start = 0.0;
+    for (final child in children) {
+      _slot(child).offset = Offset(
+        textDirection == TextDirection.rtl
+            ? width - start - child.size.width
+            : start,
+        top(child),
+      );
+      start += child.size.width + spacing;
+    }
+  }
+}
+
 class ProgressLabel extends StatelessWidget {
   const ProgressLabel({super.key, required this.child});
 
@@ -256,6 +346,7 @@ class ProgressValue extends StatelessWidget {
             .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
         maxLines: 1,
         softWrap: false,
+        overflow: TextOverflow.ellipsis,
         child: builder?.call(state) ?? child ?? Text(state.valueLabel ?? ''),
       ),
     );

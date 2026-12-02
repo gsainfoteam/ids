@@ -291,7 +291,6 @@ class _ScrollAreaState extends State<ScrollArea> {
     skipTraversal: true,
     canRequestFocus: false,
   );
-  bool _tabStopCheckScheduled = false;
   ScrollAreaOrientation _orientation = ScrollAreaOrientation.vertical;
   double _fadeSize = 0;
 
@@ -304,6 +303,7 @@ class _ScrollAreaState extends State<ScrollArea> {
     _stop.addListener(_focusChanged);
     FocusManager.instance.addListener(_focusMoved);
     _LastInput.listen();
+    _checkAfterEachFrame();
   }
 
   @override
@@ -362,12 +362,10 @@ class _ScrollAreaState extends State<ScrollArea> {
         (node) => !node.ancestors.contains(_corner),
       );
 
-  void _scheduleTabStopCheck() {
-    if (_tabStopCheckScheduled) return;
-    _tabStopCheckScheduled = true;
+  void _checkAfterEachFrame() {
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      _tabStopCheckScheduled = false;
       if (!mounted) return;
+      _checkAfterEachFrame();
       for (final track in _tracks.values) {
         if (track.stale) track.drop();
       }
@@ -391,7 +389,6 @@ class _ScrollAreaState extends State<ScrollArea> {
       _ => (null, null),
     };
     if (metrics == null || source == null) return false;
-    if (notification is ScrollMetricsNotification) _scheduleTabStopCheck();
     final depth = (notification as ViewportNotificationMixin).depth;
     final moved =
         notification is ScrollUpdateNotification &&
@@ -500,7 +497,7 @@ class _ScrollAreaState extends State<ScrollArea> {
   }
 
   void _focusMoved() {
-    if (widget.fade == null || _ringed) return;
+    if (_ringed) return;
     final focused = FocusManager.instance.primaryFocus;
     if (focused == null ||
         focused == _stop ||
@@ -516,8 +513,8 @@ class _ScrollAreaState extends State<ScrollArea> {
     while (scrollable != null) {
       final position = scrollable.position;
       final axis = position.axis;
-      if (_fades(axis) && _tracks[axis]!.position == position) {
-        _clearOfFade(position, object, target);
+      if (_tracks[axis]!.position == position) {
+        _clearOfTheEdges(position, object, target);
       }
       final outer = scrollable.context.findRenderObject();
       if (outer == null) return;
@@ -527,25 +524,30 @@ class _ScrollAreaState extends State<ScrollArea> {
     }
   }
 
-  void _clearOfFade(
+  void _clearOfTheEdges(
     ScrollPosition position,
     RenderObject object,
     RenderObject target,
   ) {
+    final band = _fades(position.axis) ? _fadeSize : 0.0;
+    final edge = position.axis == Axis.vertical
+        ? ScrollAreaPinnedEdge.top
+        : ScrollAreaPinnedEdge.start;
+    final covered = _pinned.holds(edge, target) ? 0.0 : _pinned[edge];
+    final near = math.max(band, covered);
     final viewport = RenderAbstractViewport.maybeOf(object);
-    if (viewport == null || !position.hasPixels) return;
+    if (near == 0 || viewport == null || !position.hasPixels) return;
     final rect = MatrixUtils.transformRect(
       target.getTransformTo(object),
       target.paintBounds,
     );
     final leading = viewport.getOffsetToReveal(object, 0, rect: rect).offset;
     final trailing = viewport.getOffsetToReveal(object, 1, rect: rect).offset;
-    final band = _fadeSize;
-    if (leading - trailing < 2 * band) return;
+    if (leading - trailing < near + band) return;
     final pixels = position.pixels;
     final double next;
-    if (leading - pixels < band) {
-      next = leading - band;
+    if (leading - pixels < near) {
+      next = leading - near;
     } else if (pixels - trailing < band) {
       next = trailing + band;
     } else {
@@ -574,13 +576,14 @@ class _ScrollAreaState extends State<ScrollArea> {
             colors: [_opaque, _opaque],
           ).createShader(bounds);
         }
-        final start = math.min(size, hiddenStart) / length;
-        final end = math.min(size, hiddenEnd) / length;
+        final start = math.min(size, hiddenStart);
+        final end = math.min(size, hiddenEnd);
+        final room = math.max(length, start + end);
         return LinearGradient(
           begin: leading,
           end: trailing,
           colors: const [_clear, _opaque, _opaque, _clear],
-          stops: [0, start, 1 - end, 1],
+          stops: [0, start / room, 1 - end / room, 1],
         ).createShader(bounds);
       },
       child: child,
@@ -763,8 +766,6 @@ class _ScrollAreaState extends State<ScrollArea> {
       child: area,
     );
     area = ScrollAreaPinnedScope(extents: _pinned, child: area);
-
-    _scheduleTabStopCheck();
 
     final label = widget.semanticLabel;
     return Semantics(
@@ -1147,6 +1148,7 @@ class _BarState extends State<_Bar> {
   bool _hovered = false;
   bool _thumbHovered = false;
   int? _pointer;
+  ScrollPosition? _grabbed;
   double _from = 0;
   double _scrollFrom = 0;
   double _ratio = 0;
@@ -1171,6 +1173,7 @@ class _BarState extends State<_Bar> {
     final position = widget.track.position;
     if (position == null || !position.hasPixels) return;
     _pointer = pointer;
+    _grabbed = position;
     _from = along;
     _scrollFrom = position.pixels;
     _ratio = widget.thumb.scrollPerPixel;
@@ -1178,13 +1181,14 @@ class _BarState extends State<_Bar> {
   }
 
   void _move(int pointer, double along) {
-    if (_pointer != pointer) return;
+    if (_pointer != pointer || widget.track.position != _grabbed) return;
     widget.track.moveTo((_) => _scrollFrom + (along - _from) * _ratio);
   }
 
   void _end(int pointer) {
     if (_pointer != pointer) return;
     _pointer = null;
+    _grabbed = null;
     widget.activity.dragging = null;
   }
 

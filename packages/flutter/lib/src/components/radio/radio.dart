@@ -49,6 +49,7 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
   static const _uncheckedScale = 0.5;
 
   RadioGroupScope<T>? _group;
+  RadioGroupRegistry<T>? _choice;
   Field? _field;
 
   @override
@@ -76,7 +77,7 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
       _group != null,
       'Radio<$T> must be rendered inside a RadioGroup<$T>.',
     );
-    registry = widgets.RadioGroup.maybeOf<T>(context);
+    _choice = widgets.RadioGroup.maybeOf<T>(context);
     _list();
   }
 
@@ -87,6 +88,7 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
   }
 
   void _list() {
+    registry = enabled ? _choice : null;
     if (enabled) {
       _group?.radios[focusNode] = widget.value;
     } else {
@@ -111,7 +113,7 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
     final size = widget.size ?? group.size ?? field?.size ?? IdsSize.standard;
     final variant = widget.variant ?? group.variant ?? RadioVariant.outline;
     final invalid = group.invalid || (field?.invalid ?? false);
-    final checked = registry?.groupValue == widget.value;
+    final checked = _choice?.groupValue == widget.value;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final duration = reduced ? Duration.zero : IdsMotion.fast;
     final apple =
@@ -218,7 +220,7 @@ class _RadioState<T> extends State<Radio<T>> with RadioClient<T> {
           child: Interactive(
             focusNode: focusNode,
             disabled: !enabled,
-            onPressed: () => registry?.onChanged(widget.value),
+            onPressed: () => _choice?.onChanged(widget.value),
             builder: (context, state) => Opacity(
               opacity: enabled || (field?.disabled ?? false)
                   ? 1
