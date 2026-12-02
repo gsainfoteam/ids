@@ -83,6 +83,7 @@ export const editorStyle = tv({
     taskBox: 'mt-[calc((1lh_-_1rem)/2)]',
     textAlign: 'flex items-center gap-0.5',
     codeLanguage: '-ms-2.5 w-auto shrink-0 font-mono text-neutral',
+    codeCaption: 'pt-2.5 pe-12',
     codePre: 'px-4',
     glyphButton: [
       '-m-1 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-standard p-1',

@@ -53,6 +53,7 @@ export const textAreaStyle = tv({
         root: 'text-caption-c1-regular',
         bar: [
           'gap-0.5 px-2 py-1 [&_svg]:size-(--ids-size-icon-tiny)',
+          "[&_button[aria-label]>svg:not([class*='size-'])]:size-(--ids-size-icon-tiny)",
           insetButtons.size.tiny,
           '[&>:first-child:is(button,:has(button))]:-ms-1 [&>:last-child:is(button,:has(button))]:-me-1',
         ],

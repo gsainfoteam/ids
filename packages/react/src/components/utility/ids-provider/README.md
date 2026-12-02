@@ -97,7 +97,7 @@ neutral 만 가지는 역할:
 | --- | --- |
 | `bg-base`, `text-on-base` | 페이지 |
 | `bg-surface`, `text-on-surface` | 카드, 다이얼로그, 팝업, 토스트. 다크에서 페이지보다 한 단계 밝다 |
-| `bg-block`, `text-on-block` | base 나 surface 위에서 구역을 나누는 바탕: Card, Dialog footer, Table 머리와 줄무늬, CodeBlock |
+| `bg-block`, `text-on-block` | base 나 surface 위에서 구역을 나누는 바탕: Card, Dialog footer, Table 머리와 줄무늬 |
 
 ```tsx
 <button className="bg-primary-solid text-on-primary-solid state-layer hover:state-hover active:state-press">저장</button>

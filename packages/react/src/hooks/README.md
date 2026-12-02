@@ -17,7 +17,7 @@
 
 ## use-clipboard-support.ts
 
-이 페이지에서 `navigator.clipboard.writeText` 를 쓸 수 있는지 알려 주는 hook 입니다. 복사 버튼은 이 값이 `false` 면 그리지 않습니다.
+이 페이지에서 `navigator.clipboard.writeText` 를 쓸 수 있는지 알려 주는 hook 입니다. 복사 버튼은 이 값이 `false` 면 그리지 않습니다. CodeBlock 은 버튼 대신 언어 이름을 글자로 둡니다.
 
 ### 쓰는 곳
 
@@ -28,7 +28,7 @@
 ```ts
 // components/data/code-block/parts/copy.tsx
 const supported = useInternalClipboardSupport();
-if (!supported) return null;
+if (!supported) return <span className={styles.copy()}>{language}</span>;
 ```
 
 ### 왜 이렇게
@@ -40,7 +40,7 @@ if (!supported) return null;
 
 ### 알아둘 것
 
-- 버튼이 hydration 뒤에 생기므로, 자리를 차지하는 곳에 두면 레이아웃이 밀립니다. CodeBlock 은 절대 위치에 둡니다.
+- 버튼이 hydration 뒤에 생기므로, 자리를 차지하는 곳에 두면 레이아웃이 밀립니다. CodeBlock 은 절대 위치에 두고, 버튼이 되기 전에는 같은 자리에 언어 이름을 글자로 둡니다.
 
 ## use-controllable-state.ts
 

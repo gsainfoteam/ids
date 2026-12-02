@@ -18,7 +18,7 @@ export const splitterStyle = tv({
     ],
     group: 'relative z-10 flex shrink-0',
     toggle: 'absolute z-20 size-6 rounded-full',
-    toggleIcon: 'pointer-events-none size-3.5',
+    toggleIcon: 'pointer-events-none',
   },
   variants: {
     orientation: {

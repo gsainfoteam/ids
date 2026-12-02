@@ -8,6 +8,7 @@ import type { codeBlockStyle } from './style';
 
 type Context = {
   code: string;
+  language?: string;
   styles: ReturnType<typeof codeBlockStyle>;
 };
 

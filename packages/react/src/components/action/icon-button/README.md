@@ -63,12 +63,14 @@ import { XMarkIcon } from '@heroicons/react/16/solid';
 <IconButton icon={<PlusIcon />} aria-label="추가" variant="outline" size="tiny" />
 <IconButton icon={<TrashIcon />} aria-label="삭제" colorScheme="danger" />  // 아이콘만 danger 색
 <IconButton icon={<EllipsisHorizontalIcon />} aria-label="더보기" variant="transparent" />
+<IconButton icon={<ChevronDownIcon className="size-5" />} aria-label="펼치기" />  // 20px 아이콘
 ```
 
 - `transparent` 는 아이콘만 그립니다. 올려도 눌러도 배경이 없고, 올리면 불투명도가 70% 로, 누르면 40% 로 내려갑니다. 규칙은 Button 의 `transparent` 와 같습니다.
 - 크기는 다른 variant 와 같은 36px, 32px 정사각형입니다. 누를 수 있는 영역은 줄지 않습니다.
 
 - 크기를 주지 않은 아이콘은 `standard` 16px, `tiny` 14px 입니다.
+- 아이콘에 `size-*` 클래스를 주면 그 크기로 그립니다. 정사각형은 `size` 의 36px, 32px 그대로입니다. 규칙은 Button 과 같습니다.
 - `ButtonGroup` 안에서는 그룹의 `size` 를 따르고, 직접 준 `size` 가 이깁니다.
 
 ## 상태
