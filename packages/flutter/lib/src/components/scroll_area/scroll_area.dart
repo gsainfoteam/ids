@@ -231,7 +231,7 @@ class _AxisTrack extends ChangeNotifier {
       position.minScrollExtent,
       position.maxScrollExtent,
     );
-    if (next != position.pixels) position.jumpTo(next);
+    if (next.isFinite && next != position.pixels) position.jumpTo(next);
   }
 }
 
@@ -972,7 +972,9 @@ class _BarsState extends State<_Bars> {
 
           var thumb = _Thumb.none;
           final metrics = track.metrics;
-          if (metrics != null && track.overflows) {
+          if (metrics != null &&
+              track.overflows &&
+              (metrics.maxScrollExtent - metrics.minScrollExtent).isFinite) {
             final range = metrics.maxScrollExtent - metrics.minScrollExtent;
             final client = metrics.viewportDimension - pinned;
             final content = client + range;

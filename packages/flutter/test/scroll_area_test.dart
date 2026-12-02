@@ -1521,4 +1521,32 @@ void main() {
     expect(head.hasPrimaryFocus, isTrue);
     expect(rectOf(cells[5]).top, scrolled);
   });
+
+  testWidgets('an endless list draws no thumb and End leaves it in place', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await pump(
+      tester,
+      ScrollArea(
+        variant: ScrollAreaVariant.always,
+        children: [
+          ScrollAreaViewport(
+            child: ListView.builder(
+              controller: controller,
+              itemExtent: 20,
+              itemBuilder: (context, index) => Text('row $index'),
+            ),
+          ),
+        ],
+      ),
+    );
+    expect(_boxes(Axis.vertical), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(controller.offset, 0);
+  });
 }

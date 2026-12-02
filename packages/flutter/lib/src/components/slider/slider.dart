@@ -217,8 +217,9 @@ class _SliderState extends State<Slider> {
   double _snap(double raw) {
     final low = widget.min;
     final step = widget.step;
-    final stepped = low + ((raw - low) / step).round() * step;
-    return _onTheGrid(stepped).clamp(low, widget.max).toDouble();
+    final steps = ((raw - low) / step).roundToDouble();
+    if (!steps.isFinite) return raw.clamp(low, widget.max).toDouble();
+    return _onTheGrid(low + steps * step).clamp(low, widget.max).toDouble();
   }
 
   double _onTheGrid(double value, [double? beside]) {

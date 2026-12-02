@@ -1392,4 +1392,27 @@ void main() {
       inInclusiveRange(_width, 2 * _width + 1),
     );
   });
+
+  testWidgets('a step too fine to count leaves the value where it is', (
+    tester,
+  ) async {
+    for (final step in [1e-20, 1e-310]) {
+      final changes = <double>[];
+      await pump(
+        tester,
+        Slider(
+          key: ValueKey(step),
+          value: 0.5,
+          max: 1,
+          step: step,
+          semanticLabel: 'fine',
+          onChanged: changes.add,
+        ),
+      );
+      expect(tester.takeException(), isNull, reason: 'step $step');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      expect(changes, isEmpty, reason: 'step $step');
+    }
+  });
 }
