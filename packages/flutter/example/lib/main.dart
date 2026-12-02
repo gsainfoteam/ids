@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' hide IconButton;
+import 'package:flutter/material.dart' hide IconButton, TextField;
 import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -14,6 +14,7 @@ import 'components/data/item_group.dart';
 import 'components/feedback/skeleton.dart';
 import 'components/icon_button_usecase.dart';
 import 'components/kbd_usecase.dart';
+import 'components/text_field_usecase.dart';
 import 'components/feedback/spinner.dart';
 import 'components/form/field.dart';
 import 'components/layout/aspect_ratio.dart';
@@ -41,6 +42,13 @@ final directories = <WidgetbookNode>[
       WidgetbookFolder(name: 'Feedback', children: [skeleton, spinner]),
       WidgetbookFolder(name: 'Layout', children: [aspectRatio, divider]),
       WidgetbookFolder(name: 'Typography', children: [label]),
+      WidgetbookFolder(
+        name: 'Form',
+        children: [
+          field,
+          WidgetbookComponent(name: 'TextField', useCases: textFieldUseCases),
+        ],
+      ),
       WidgetbookFolder(name: 'Feedback', children: [spinner]),
       WidgetbookFolder(name: 'Layout', children: [divider]),
       WidgetbookFolder(

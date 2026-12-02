@@ -54,6 +54,7 @@ class Interactive extends StatefulWidget {
     this.onPressed,
     this.disabled = false,
     this.focusableWhenDisabled = false,
+    this.focusOnTap = true,
     this.pressed = false,
     this.onInteractionChange,
     this.focusNode,
@@ -66,6 +67,7 @@ class Interactive extends StatefulWidget {
 
   final bool disabled;
   final bool focusableWhenDisabled;
+  final bool focusOnTap;
   final bool pressed;
 
   final ValueChanged<InteractiveState>? onInteractionChange;
@@ -153,7 +155,7 @@ class _InteractiveState extends State<Interactive> {
   static void _ignorePress() {}
 
   void _press() {
-    if (!_node.hasPrimaryFocus) {
+    if (widget.focusOnTap && !_node.hasPrimaryFocus) {
       _pointerFocus = true;
       _node.requestFocus();
       scheduleMicrotask(_forgetThePressOnceFocusSettles);
@@ -220,7 +222,8 @@ class _InteractiveState extends State<Interactive> {
     return Focus(
       focusNode: _node,
       autofocus: widget.autofocus,
-      canRequestFocus: enabled || widget.focusableWhenDisabled,
+      canRequestFocus:
+          widget.focusOnTap && (enabled || widget.focusableWhenDisabled),
       onFocusChange: _handleFocusChange,
       onKeyEvent: _handleKey,
       child: MouseRegion(
