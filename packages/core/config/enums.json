@@ -1,5 +1,6 @@
 {
   "mode": { "values": ["light", "dark"], "extend": { "dart": ["system"] } },
+  "color-scheme": { "values": ["primary", "secondary", "tertiary", "neutral", "danger", "success", "warning", "info"] },
   "size": { "values": ["standard", "tiny"] },
   "variant": { "values": ["solid", "soft", "outline", "ghost", "glossy", "transparent"] }
 }

@@ -3,6 +3,7 @@ import 'package:ids_flutter/ids.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'catalog/addons.dart';
+import 'components/button_usecase.dart';
 import 'components/data/avatar.dart';
 import 'components/data/avatar_group.dart';
 import 'components/data/badge.dart';
@@ -23,6 +24,12 @@ final directories = <WidgetbookNode>[
     name: 'Components',
     isInitiallyExpanded: true,
     children: [
+      WidgetbookFolder(
+        name: 'Action',
+        children: [
+          WidgetbookComponent(name: 'Button', useCases: buttonUseCases),
+        ],
+      ),
       WidgetbookFolder(name: 'Form', children: [field]),
       WidgetbookFolder(
         name: 'Data',

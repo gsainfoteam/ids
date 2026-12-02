@@ -91,7 +91,7 @@ const componentModeValue = v.union([
 export const ComponentTokensConfigSchema = v.record(kebabId, v.record(word, componentModeValue));
 
 export const EnumsConfigSchema = v.record(
-  word,
+  kebabId,
   v.object({
     values: v.pipe(v.array(word), v.minLength(1)),
     extend: v.optional(
