@@ -6,6 +6,7 @@ import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { Avatar } from '../../components/data/avatar';
 import { Card } from '../../components/data/card';
+import { DataList } from '../../components/data/data-list';
 import { Empty } from '../../components/data/empty';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
@@ -128,21 +129,35 @@ export const PC: Story = {
             </Card.Header>
             <Card.Content>
               <div className="flex flex-col gap-3">
-                <p className="flex justify-between">
-                  상품 금액<span>{won.format(subtotal)}원</span>
-                </p>
-                <p className="flex justify-between">
-                  배송비<span>{shipping === 0 ? '무료' : `${won.format(shipping)}원`}</span>
-                </p>
-                {discount > 0 && (
-                  <p className="flex justify-between">
-                    쿠폰 할인<span>−{won.format(discount)}원</span>
-                  </p>
-                )}
+                <DataList align="end">
+                  <DataList.Item>
+                    <DataList.Label>상품 금액</DataList.Label>
+                    <DataList.Value>{won.format(subtotal)}원</DataList.Value>
+                  </DataList.Item>
+                  <DataList.Item>
+                    <DataList.Label>배송비</DataList.Label>
+                    <DataList.Value>
+                      {shipping === 0 ? '무료' : `${won.format(shipping)}원`}
+                    </DataList.Value>
+                  </DataList.Item>
+                  {discount > 0 && (
+                    <DataList.Item>
+                      <DataList.Label>쿠폰 할인</DataList.Label>
+                      <DataList.Value>−{won.format(discount)}원</DataList.Value>
+                    </DataList.Item>
+                  )}
+                </DataList>
                 <Divider />
-                <p className="text-body-b2-semibold flex justify-between">
-                  결제 금액<span>{won.format(Math.max(total, 0))}원</span>
-                </p>
+                <DataList align="end">
+                  <DataList.Item>
+                    <DataList.Label>결제 금액</DataList.Label>
+                    <DataList.Value>
+                      <span className="text-body-b2-semibold">
+                        {won.format(Math.max(total, 0))}원
+                      </span>
+                    </DataList.Value>
+                  </DataList.Item>
+                </DataList>
                 <TextField
                   aria-label="쿠폰 번호"
                   placeholder="쿠폰 번호"

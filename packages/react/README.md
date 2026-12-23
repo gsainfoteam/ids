@@ -640,6 +640,10 @@ RHF에는 `controlMode="value"`로 연결합니다. [OTPField API와 편집 규�
 
 FileField 와 같은 동작을 넓은 끌어 놓기 영역으로 그립니다. [FileDropzone API](./src/components/form/file-dropzone/README.md).
 
+## DataList
+
+한 대상의 항목 이름과 값을 짝지어 보여 줍니다. [DataList API](./src/components/data/data-list/README.md).
+
 ## Calendar
 
 단일·범위·다중 날짜 선택과 키보드 월 탐색을 제공합니다. [Calendar API](./src/components/data/calendar/README.md).

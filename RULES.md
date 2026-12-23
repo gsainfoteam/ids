@@ -881,7 +881,7 @@ on IDS, tagged `tags: ['custom-design']`.
   gap, alignment), so the app needs no class on it.
 - Each component has one size contract, written in its README:
   - **fill**: block-level, the parent's full width (`w-full min-w-0` where needed). Every
-    `*Field`, Select, TextArea, Slider, Progress, Card, Alert, Item, Table, DataTable, Tabs,
+    `*Field`, Select, TextArea, Slider, Progress, Card, Alert, Item, Table, DataTable, DataList, Tabs,
     Accordion, Editor, Chart and Divider.
   - **hug**: content width. Button, IconButton, ButtonGroup, ToggleGroup, Badge, Chip, Avatar,
     Checkbox, Switch, Radio, Kbd, Link, Toggle and Spinner. A hug component stretches inside a

@@ -192,6 +192,8 @@ export type {
   StepperOrientation,
   StepperStatus,
 } from './components/navigation/stepper';
+export { DataList } from './components/data/data-list';
+export type { DataListProps } from './components/data/data-list';
 export { Timeline, type TimelineStatus } from './components/data/timeline';
 export { Sidebar, useSidebar } from './components/navigation/sidebar';
 export type {

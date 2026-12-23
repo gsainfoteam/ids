@@ -12,6 +12,7 @@ import {
 import { Button } from '../../components/action/button';
 import { Avatar } from '../../components/data/avatar';
 import { Card } from '../../components/data/card';
+import { DataList } from '../../components/data/data-list';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { toast } from '../../components/feedback/toast';
@@ -226,16 +227,25 @@ export const PC: Story = {
               <Card.Content>
                 <div className="flex flex-col gap-3">
                   <Divider />
-                  <p className="flex justify-between">
-                    상품 금액<span>{won.format(subtotal)}원</span>
-                  </p>
-                  <p className="flex justify-between">
-                    배송비<span>{fee === 0 ? '무료' : `${won.format(fee)}원`}</span>
-                  </p>
+                  <DataList align="end">
+                    <DataList.Item>
+                      <DataList.Label>상품 금액</DataList.Label>
+                      <DataList.Value>{won.format(subtotal)}원</DataList.Value>
+                    </DataList.Item>
+                    <DataList.Item>
+                      <DataList.Label>배송비</DataList.Label>
+                      <DataList.Value>{fee === 0 ? '무료' : `${won.format(fee)}원`}</DataList.Value>
+                    </DataList.Item>
+                  </DataList>
                   <Divider />
-                  <p className="text-body-b2-semibold flex justify-between">
-                    결제 금액<span>{won.format(total)}원</span>
-                  </p>
+                  <DataList align="end">
+                    <DataList.Item>
+                      <DataList.Label>결제 금액</DataList.Label>
+                      <DataList.Value>
+                        <span className="text-body-b2-semibold">{won.format(total)}원</span>
+                      </DataList.Value>
+                    </DataList.Item>
+                  </DataList>
                   <Label>
                     <Checkbox name="agree" required />
                     주문 내용을 확인했고 결제에 동의해요
