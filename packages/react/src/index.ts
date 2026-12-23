@@ -271,6 +271,8 @@ export type {
   ColorPickerSwatchOption,
 } from './components/data/color-picker';
 
+export { InlineField } from './components/form/inline-field';
+export type { InlineFieldProps } from './components/form/inline-field';
 export { ColorField } from './components/form/color-field';
 export type { ColorFieldProps, ColorFormat } from './components/form/color-field';
 

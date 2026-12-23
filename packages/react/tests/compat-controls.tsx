@@ -15,6 +15,7 @@ import {
   DateTimeField,
   FileDropzone,
   FileField,
+  InlineField,
   Input,
   Label,
   NumberField,
@@ -94,6 +95,8 @@ const spinbutton = (screen: Screen) => screen.getByRole('spinbutton', { name: LA
 const combobox = (screen: Screen) =>
   screen.getByRole('combobox', { name: new RegExp(`^${LABEL}`) });
 const temporalTrigger = (screen: Screen) => inField(screen, '[role=combobox]');
+const inlinePreview = (screen: Screen) =>
+  page.elementLocator(fieldOf(screen).querySelector('[data-inline-field] button')!);
 const colorTrigger = (screen: Screen) => inField(screen, 'button[aria-haspopup]');
 const hiddenValues = (screen: Screen) =>
   [...fieldOf(screen).querySelectorAll<HTMLInputElement>('input[type=hidden]')].map(
@@ -406,6 +409,25 @@ export const controls: ControlSpec[] = [
     shows: showsFile,
     focusTarget: (screen) => screen.getByRole('button', { name: LABEL, exact: true }),
     plain: fileName,
+  },
+  {
+    name: 'InlineField',
+    rhfMode: 'value',
+    valueProp: 'value',
+    control: () => <InlineField />,
+    defaultValue: 'ids',
+    otherValue: 'gist',
+    emptyValue: '',
+    edit: async (screen) => {
+      await userEvent.click(inlinePreview(screen));
+      await userEvent.fill(textbox(screen), 'infoteam');
+      await userEvent.keyboard('{Enter}');
+    },
+    edited: 'infoteam',
+    shows: async (screen, value) => {
+      await expect.element(inlinePreview(screen)).toMatchTextContent(String(value ?? ''));
+    },
+    focusTarget: inlinePreview,
   },
   nativeText('Input', () => <Input />),
   {

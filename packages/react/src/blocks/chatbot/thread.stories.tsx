@@ -29,6 +29,7 @@ import { ItemGroup } from '../../components/data/item-group';
 import { Message } from '../../components/data/message';
 import { Table } from '../../components/data/table';
 import { Marker } from '../../components/feedback/marker';
+import { InlineField } from '../../components/form/inline-field';
 import { PromptInput } from '../../components/form/prompt-input';
 import { Divider } from '../../components/layout/divider';
 import { MessageScroller } from '../../components/layout/message-scroller';
@@ -82,6 +83,8 @@ type Sent = { id: number; text: string; files: string[]; answered: boolean };
 
 export const PC: Story = {
   render: function Render() {
+    const [title, setTitle] = useState('다음 학기 시간표 상담');
+    const [renaming, setRenaming] = useState(false);
     const [rearranged, setRearranged] = useState(false);
     const [sent, setSent] = useState<Sent[]>([]);
     const [draft, setDraft] = useState('');
@@ -185,7 +188,16 @@ export const PC: Story = {
               <Item>
                 <Item.Content>
                   <Item.Title asChild>
-                    <h1>다음 학기 시간표 상담</h1>
+                    <h1>
+                      <InlineField
+                        aria-label="대화 제목"
+                        value={title}
+                        onValueChange={setTitle}
+                        editing={renaming}
+                        onEditingChange={setRenaming}
+                        required
+                      />
+                    </h1>
                   </Item.Title>
                   <Item.Description>GIST 도우미 · 깊게 생각</Item.Description>
                 </Item.Content>
@@ -201,7 +213,7 @@ export const PC: Story = {
                 />
               </Menu.Trigger>
               <Menu.Content>
-                <Menu.Item>
+                <Menu.Item onClick={() => setRenaming(true)}>
                   <PencilIcon />
                   이름 바꾸기
                 </Menu.Item>

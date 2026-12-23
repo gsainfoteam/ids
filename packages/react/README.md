@@ -624,6 +624,10 @@ RHF에는 `controlMode="value"`로 연결합니다. [OTPField API와 편집 규�
 
 색상 패널·팔레트·투명도와 HEX/RGB/HSL 형식 입력을 제공합니다. [ColorField API](./src/components/color-field/README.md).
 
+## InlineField
+
+글자로 보이다가 누르면 같은 자리에서 입력이 되는 필드입니다. [InlineField API](./src/components/form/inline-field/README.md).
+
 ## ChipField
 
 검색·다중 선택·새 태그 생성과 칩 삭제를 지원합니다. [ChipField API](./src/components/chip-field/README.md).
