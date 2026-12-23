@@ -55,9 +55,13 @@ function mirrorsGuardedValue(control: Control) {
   return control.hasAttribute('data-form-value-validator');
 }
 
+function holdsUnsavedDraft(control: Control) {
+  return control.hasAttribute('data-inline-field-draft');
+}
+
 export function readValue(root: Element) {
   const entries = controlsIn(root)
-    .filter((control) => !mirrorsGuardedValue(control))
+    .filter((control) => !mirrorsGuardedValue(control) && !holdsUnsavedDraft(control))
     .map(entryOf);
   return { signature: entries.join('\u0000'), filled: entries.some((entry) => entry !== '') };
 }

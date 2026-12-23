@@ -1,10 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 
 import {
   ChatBubbleLeftRightIcon,
   HashtagIcon,
-  PaperAirplaneIcon,
-  PaperClipIcon,
+  PhotoIcon,
   UserPlusIcon,
 } from '@heroicons/react/24/outline';
 
@@ -12,13 +11,15 @@ import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { Avatar } from '../../components/data/avatar';
 import { AvatarGroup } from '../../components/data/avatar-group';
-import { Card } from '../../components/data/card';
+import { Bubble } from '../../components/data/bubble';
 import { Chip } from '../../components/data/chip';
 import { Item } from '../../components/data/item';
-import { TextArea } from '../../components/form/text-area';
+import { Message } from '../../components/data/message';
+import { MessageGroup } from '../../components/data/message-group';
+import { Marker } from '../../components/feedback/marker';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Divider } from '../../components/layout/divider';
-import { ScrollArea } from '../../components/layout/scroll-area';
-import { Spacer } from '../../components/layout/spacer';
+import { MessageScroller } from '../../components/layout/message-scroller';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -33,67 +34,113 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-type Message = {
+const ME = '김지수';
+
+type Sent = {
   id: string;
-  author: string;
-  time: string;
-  lines: string[];
+  text: string;
+  time: Date;
+  unread?: number;
   replies?: number;
-  attachment?: { name: string; size: string };
+  reaction?: { emoji: string; count: number };
+  attachments?: { name: string; size: string }[];
 };
 
-const DAYS: { day: string; messages: Message[] }[] = [
+type Turn = { id: string; author: string; messages: Sent[] };
+
+const DAYS: { day: string; date: string; turns: Turn[] }[] = [
   {
     day: '어제',
-    messages: [
+    date: '2026-09-29',
+    turns: [
       {
-        id: 'm1',
+        id: 't1',
         author: '박서연',
-        time: '오후 4:12',
-        lines: [
-          '부스 배치도 나왔어요! 우리는 B-4 자리예요.',
-          '전기가 들어와서 모니터 두 대까지 놓을 수 있대요.',
+        messages: [
+          {
+            id: 'm1',
+            text: '부스 배치도 나왔어요! 우리는 B-4 자리예요.',
+            time: new Date('2026-09-29T16:12:00+09:00'),
+            attachments: [{ name: '광장 배치도.png', size: '1.2MB' }],
+          },
+          {
+            id: 'm2',
+            text: '전기가 들어와서 모니터 두 대까지 놓을 수 있대요.',
+            time: new Date('2026-09-29T16:12:00+09:00'),
+          },
         ],
-        attachment: { name: '광장 배치도.png', size: '1.2MB' },
       },
       {
-        id: 'm2',
+        id: 't2',
         author: '이도윤',
-        time: '오후 4:20',
-        lines: ['좋다! 데모는 Ziggle 새 게시판으로 가요.'],
-        replies: 3,
+        messages: [
+          {
+            id: 'm3',
+            text: '좋다! 데모는 Ziggle 새 게시판으로 가요.',
+            time: new Date('2026-09-29T16:20:00+09:00'),
+            replies: 3,
+          },
+        ],
       },
     ],
   },
   {
     day: '오늘',
-    messages: [
+    date: '2026-09-30',
+    turns: [
       {
-        id: 'm3',
-        author: '김지수',
-        time: '오전 10:02',
-        lines: ['금요일 회의 전에 굿즈 시안 한번 봐 주세요.', '스티커 두 종류랑 키링 하나예요.'],
+        id: 't3',
+        author: ME,
+        messages: [
+          {
+            id: 'm4',
+            text: '금요일 회의 전에 굿즈 시안 한번 봐 주세요.',
+            time: new Date('2026-09-30T10:02:00+09:00'),
+            unread: 1,
+          },
+          {
+            id: 'm5',
+            text: '스티커 두 종류랑 키링 하나예요.',
+            time: new Date('2026-09-30T10:02:00+09:00'),
+            unread: 1,
+          },
+        ],
       },
       {
-        id: 'm4',
+        id: 't4',
         author: '정예린',
-        time: '오전 10:15',
-        lines: ['키링 너무 귀여워요 🥹 스티커는 두 번째가 더 좋아요.'],
+        messages: [
+          {
+            id: 'm6',
+            text: '키링 너무 귀여워요. 스티커는 두 번째가 더 좋아요.',
+            time: new Date('2026-09-30T10:15:00+09:00'),
+            reaction: { emoji: '🥹', count: 2 },
+          },
+        ],
       },
     ],
   },
 ];
 
+const sizeOf = (file: File) => `${Math.ceil(file.size / 1024)}KB`;
+
 const MEMBERS = ['김지수', '박서연', '이도윤', '정예린', '최하준'];
 
 export const PC: Story = {
   render: function Render() {
-    const [draft, setDraft] = useState('');
+    const [sent, setSent] = useState<Sent[]>([]);
 
-    const send = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      setDraft('');
-    };
+    const send = ({ text, files }: PromptInput.Message) =>
+      setSent([
+        ...sent,
+        {
+          id: `sent-${sent.length}`,
+          text: text.trim(),
+          attachments: files.map((file) => ({ name: file.name, size: sizeOf(file) })),
+          time: new Date(),
+          unread: MEMBERS.length - 1,
+        },
+      ]);
 
     return (
       <div className="flex h-dvh flex-col break-keep">
@@ -122,84 +169,94 @@ export const PC: Story = {
         <Divider />
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <ScrollArea fade="y">
-            <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6">
-              {DAYS.map(({ day, messages }) => (
-                <section key={day} aria-label={day} className="flex flex-col gap-6">
-                  <Divider>{day}</Divider>
-                  {messages.map((message) => (
-                    <article key={message.id} className="flex gap-3">
-                      <Avatar name={message.author} />
-                      <div className="flex min-w-0 flex-1 flex-col gap-1">
-                        <p className="text-body-b3-semibold flex items-center gap-2">
-                          {message.author}
-                          <span className="text-caption-c1-regular">{message.time}</span>
-                        </p>
-                        {message.lines.map((line) => (
-                          <p key={line} className="text-body-b2-regular">
-                            {line}
-                          </p>
+          <MessageScroller aria-label="#프론트엔드 대화">
+            {DAYS.map(({ day, date, turns }) => (
+              <div key={day} className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+                <Marker variant="separator">
+                  <time dateTime={date}>{day}</time>
+                </Marker>
+                {turns.map(({ id, author, messages }) => (
+                  <MessageGroup
+                    key={id}
+                    align={author === ME ? 'end' : 'start'}
+                    aria-label={`${author}의 메시지`}
+                  >
+                    {messages.map((message) => (
+                      <Message
+                        key={message.id}
+                        name={author === ME ? undefined : author}
+                        time={message.time}
+                        unread={message.unread}
+                      >
+                        {author !== ME && <Message.Avatar />}
+                        <Bubble variant={author === ME ? 'solid' : 'soft'}>
+                          {message.text}
+                          {message.reaction && (
+                            <Bubble.Reactions>
+                              <Chip>
+                                <Chip.Icon aria-hidden={false}>{message.reaction.emoji}</Chip.Icon>
+                                {message.reaction.count}
+                              </Chip>
+                            </Bubble.Reactions>
+                          )}
+                        </Bubble>
+                        {message.attachments?.map((attachment) => (
+                          <Item key={attachment.name} variant="outline" size="tiny">
+                            <Item.Media variant="soft">
+                              <PhotoIcon />
+                            </Item.Media>
+                            <Item.Content>
+                              <Item.Title>{attachment.name}</Item.Title>
+                              <Item.Description>{attachment.size}</Item.Description>
+                            </Item.Content>
+                          </Item>
                         ))}
-                        {message.attachment && (
-                          <div className="mt-2 max-w-xs">
-                            <Card size="tiny">
-                              <Card.Header>
-                                <Card.Title asChild>
-                                  <p>{message.attachment.name}</p>
-                                </Card.Title>
-                                <Card.Description>{message.attachment.size}</Card.Description>
-                              </Card.Header>
-                            </Card>
-                          </div>
-                        )}
                         {message.replies && (
-                          <div className="mt-1 flex">
-                            <Button variant="soft" size="tiny">
+                          <Message.Actions>
+                            <Button>
                               <ChatBubbleLeftRightIcon />
                               답글 {message.replies}개
                             </Button>
-                          </div>
+                          </Message.Actions>
                         )}
-                      </div>
-                    </article>
+                      </Message>
+                    ))}
+                  </MessageGroup>
+                ))}
+              </div>
+            ))}
+            {sent.map((message) => (
+              <div key={message.id} className="mx-auto w-full max-w-3xl">
+                <Message align="end" time={message.time} unread={message.unread}>
+                  {message.text !== '' && <Bubble variant="solid">{message.text}</Bubble>}
+                  {message.attachments?.map((attachment) => (
+                    <Item key={attachment.name} variant="outline" size="tiny">
+                      <Item.Media variant="soft">
+                        <PhotoIcon />
+                      </Item.Media>
+                      <Item.Content>
+                        <Item.Title>{attachment.name}</Item.Title>
+                        <Item.Description>{attachment.size}</Item.Description>
+                      </Item.Content>
+                    </Item>
                   ))}
-                </section>
-              ))}
-              <p className="text-caption-c1-regular flex items-center gap-2">
-                <Chip variant="solid" colorScheme="success" aria-hidden />
-                이도윤님이 입력하고 있어요
-              </p>
-            </div>
-          </ScrollArea>
+                </Message>
+              </div>
+            ))}
+          </MessageScroller>
         </div>
 
-        <form onSubmit={send} className="mx-auto w-full max-w-3xl px-4 pb-4 md:px-6">
-          <TextArea
-            aria-label="#프론트엔드에 메시지 보내기"
-            placeholder="#프론트엔드에 메시지 보내기"
-            rows={1}
-            maxRows={6}
-            value={draft}
-            onValueChange={setDraft}
-          >
-            <TextArea.Input />
-            <IconButton
-              variant="outline"
-              size="tiny"
-              aria-label="파일 붙이기"
-              icon={<PaperClipIcon />}
-            />
-            <Spacer />
-            <IconButton
-              type="submit"
-              variant="solid"
-              size="tiny"
-              aria-label="보내기"
-              icon={<PaperAirplaneIcon />}
-              disabled={draft.trim() === ''}
-            />
-          </TextArea>
-        </form>
+        <div className="px-4 pb-4">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+            <Marker size="tiny" aria-busy>
+              이도윤님이 입력하고 있어요
+            </Marker>
+            <PromptInput aria-label="#프론트엔드에 메시지 보내기" onSend={send}>
+              <PromptInput.Input placeholder="#프론트엔드에 메시지 보내기" minRows={1} />
+              <PromptInput.Attach />
+            </PromptInput>
+          </div>
+        </div>
       </div>
     );
   },

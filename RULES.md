@@ -85,7 +85,7 @@ that `codegen.ts` runs with `dart run`, so codegen and the core tests need the D
 
 **css** — Pure CSS package. No React dependency. Consumers import `@gsainfoteam/ids-css` and add Tailwind themselves (peerDep). Do not `@import "tailwindcss"` inside this package.
 
-**react** — Component library. Library build via Vite, ESM only (`dist/index.js`; `@tanstack/hotkeys` ships no CommonJS), one module per source file (`preserveModules`, `sideEffects: false`); every entry in `dependencies` and `peerDependencies` stays external. Storybook for development.
+**react** — Component library. Library build via Vite, ESM only (`dist/index.js`; `@tanstack/hotkeys` ships no CommonJS), one module per source file (`preserveModules`, `sideEffects` only for `*.css`); every entry in `dependencies` and `peerDependencies` stays external. Storybook for development.
 
 **Bundle budget.** `packages/react/.size-limit.json` holds the gzip size an app pays for
 `import { Button }`, `{ Dialog }`, `{ Select }` and every export, with React and the peers left
@@ -881,7 +881,7 @@ on IDS, tagged `tags: ['custom-design']`.
   gap, alignment), so the app needs no class on it.
 - Each component has one size contract, written in its README:
   - **fill**: block-level, the parent's full width (`w-full min-w-0` where needed). Every
-    `*Field`, Select, TextArea, Slider, Progress, Card, Alert, Item, Table, DataTable, Tabs,
+    `*Field`, Select, TextArea, Slider, Progress, Card, Alert, Item, Table, DataTable, DataList, Tabs,
     Accordion, Editor, Chart and Divider.
   - **hug**: content width. Button, IconButton, ButtonGroup, ToggleGroup, Badge, Chip, Avatar,
     Checkbox, Switch, Radio, Kbd, Link, Toggle and Spinner. A hug component stretches inside a

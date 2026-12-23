@@ -56,17 +56,15 @@ Vercel 처럼 `gh` 도 `GITHUB_TOKEN` 도 없는 환경은 classic PAT 를 환�
 
 ## 프레임워크별 설치
 
-모든 프레임워크에서 할 일은 세 가지다.
+모든 프레임워크에서 할 일은 두 가지다.
 
-- CSS 엔트리에서 `tailwindcss`, `@gsainfoteam/ids-css` 순서로 가져온다.
-- `@source` 로 `@gsainfoteam/ids-react` 의 `dist` 를 스캔하게 한다. Tailwind 는 `node_modules` 를 스스로 스캔하지 않아서, 이 줄이 없으면 컴포넌트의 클래스가 CSS 에 생기지 않는다. 경로는 그 CSS 파일에서 본 상대 경로다.
+- CSS 엔트리에서 `tailwindcss`, `@gsainfoteam/ids-css`, `@gsainfoteam/ids-react/styles.css` 순서로 가져온다. 마지막 파일은 Tailwind 가 컴포넌트의 클래스를 읽게 하는 `@source` 한 줄이다. Tailwind 는 `node_modules` 를 스스로 스캔하지 않아서, 이 줄이 없으면 컴포넌트의 클래스가 CSS 에 생기지 않는다.
 - 앱 최상단을 `IdsProvider` 로 감싼다. `IdsProvider` 가 없으면 CSS 변수가 정의되지 않아 색이 보이지 않는다.
 
 ```css
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 - `@gsainfoteam/ids-css` 는 글꼴 Pretendard GOV 와 Geist Mono 의 파일까지 싣는다. 자세한 내용은 [`@gsainfoteam/ids-css` README](../css/README.md#폰트) 를 따른다.
@@ -92,8 +90,7 @@ export default {
 /* app/globals.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```ts
@@ -173,8 +170,7 @@ export default defineConfig({
 /* src/styles.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```tsx
@@ -228,8 +224,7 @@ export default defineConfig({
 /* src/styles/global.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```astro
@@ -270,8 +265,7 @@ export default defineConfig({ plugins: [tailwindcss(), react()] });
 /* src/index.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```tsx
@@ -630,6 +624,10 @@ RHF에는 `controlMode="value"`로 연결합니다. [OTPField API와 편집 규�
 
 색상 패널·팔레트·투명도와 HEX/RGB/HSL 형식 입력을 제공합니다. [ColorField API](./src/components/color-field/README.md).
 
+## InlineField
+
+글자로 보이다가 누르면 같은 자리에서 입력이 되는 필드입니다. [InlineField API](./src/components/form/inline-field/README.md).
+
 ## ChipField
 
 검색·다중 선택·새 태그 생성과 칩 삭제를 지원합니다. [ChipField API](./src/components/chip-field/README.md).
@@ -641,6 +639,10 @@ RHF에는 `controlMode="value"`로 연결합니다. [OTPField API와 편집 규�
 ## FileDropzone
 
 FileField 와 같은 동작을 넓은 끌어 놓기 영역으로 그립니다. [FileDropzone API](./src/components/form/file-dropzone/README.md).
+
+## DataList
+
+한 대상의 항목 이름과 값을 짝지어 보여 줍니다. [DataList API](./src/components/data/data-list/README.md).
 
 ## Calendar
 

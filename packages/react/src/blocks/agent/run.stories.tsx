@@ -1,8 +1,7 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 
 import {
   ArrowDownTrayIcon,
-  ArrowUpIcon,
   CheckCircleIcon,
   DocumentTextIcon,
   ScaleIcon,
@@ -22,7 +21,7 @@ import { Alert } from '../../components/feedback/alert';
 import { Marker } from '../../components/feedback/marker';
 import { Progress } from '../../components/feedback/progress';
 import { toast } from '../../components/feedback/toast';
-import { TextArea } from '../../components/form/text-area';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Divider } from '../../components/layout/divider';
 import { Spacer } from '../../components/layout/spacer';
 import { Breadcrumb } from '../../components/navigation/breadcrumb';
@@ -69,13 +68,6 @@ type Decision = 'pending' | 'approved' | 'skipped';
 export const PC: Story = {
   render: function Render() {
     const [decision, setDecision] = useState<Decision>('pending');
-    const [draft, setDraft] = useState('');
-
-    const instruct = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      toast('에이전트에게 전했어요', { description: draft });
-      setDraft('');
-    };
 
     return (
       <div className="flex min-h-dvh flex-col break-keep">
@@ -252,27 +244,12 @@ export const PC: Story = {
               </Card.Footer>
             </Card>
 
-            <form onSubmit={instruct}>
-              <TextArea
-                aria-label="에이전트에게 더 말하기"
-                placeholder="에이전트에게 더 말하기"
-                rows={1}
-                maxRows={6}
-                value={draft}
-                onValueChange={setDraft}
-              >
-                <TextArea.Input />
-                <Spacer />
-                <IconButton
-                  type="submit"
-                  variant="solid"
-                  size="tiny"
-                  aria-label="보내기"
-                  icon={<ArrowUpIcon />}
-                  disabled={draft.trim() === ''}
-                />
-              </TextArea>
-            </form>
+            <PromptInput
+              aria-label="에이전트에게 더 말하기"
+              onSend={({ text }) => toast('에이전트에게 전했어요', { description: text })}
+            >
+              <PromptInput.Input placeholder="에이전트에게 더 말하기" minRows={1} />
+            </PromptInput>
           </div>
 
           <aside

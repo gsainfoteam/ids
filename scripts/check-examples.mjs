@@ -15,7 +15,7 @@ const serverRenderedIds = [
   ['Menu.Trigger', 'aria-haspopup="menu"'],
 ];
 
-const utilityOnlyIdsUses = '.bg-base';
+const utilityOnlyIdsUses = '.bg-control-outline';
 
 const idsFonts = ['Pretendard GOV Variable', 'Geist Mono Variable'];
 
@@ -78,7 +78,7 @@ for (const app of apps) {
     .join('\n');
   if (!css.includes(utilityOnlyIdsUses))
     failures.push(
-      `${app.name}: the stylesheet has no ${utilityOnlyIdsUses}, so Tailwind did not scan @gsainfoteam/ids-react`,
+      `${app.name}: the stylesheet has no ${utilityOnlyIdsUses}, so @gsainfoteam/ids-react/styles.css did not make Tailwind scan the package`,
     );
 
   for (const family of idsFonts)

@@ -16,7 +16,7 @@ const REPLACED_ELEMENTS = new Set([
 
 const SUBPIXEL_SLACK = 1;
 
-type Edges = { start: number; end: number };
+type Edges = { start: number; end: number; scale: number };
 
 function isOutOfFlow(style: CSSStyleDeclaration) {
   return style.position === 'absolute' || style.position === 'fixed';
@@ -30,12 +30,29 @@ function isAtomicInline(element: Element, style: CSSStyleDeclaration) {
   );
 }
 
+function drawnScale(drawnWidth: number, layoutWidth: number) {
+  return drawnWidth > 0 && layoutWidth > 0 ? drawnWidth / layoutWidth : 1;
+}
+
+function frameWidths(style: CSSStyleDeclaration) {
+  return {
+    before: parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+    after: parseFloat(style.borderRightWidth) + parseFloat(style.paddingRight),
+  };
+}
+
+function subpixelBorderBoxWidth(style: CSSStyleDeclaration) {
+  const width = parseFloat(style.width);
+  if (style.boxSizing === 'border-box') return width;
+  const { before, after } = frameWidths(style);
+  return before + width + after;
+}
+
 function contentEdges(root: HTMLElement, style: CSSStyleDeclaration): Edges {
   const rect = root.getBoundingClientRect();
-  return {
-    start: rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
-    end: rect.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight),
-  };
+  const scale = drawnScale(rect.width, subpixelBorderBoxWidth(style));
+  const { before, after } = frameWidths(style);
+  return { start: rect.left + before * scale, end: rect.right - after * scale, scale };
 }
 
 function longestLine(root: HTMLElement, edges: Edges, rtl: boolean) {
@@ -63,18 +80,19 @@ function longestLine(root: HTMLElement, edges: Edges, rtl: boolean) {
   };
 
   visit(root);
-  return longest;
+  return longest / edges.scale;
 }
 
 function measureFitWidth(root: HTMLElement) {
   const style = getComputedStyle(root);
   const edges = contentEdges(root, style);
   const longest = longestLine(root, edges, style.direction === 'rtl');
-  const wrappedShorterThanTheBox =
-    longest > 0 && edges.end - edges.start - longest >= SUBPIXEL_SLACK;
+  const contentWidth = (edges.end - edges.start) / edges.scale;
+  const wrappedShorterThanTheBox = longest > 0 && contentWidth - longest >= SUBPIXEL_SLACK;
   if (!wrappedShorterThanTheBox) return null;
 
-  const frame = root.getBoundingClientRect().width - (edges.end - edges.start);
+  const { before, after } = frameWidths(style);
+  const frame = style.boxSizing === 'border-box' ? before + after : 0;
   return `${Math.ceil(frame + longest)}px`;
 }
 

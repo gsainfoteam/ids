@@ -192,6 +192,8 @@ export type {
   StepperOrientation,
   StepperStatus,
 } from './components/navigation/stepper';
+export { DataList } from './components/data/data-list';
+export type { DataListProps } from './components/data/data-list';
 export { Timeline, type TimelineStatus } from './components/data/timeline';
 export { Sidebar, useSidebar } from './components/navigation/sidebar';
 export type {
@@ -271,6 +273,8 @@ export type {
   ColorPickerSwatchOption,
 } from './components/data/color-picker';
 
+export { InlineField } from './components/form/inline-field';
+export type { InlineFieldProps } from './components/form/inline-field';
 export { ColorField } from './components/form/color-field';
 export type { ColorFieldProps, ColorFormat } from './components/form/color-field';
 

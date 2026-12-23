@@ -5,8 +5,7 @@ import { CalendarDate, Time } from '@internationalized/date';
 import { Button } from '../../components/action/button';
 import { Card } from '../../components/data/card';
 import { Chip } from '../../components/data/chip';
-import { Item } from '../../components/data/item';
-import { ItemGroup } from '../../components/data/item-group';
+import { DataList } from '../../components/data/data-list';
 import { toast } from '../../components/feedback/toast';
 import { DateField } from '../../components/form/date-field';
 import { Editor } from '../../components/form/editor';
@@ -174,34 +173,28 @@ export const PC: Story = {
                 </h3>
               </Card.Title>
             </Card.Header>
-            <ItemGroup size="tiny" aria-label="행사 정보">
-              <Item>
-                <Item.Content>
-                  <Item.Description>날짜</Item.Description>
-                  <Item.Title>
+            <Card.Content>
+              <DataList aria-label="행사 정보">
+                <DataList.Item>
+                  <DataList.Label>날짜</DataList.Label>
+                  <DataList.Value>
                     {dayOf(dates?.start ?? null)} – {dayOf(dates?.end ?? null)}
-                  </Item.Title>
-                </Item.Content>
-              </Item>
-              <Item>
-                <Item.Content>
-                  <Item.Description>시작</Item.Description>
-                  <Item.Title>{timeOf(startsAt)}</Item.Title>
-                </Item.Content>
-              </Item>
-              <Item>
-                <Item.Content>
-                  <Item.Description>장소</Item.Description>
-                  <Item.Title>{place ?? '…'}</Item.Title>
-                </Item.Content>
-              </Item>
-              <Item>
-                <Item.Content>
-                  <Item.Description>정원</Item.Description>
-                  <Item.Title>{capacity ? `${capacity}명` : '제한 없음'}</Item.Title>
-                </Item.Content>
-              </Item>
-            </ItemGroup>
+                  </DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>시작</DataList.Label>
+                  <DataList.Value>{timeOf(startsAt)}</DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>장소</DataList.Label>
+                  <DataList.Value>{place ?? '…'}</DataList.Value>
+                </DataList.Item>
+                <DataList.Item>
+                  <DataList.Label>정원</DataList.Label>
+                  <DataList.Value>{capacity ? `${capacity}명` : '제한 없음'}</DataList.Value>
+                </DataList.Item>
+              </DataList>
+            </Card.Content>
             <Card.Footer>
               <div className="grid flex-1">
                 <Button disabled={!signUp}>{signUp ? '신청하기' : '신청을 받지 않아요'}</Button>
