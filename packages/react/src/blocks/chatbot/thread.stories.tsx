@@ -1,17 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 
 import {
   ArchiveBoxIcon,
   ArrowPathIcon,
-  ArrowUpIcon,
   Bars3Icon,
-  DocumentDuplicateIcon,
   DocumentTextIcon,
   EllipsisHorizontalIcon,
   GlobeAltIcon,
   HandThumbDownIcon,
   HandThumbUpIcon,
-  PaperClipIcon,
   PencilIcon,
   PencilSquareIcon,
   ShareIcon,
@@ -22,7 +19,6 @@ import {
 import { Button } from '../../components/action/button';
 import { IconButton } from '../../components/action/icon-button';
 import { IconToggle } from '../../components/action/icon-toggle';
-import { Toggle } from '../../components/action/toggle';
 import { Accordion } from '../../components/data/accordion';
 import { Avatar } from '../../components/data/avatar';
 import { Bubble } from '../../components/data/bubble';
@@ -30,13 +26,12 @@ import { Chip } from '../../components/data/chip';
 import { ChipGroup } from '../../components/data/chip-group';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
+import { Message } from '../../components/data/message';
 import { Table } from '../../components/data/table';
-import { Spinner } from '../../components/feedback/spinner';
-import { toast } from '../../components/feedback/toast';
-import { TextArea } from '../../components/form/text-area';
+import { Marker } from '../../components/feedback/marker';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Divider } from '../../components/layout/divider';
 import { MessageScroller } from '../../components/layout/message-scroller';
-import { Spacer } from '../../components/layout/spacer';
 import { Drawer } from '../../components/overlay/drawer';
 import { Menu } from '../../components/overlay/menu';
 
@@ -83,7 +78,7 @@ const FOLLOW_UPS = ['목요일 오후도 비워 줘', '다른 안도 보여 줘'
 
 const ANSWER_TAKES_MS = 2400;
 
-type Sent = { id: number; text: string; answered: boolean };
+type Sent = { id: number; text: string; files: string[]; answered: boolean };
 
 export const PC: Story = {
   render: function Render() {
@@ -96,11 +91,12 @@ export const PC: Story = {
       return () => window.clearTimeout(timer);
     }, []);
 
-    const ask = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
+    const ask = ({ text, files }: PromptInput.Message) => {
       const id = sent.length;
-      setSent([...sent, { id, text: draft.trim(), answered: false }]);
-      setDraft('');
+      setSent([
+        ...sent,
+        { id, text: text.trim(), files: files.map((file) => file.name), answered: false },
+      ]);
       window.setTimeout(
         () =>
           setSent((current) =>
@@ -141,38 +137,20 @@ export const PC: Story = {
     );
 
     const assistant = (
-      <Avatar name="GIST 도우미" size="tiny" aria-hidden>
+      <Message.Avatar size="tiny">
         <Avatar.Fallback>
           <SparklesIcon />
         </Avatar.Fallback>
-      </Avatar>
+      </Message.Avatar>
     );
 
     const feedback = (
-      <div className="flex gap-1">
-        <IconButton
-          variant="outline"
-          size="tiny"
-          aria-label="답 복사"
-          icon={<DocumentDuplicateIcon />}
-          onClick={() => toast.success('답을 복사했어요')}
-        />
-        <IconToggle size="tiny" aria-label="좋은 답" icon={<HandThumbUpIcon />} />
-        <IconToggle size="tiny" aria-label="아쉬운 답" icon={<HandThumbDownIcon />} />
-        <IconButton
-          variant="outline"
-          size="tiny"
-          aria-label="다시 답하기"
-          icon={<ArrowPathIcon />}
-        />
-      </div>
-    );
-
-    const thinking = (label: string) => (
-      <p role="status" className="text-body-b3-regular flex items-center gap-2">
-        <Spinner size="tiny" aria-hidden />
-        {label}
-      </p>
+      <Message.Actions>
+        <Message.Copy />
+        <IconToggle aria-label="좋은 답" icon={<HandThumbUpIcon />} />
+        <IconToggle aria-label="아쉬운 답" icon={<HandThumbDownIcon />} />
+        <IconButton aria-label="다시 답하기" icon={<ArrowPathIcon />} />
+      </Message.Actions>
     );
 
     return (
@@ -244,24 +222,26 @@ export const PC: Story = {
           <div className="flex min-h-0 flex-1 flex-col">
             <MessageScroller aria-label="대화" scrollOnAppend="start">
               <MessageScroller.List>
-                <div className="mx-auto flex w-full max-w-3xl flex-col items-end gap-2">
-                  <div>
-                    <Item variant="outline" size="tiny">
-                      <Item.Media variant="soft">
-                        <DocumentTextIcon />
-                      </Item.Media>
-                      <Item.Content>
-                        <Item.Title>성적표_2026-1.pdf</Item.Title>
-                        <Item.Description>PDF · 182KB</Item.Description>
-                      </Item.Content>
-                    </Item>
-                  </div>
-                  <Bubble align="end">남은 전공 필수를 찾아서 다음 학기 시간표에 넣어 줘.</Bubble>
+                <div className="mx-auto w-full max-w-3xl">
+                  <Message align="end">
+                    <div>
+                      <Item variant="outline" size="tiny">
+                        <Item.Media variant="soft">
+                          <DocumentTextIcon />
+                        </Item.Media>
+                        <Item.Content>
+                          <Item.Title>성적표_2026-1.pdf</Item.Title>
+                          <Item.Description>PDF · 182KB</Item.Description>
+                        </Item.Content>
+                      </Item>
+                    </div>
+                    <Bubble>남은 전공 필수를 찾아서 다음 학기 시간표에 넣어 줘.</Bubble>
+                  </Message>
                 </div>
 
-                <div className="mx-auto flex w-full max-w-3xl gap-3">
-                  {assistant}
-                  <div className="text-body-b2-regular flex min-w-0 flex-1 flex-col gap-4">
+                <div className="mx-auto w-full max-w-3xl">
+                  <Message name="GIST 도우미">
+                    {assistant}
                     <Accordion type="multiple" variant="soft">
                       <Accordion.Item value="reasoning">
                         <Accordion.Header asChild>
@@ -338,88 +318,85 @@ export const PC: Story = {
                       ))}
                     </div>
                     {feedback}
-                  </div>
+                  </Message>
                 </div>
 
-                <div className="mx-auto flex w-full max-w-3xl justify-end">
-                  <Bubble align="end">화요일 오전 수업은 빼 줘. 그날은 근로 장학이 있어.</Bubble>
+                <div className="mx-auto w-full max-w-3xl">
+                  <Message align="end">
+                    <Bubble>화요일 오전 수업은 빼 줘. 그날은 근로 장학이 있어.</Bubble>
+                  </Message>
                 </div>
 
-                <div className="mx-auto flex w-full max-w-3xl gap-3">
-                  {assistant}
-                  <div className="text-body-b2-regular flex min-w-0 flex-1 flex-col gap-4">
+                <div className="mx-auto w-full max-w-3xl">
+                  <Message name="GIST 도우미">
+                    {assistant}
                     {rearranged ? (
-                      <>
-                        <p>
-                          화요일 오전에는 원래 수업이 없어서 그대로 두면 돼요. 운영체제가 화요일
-                          오후 1시라 근로가 12시에 끝나면 늦지 않아요.
-                        </p>
-                        {feedback}
-                      </>
+                      <p>
+                        화요일 오전에는 원래 수업이 없어서 그대로 두면 돼요. 운영체제가 화요일 오후
+                        1시라 근로가 12시에 끝나면 늦지 않아요.
+                      </p>
                     ) : (
-                      thinking('시간표를 다시 맞추는 중이에요')
+                      <Marker aria-busy>시간표를 다시 맞추는 중이에요</Marker>
                     )}
-                  </div>
+                    {rearranged && feedback}
+                  </Message>
                 </div>
 
                 {sent.map((message) => (
                   <div key={message.id} className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-                    <div className="flex justify-end">
-                      <Bubble align="end">{message.text}</Bubble>
-                    </div>
-                    <div className="flex gap-3">
+                    <Message align="end">
+                      {message.files.map((file) => (
+                        <div key={file}>
+                          <Item variant="outline" size="tiny">
+                            <Item.Media variant="soft">
+                              <DocumentTextIcon />
+                            </Item.Media>
+                            <Item.Content>
+                              <Item.Title>{file}</Item.Title>
+                            </Item.Content>
+                          </Item>
+                        </div>
+                      ))}
+                      {message.text !== '' && <Bubble>{message.text}</Bubble>}
+                    </Message>
+                    <Message name="GIST 도우미">
                       {assistant}
-                      <div className="text-body-b2-regular flex min-w-0 flex-1 flex-col gap-4">
-                        {message.answered ? (
-                          <p>알겠어요. 바꾼 시간표를 다시 정리했어요.</p>
-                        ) : (
-                          thinking('답을 쓰는 중이에요')
-                        )}
-                      </div>
-                    </div>
+                      {message.answered ? (
+                        <p>알겠어요. 바꾼 시간표를 다시 정리했어요.</p>
+                      ) : (
+                        <Marker aria-busy>답을 쓰는 중이에요</Marker>
+                      )}
+                    </Message>
                   </div>
                 ))}
               </MessageScroller.List>
             </MessageScroller>
           </div>
 
-          <form onSubmit={ask} className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-4 pb-4">
-            <ChipGroup aria-label="이어서 물어보기">
-              {FOLLOW_UPS.map((followUp) => (
-                <Chip key={followUp} onClick={() => setDraft(followUp)}>
-                  {followUp}
-                </Chip>
-              ))}
-            </ChipGroup>
-            <TextArea
-              aria-label="GIST 도우미에게 묻기"
-              placeholder="이어서 물어보세요"
-              rows={1}
-              maxRows={8}
-              value={draft}
-              onValueChange={setDraft}
-            >
-              <TextArea.Input />
-              <IconButton
-                variant="outline"
-                size="tiny"
-                aria-label="파일 붙이기"
-                icon={<PaperClipIcon />}
-              />
-              <Toggle size="tiny">
-                <GlobeAltIcon />웹 검색
-              </Toggle>
-              <Spacer />
-              <IconButton
-                type="submit"
-                variant="solid"
-                size="tiny"
-                aria-label="묻기"
-                icon={<ArrowUpIcon />}
-                disabled={draft.trim() === ''}
-              />
-            </TextArea>
-          </form>
+          <div className="px-4 pb-4">
+            <div className="mx-auto flex w-full max-w-3xl flex-col gap-3">
+              <ChipGroup aria-label="이어서 물어보기">
+                {FOLLOW_UPS.map((followUp) => (
+                  <Chip key={followUp} onClick={() => setDraft(followUp)}>
+                    {followUp}
+                  </Chip>
+                ))}
+              </ChipGroup>
+              <PromptInput
+                aria-label="GIST 도우미에게 묻기"
+                value={draft}
+                onValueChange={setDraft}
+                onSend={ask}
+              >
+                <PromptInput.Input placeholder="이어서 물어보세요" minRows={1} />
+                <PromptInput.Attach />
+                <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
+                  웹 검색
+                </PromptInput.Tool>
+                <PromptInput.Submit aria-label="묻기" />
+              </PromptInput>
+            </div>
+          </div>
         </div>
       </div>
     );

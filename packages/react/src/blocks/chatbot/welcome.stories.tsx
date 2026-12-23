@@ -1,20 +1,13 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 
-import {
-  ArrowUpIcon,
-  GlobeAltIcon,
-  PaperClipIcon,
-  PencilSquareIcon,
-  SparklesIcon,
-} from '@heroicons/react/24/outline';
+import { GlobeAltIcon, PencilSquareIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
 import { IconButton } from '../../components/action/icon-button';
-import { Toggle } from '../../components/action/toggle';
 import { Avatar } from '../../components/data/avatar';
 import { Card } from '../../components/data/card';
 import { toast } from '../../components/feedback/toast';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Select } from '../../components/form/select';
-import { TextArea } from '../../components/form/text-area';
 import { Spacer } from '../../components/layout/spacer';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -41,12 +34,6 @@ export const PC: Story = {
   render: function Render() {
     const [draft, setDraft] = useState('');
     const [model, setModel] = useState<string | null>('fast');
-
-    const ask = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      toast(`‘${draft}’를 물어봤어요`);
-      setDraft('');
-    };
 
     return (
       <div className="flex min-h-dvh flex-col break-keep">
@@ -77,36 +64,23 @@ export const PC: Story = {
             <h1 className="text-headline-h3-bold">지수님, 무엇을 도와드릴까요?</h1>
           </div>
 
-          <form onSubmit={ask}>
-            <TextArea
-              aria-label="GIST 도우미에게 묻기"
-              placeholder="학식, 셔틀, 학사 일정, 무엇이든 물어보세요"
-              rows={3}
-              maxRows={10}
-              value={draft}
-              onValueChange={setDraft}
-            >
-              <TextArea.Input />
-              <IconButton
-                variant="outline"
-                size="tiny"
-                aria-label="파일 붙이기"
-                icon={<PaperClipIcon />}
-              />
-              <Toggle size="tiny">
-                <GlobeAltIcon />웹 검색
-              </Toggle>
-              <Spacer />
-              <IconButton
-                type="submit"
-                variant="solid"
-                size="tiny"
-                aria-label="묻기"
-                icon={<ArrowUpIcon />}
-                disabled={draft.trim() === ''}
-              />
-            </TextArea>
-          </form>
+          <PromptInput
+            aria-label="GIST 도우미에게 묻기"
+            value={draft}
+            onValueChange={setDraft}
+            onSend={({ text, files }) =>
+              toast('질문을 보냈어요', {
+                description: text || files.map((file) => file.name).join(', '),
+              })
+            }
+          >
+            <PromptInput.Input placeholder="학식, 셔틀, 학사 일정, 무엇이든 물어보세요" />
+            <PromptInput.Attach />
+            <PromptInput.Tool value="search" icon={<GlobeAltIcon />}>
+              웹 검색
+            </PromptInput.Tool>
+            <PromptInput.Submit aria-label="묻기" />
+          </PromptInput>
 
           <ul aria-label="이렇게 물어보세요" className="grid gap-3 sm:grid-cols-2">
             {STARTERS.map((starter) => (

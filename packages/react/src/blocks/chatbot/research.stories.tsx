@@ -1,7 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 
 import {
-  ArrowUpIcon,
   CheckCircleIcon,
   DocumentDuplicateIcon,
   HandThumbDownIcon,
@@ -16,9 +15,9 @@ import { Chip } from '../../components/data/chip';
 import { Item } from '../../components/data/item';
 import { ItemGroup } from '../../components/data/item-group';
 import { Alert } from '../../components/feedback/alert';
+import { Marker } from '../../components/feedback/marker';
 import { toast } from '../../components/feedback/toast';
-import { TextArea } from '../../components/form/text-area';
-import { Spacer } from '../../components/layout/spacer';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Tabs } from '../../components/navigation/tabs';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -53,12 +52,6 @@ export const PC: Story = {
   render: function Render() {
     const [draft, setDraft] = useState('');
 
-    const ask = (event: FormEvent<HTMLFormElement>) => {
-      event.preventDefault();
-      toast(`‘${draft}’를 물어봤어요`);
-      setDraft('');
-    };
-
     return (
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-10 break-keep sm:px-6 lg:py-14">
         <h1 className="text-headline-h3-bold">기숙사 외박 신청은 어떻게 하나요?</h1>
@@ -90,16 +83,10 @@ export const PC: Story = {
                 ))}
               </ol>
 
-              <div className="self-start">
-                <Item size="tiny" variant="outline">
-                  <Item.Media>
-                    <CheckCircleIcon />
-                  </Item.Media>
-                  <Item.Content>
-                    <Item.Title>출처 4곳을 읽고 답했어요</Item.Title>
-                  </Item.Content>
-                </Item>
-              </div>
+              <Marker>
+                <CheckCircleIcon />
+                출처 {SOURCES.length}곳을 읽고 답했어요
+              </Marker>
 
               <p>
                 외박은 나가기 전날 밤 10시까지 포털에서 신청해요{' '}
@@ -205,27 +192,15 @@ export const PC: Story = {
           </Tabs.Content>
         </Tabs>
 
-        <form onSubmit={ask}>
-          <TextArea
-            aria-label="더 물어보기"
-            placeholder="더 물어보기"
-            rows={1}
-            maxRows={6}
-            value={draft}
-            onValueChange={setDraft}
-          >
-            <TextArea.Input />
-            <Spacer />
-            <IconButton
-              type="submit"
-              variant="solid"
-              size="tiny"
-              aria-label="묻기"
-              icon={<ArrowUpIcon />}
-              disabled={draft.trim() === ''}
-            />
-          </TextArea>
-        </form>
+        <PromptInput
+          aria-label="더 물어보기"
+          value={draft}
+          onValueChange={setDraft}
+          onSend={({ text }) => toast(`‘${text}’를 물어봤어요`)}
+        >
+          <PromptInput.Input placeholder="더 물어보기" minRows={1} />
+          <PromptInput.Submit aria-label="묻기" />
+        </PromptInput>
       </main>
     );
   },

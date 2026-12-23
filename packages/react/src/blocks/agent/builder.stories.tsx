@@ -1,7 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 
 import {
-  ArrowUpIcon,
   BuildingLibraryIcon,
   CalendarDaysIcon,
   DocumentTextIcon,
@@ -24,6 +23,7 @@ import { toast } from '../../components/feedback/toast';
 import { ChipField, useChipField } from '../../components/form/chip-field';
 import { Field } from '../../components/form/field';
 import { FileDropzone } from '../../components/form/file-dropzone';
+import { PromptInput } from '../../components/form/prompt-input';
 import { Select } from '../../components/form/select';
 import { Switch } from '../../components/form/switch';
 import { TextArea } from '../../components/form/text-area';
@@ -269,10 +269,14 @@ export const PC: Story = {
               </Card.Content>
               <Card.Footer>
                 <div className="min-w-0 flex-1">
-                  <TextField aria-label="미리 물어보기" placeholder="미리 물어보기">
-                    <TextField.Input />
-                    <IconButton variant="solid" aria-label="묻기" icon={<ArrowUpIcon />} />
-                  </TextField>
+                  <PromptInput
+                    size="tiny"
+                    aria-label="미리 물어보기"
+                    onSend={({ text }) => toast(`‘${text}’를 물어봤어요`)}
+                  >
+                    <PromptInput.Input placeholder="미리 물어보기" minRows={1} />
+                    <PromptInput.Submit aria-label="묻기" />
+                  </PromptInput>
                 </div>
               </Card.Footer>
             </Card>
