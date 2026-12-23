@@ -34,11 +34,24 @@ function drawnScale(drawnWidth: number, layoutWidth: number) {
   return drawnWidth > 0 && layoutWidth > 0 ? drawnWidth / layoutWidth : 1;
 }
 
+function frameWidths(style: CSSStyleDeclaration) {
+  return {
+    before: parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+    after: parseFloat(style.borderRightWidth) + parseFloat(style.paddingRight),
+  };
+}
+
+function subpixelBorderBoxWidth(style: CSSStyleDeclaration) {
+  const width = parseFloat(style.width);
+  if (style.boxSizing === 'border-box') return width;
+  const { before, after } = frameWidths(style);
+  return before + width + after;
+}
+
 function contentEdges(root: HTMLElement, style: CSSStyleDeclaration): Edges {
   const rect = root.getBoundingClientRect();
-  const scale = drawnScale(rect.width, parseFloat(style.width));
-  const before = parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft);
-  const after = parseFloat(style.borderRightWidth) + parseFloat(style.paddingRight);
+  const scale = drawnScale(rect.width, subpixelBorderBoxWidth(style));
+  const { before, after } = frameWidths(style);
   return { start: rect.left + before * scale, end: rect.right - after * scale, scale };
 }
 
@@ -78,7 +91,8 @@ function measureFitWidth(root: HTMLElement) {
   const wrappedShorterThanTheBox = longest > 0 && contentWidth - longest >= SUBPIXEL_SLACK;
   if (!wrappedShorterThanTheBox) return null;
 
-  const frame = parseFloat(style.width) - contentWidth;
+  const { before, after } = frameWidths(style);
+  const frame = style.boxSizing === 'border-box' ? before + after : 0;
   return `${Math.ceil(frame + longest)}px`;
 }
 

@@ -473,3 +473,26 @@ test('a scaled ancestor, such as a popup that is opening, does not narrow the fi
   expect(Math.abs(scaled.offsetWidth - plain.offsetWidth)).toBeLessThanOrEqual(1);
   expect(scaled.offsetHeight).toBe(plain.offsetHeight);
 });
+
+test('an app without preflight, where the box is content-box, fits the same text width', async () => {
+  const text = '오늘 저녁에 도서관 앞에서 만나서 같이 발표 자료를 정리할까요?';
+  await render(
+    <IdsProvider theme={testTheme}>
+      <div className="w-64 scale-90 break-keep">
+        <Bubble data-testid="border-box">{text}</Bubble>
+        <div className="[&>*]:box-content">
+          <Bubble data-testid="content-box">{text}</Bubble>
+        </div>
+      </div>
+    </IdsProvider>,
+  );
+  const fittedText = (id: string) => {
+    const bubble = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!;
+    const { paddingLeft, paddingRight } = getComputedStyle(bubble);
+    return bubble.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+  };
+  const contentBox = document.querySelector<HTMLElement>('[data-testid="content-box"]')!;
+  await expect.poll(() => contentBox.style.getPropertyValue(FIT_WIDTH_PROPERTY)).not.toBe('');
+  expect(getComputedStyle(contentBox).boxSizing).toBe('content-box');
+  expect(Math.abs(fittedText('content-box') - fittedText('border-box'))).toBeLessThanOrEqual(1);
+});
