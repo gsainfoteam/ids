@@ -183,7 +183,7 @@ export const StartFromAMenu: Story = {
         <Menu>
           <Menu.Trigger asChild>
             <IconButton
-              variant="ghost"
+              variant="outline"
               size="tiny"
               aria-label="대화 메뉴"
               icon={<EllipsisHorizontalIcon />}
