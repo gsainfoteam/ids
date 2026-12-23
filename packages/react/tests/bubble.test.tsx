@@ -6,6 +6,7 @@ import { render } from 'vitest-browser-react';
 
 import { Bubble, Chip, IdsProvider } from '../src';
 import { testTheme } from './theme';
+import { FIT_WIDTH_PROPERTY } from '../src/components/data/bubble/lib/fit-to-longest-line';
 
 const LONG =
   '내일 오전 수업이 끝나면 학생회관 앞에서 만나서 같이 점심 먹고 도서관으로 가자. 자리는 내가 먼저 잡아 둘게.';
@@ -451,4 +452,24 @@ test('Bubble.Reactions outside a Bubble throws', async () => {
   expect(() => renderToString(<Bubble.Reactions>👍</Bubble.Reactions>)).toThrow(
     '`<Bubble.Reactions>` must be used inside `<Bubble>`.',
   );
+});
+
+test('a scaled ancestor, such as a popup that is opening, does not narrow the fit', async () => {
+  const text = '안녕하세요. 인포팀 서비스를 쓰다 막힌 곳이 있으면 물어보세요.';
+  await render(
+    <IdsProvider theme={testTheme}>
+      <div className="w-64 break-keep">
+        <Bubble data-testid="plain">{text}</Bubble>
+      </div>
+      <div className="w-64 scale-90 break-keep">
+        <Bubble data-testid="scaled">{text}</Bubble>
+      </div>
+    </IdsProvider>,
+  );
+  const plain = document.querySelector<HTMLElement>('[data-testid="plain"]')!;
+  const scaled = document.querySelector<HTMLElement>('[data-testid="scaled"]')!;
+  await expect.poll(() => plain.style.getPropertyValue(FIT_WIDTH_PROPERTY)).not.toBe('');
+  await expect.poll(() => scaled.style.getPropertyValue(FIT_WIDTH_PROPERTY)).not.toBe('');
+  expect(Math.abs(scaled.offsetWidth - plain.offsetWidth)).toBeLessThanOrEqual(1);
+  expect(scaled.offsetHeight).toBe(plain.offsetHeight);
 });
