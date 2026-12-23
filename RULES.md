@@ -85,7 +85,7 @@ that `codegen.ts` runs with `dart run`, so codegen and the core tests need the D
 
 **css** — Pure CSS package. No React dependency. Consumers import `@gsainfoteam/ids-css` and add Tailwind themselves (peerDep). Do not `@import "tailwindcss"` inside this package.
 
-**react** — Component library. Library build via Vite, ESM only (`dist/index.js`; `@tanstack/hotkeys` ships no CommonJS), one module per source file (`preserveModules`, `sideEffects: false`); every entry in `dependencies` and `peerDependencies` stays external. Storybook for development.
+**react** — Component library. Library build via Vite, ESM only (`dist/index.js`; `@tanstack/hotkeys` ships no CommonJS), one module per source file (`preserveModules`, `sideEffects` only for `*.css`); every entry in `dependencies` and `peerDependencies` stays external. Storybook for development.
 
 **Bundle budget.** `packages/react/.size-limit.json` holds the gzip size an app pays for
 `import { Button }`, `{ Dialog }`, `{ Select }` and every export, with React and the peers left

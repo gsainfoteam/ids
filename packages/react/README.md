@@ -56,17 +56,15 @@ Vercel 처럼 `gh` 도 `GITHUB_TOKEN` 도 없는 환경은 classic PAT 를 환�
 
 ## 프레임워크별 설치
 
-모든 프레임워크에서 할 일은 세 가지다.
+모든 프레임워크에서 할 일은 두 가지다.
 
-- CSS 엔트리에서 `tailwindcss`, `@gsainfoteam/ids-css` 순서로 가져온다.
-- `@source` 로 `@gsainfoteam/ids-react` 의 `dist` 를 스캔하게 한다. Tailwind 는 `node_modules` 를 스스로 스캔하지 않아서, 이 줄이 없으면 컴포넌트의 클래스가 CSS 에 생기지 않는다. 경로는 그 CSS 파일에서 본 상대 경로다.
+- CSS 엔트리에서 `tailwindcss`, `@gsainfoteam/ids-css`, `@gsainfoteam/ids-react/styles.css` 순서로 가져온다. 마지막 파일은 Tailwind 가 컴포넌트의 클래스를 읽게 하는 `@source` 한 줄이다. Tailwind 는 `node_modules` 를 스스로 스캔하지 않아서, 이 줄이 없으면 컴포넌트의 클래스가 CSS 에 생기지 않는다.
 - 앱 최상단을 `IdsProvider` 로 감싼다. `IdsProvider` 가 없으면 CSS 변수가 정의되지 않아 색이 보이지 않는다.
 
 ```css
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 - `@gsainfoteam/ids-css` 는 글꼴 Pretendard GOV 와 Geist Mono 의 파일까지 싣는다. 자세한 내용은 [`@gsainfoteam/ids-css` README](../css/README.md#폰트) 를 따른다.
@@ -92,8 +90,7 @@ export default {
 /* app/globals.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```ts
@@ -173,8 +170,7 @@ export default defineConfig({
 /* src/styles.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```tsx
@@ -228,8 +224,7 @@ export default defineConfig({
 /* src/styles/global.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```astro
@@ -270,8 +265,7 @@ export default defineConfig({ plugins: [tailwindcss(), react()] });
 /* src/index.css */
 @import 'tailwindcss';
 @import '@gsainfoteam/ids-css';
-
-@source '../node_modules/@gsainfoteam/ids-react/dist';
+@import '@gsainfoteam/ids-react/styles.css';
 ```
 
 ```tsx
